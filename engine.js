@@ -122,7 +122,7 @@ function score(g){
   if(g.mult>1){                                              // doubled: winner takes all; a tie goes against the last raiser
     const raiser=g.mult%2?b:d,w=k>=0?k:tot[0]===tot[1]?1-raiser:tot[0]>tot[1]?0:1;
     kind=g.mult===5?'coffee':k>=0?'kaboot':w===b?'made':'lost';
-    out[w]=g.mult===5?Math.max(TARGET,g.score[1-w]+1)-g.score[w]:(k>=0?(t<0?44:25):t<0?full*2:HOKUM_X[g.mult])+dblPr/mul;
+    out[w]=g.mult===5?Math.max(TARGET,g.score[1-w]+1)-g.score[w]:k>=0?(t<0?44:25)+pr[k]/mul:(t<0?full*2:HOKUM_X[g.mult])+dblPr/mul;
   }else if(k>=0){kind='kaboot';out[k]=(t<0?44:25)+pr[k]/mul}
   else if(tot[b]<tot[d]){kind='lost';out[d]=full+(pr[0]+pr[1])/mul}
   else{kind='made';out[d]=toGame(g.pts[d],t);out[b]=full-out[d];out[0]+=pr[0]/mul;out[1]+=pr[1]/mul}

@@ -12,6 +12,9 @@ const S=(o,sc=[0,0])=>{const g={t:0,buyer:0,dealer:3,mult:1,won:[4,4],proj:[[],[
 A.deepEqual(S({mult:2,pts:[100,62]}).score,[32,0]);A.deepEqual(S({mult:4,pts:[80,82]}).score,[0,44]);
 A.deepEqual(S({mult:2,pts:[81,81]}).score,[32,0]);A.deepEqual(S({mult:3,pts:[81,81]}).score,[0,40]);
 A.deepEqual(S({mult:3,pts:[100,62],projTeam:0,proj:[[{val:20}],[],[],[]]}).score,[44,0]);
+// kaboot: 25 + own side's projects, undoubled; the other side's projects are lost
+for(const m of [1,2,4]){const P=[[{val:20}],[],[],[]],K={mult:m,pts:[162,0],won:[8,0],proj:P,projTeam:0};
+  A.deepEqual(S(K).score,[27,0]);A.deepEqual(S({...K,pts:[0,162],won:[0,8]}).score,[0,25])}
 for(const [val,v] of [[50,42],[100,42]])A.deepEqual(S({mult:2,pts:[100,62],projTeam:0,proj:[[{val}],[],[],[]]}).score,[v,0]);
 A.deepEqual(S({mult:3,pts:[100,62],projTeam:0,proj:[[{val:100}],[],[{val:20}],[]]}).score,[54,0]);
 for(const [m,v] of [[2,36],[4,48]])A.deepEqual(S({mult:m,pts:[100,62],projTeam:0,proj:[[{val:20}],[],[],[]]}).score,[v,0]);A.deepEqual(S({mult:2,pts:[162,0],won:[8,0]}).score,[25,0]);A.deepEqual(S({mult:4,pts:[0,162],won:[0,8]}).score,[0,25]);
