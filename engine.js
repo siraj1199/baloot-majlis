@@ -42,7 +42,7 @@ function newGame(){const g={score:[0,0],dealer:Math.random()*4|0,hist:[]};deal(g
 function deal(g){
   g.dealer=(g.dealer+1)%4;const d=shuffle([...Array(32).keys()]);
   g.hands=[0,1,2,3].map(()=>d.splice(0,5));g.up=d.pop();g.deck=d;
-  Object.assign(g,{phase:'bid',round:1,cnt:0,turn:(g.dealer+1)%4,bid:null,t:null,buyer:null,taker:null,mult:1,lock:false,ask:[],dbl:null,trick:[],played:[],
+  Object.assign(g,{phase:'bid',round:1,cnt:0,turn:(g.dealer+1)%4,bid:null,t:null,buyer:null,taker:null,mult:1,lock:false,ask:[],dbl:null,tricks:[],sawa:null,trick:[],played:[],
     voids:[0,1,2,3].map(()=>[0,0,0,0]),pts:[0,0],won:[0,0],say:['','','',''],proj:null,baloot:-1,last:null,result:null});
 }
 // options: {k:'pass'} {k:'sun'} {k:'hokum',s} {k:'ashkal'} = Sun, but the partner takes the face-up card
@@ -95,8 +95,9 @@ function begin(g){
 }
 function play(g,c){
   const p=g.turn,h=g.hands[p];
-  if(g.trick.length&&(c>>3)!==(g.trick[0].c>>3))g.voids[p][g.trick[0].c>>3]=1;
-  h.splice(h.indexOf(c),1);g.trick.push({p,c});g.played.push(c);
+  const bad=foul(h,g.trick,g.t,p,g.lock,c);                   // only possible in a "cutting" game (g.cut)
+  g.voids[p][c>>3]=0;if(g.trick.length&&(c>>3)!==(g.trick[0].c>>3))g.voids[p][g.trick[0].c>>3]=1;
+  h.splice(h.indexOf(c),1);g.trick.push({p,c,bad});g.played.push(c);
   g.say[p]='';
   if(h.length===7&&g.proj[p].length)g.say[p]=g.proj[p].map(x=>x.name).join(' و');
   if(g.baloot===p&&(c>>3)===g.t&&((c&7)===5||(c&7)===6)&&!h.includes(g.t*8+5)&&!h.includes(g.t*8+6))g.say[p]='بلوت!';
@@ -105,21 +106,25 @@ function play(g,c){
 function endTrick(g){
   const w=best(g.trick,g.t);let s=0;for(const x of g.trick)s+=pt(x.c,g.t);
   if(!g.hands[0].length)s+=10;
-  g.pts[w.p&1]+=s;g.won[w.p&1]++;g.last={cards:g.trick,w:w.p};g.trick=[];g.turn=w.p;g.say=['','','',''];
+  g.pts[w.p&1]+=s;g.won[w.p&1]++;g.last={cards:g.trick,w:w.p};g.tricks.push(g.trick);g.trick=[];g.turn=w.p;g.say=['','','',''];
   if(g.hands[0].length)g.phase='play';else score(g);
 }
 function toGame(raw,t){                                       // raw card points -> game points
   if(t<0){const r=raw%10,b=raw-r;return (r<5?b:r===5?raw:b+10)/5}
   return Math.floor((raw+4)/10);
 }
-function score(g){
+function score(g,forced){                                    // forced = team that wins the hand by a challenge
   const t=g.t,b=g.buyer&1,d=1-b,full=t<0?26:16,mul=t<0?5:10;
   const pr=[0,0],bl=[0,0];let dblPr=0;                       // when doubled: sira and fifty count x2 once, hundreds never
   if(g.projTeam>=0)g.proj.forEach((a,p)=>{if((p&1)===g.projTeam)a.forEach(x=>{pr[p&1]+=x.val;dblPr+=x.val*(x.val<100?2:1)})});
   if(g.baloot>=0)bl[g.baloot&1]=20;
   const tot=[0,1].map(i=>g.pts[i]+pr[i]+bl[i]),out=[0,0];let kind;
-  const k=g.won[0]===8?0:g.won[1]===8?1:-1;
-  if(g.mult>1){                                              // doubled: winner takes all; a tie goes against the last raiser
+  const k=forced>=0?-1:g.won[0]===8?0:g.won[1]===8?1:-1;
+  if(forced>=0){
+    kind=g.mult===5?'coffee':'qaid';
+    out[forced]=g.mult===5?Math.max(TARGET,g.score[1-forced]+1)-g.score[forced]
+      :g.mult>1?(t<0?full*2:HOKUM_X[g.mult])+dblPr/mul:full+(pr[0]+pr[1])/mul;
+  }else if(g.mult>1){                                              // doubled: winner takes all; a tie goes against the last raiser
     const raiser=g.mult%2?b:d,w=k>=0?k:tot[0]===tot[1]?1-raiser:tot[0]>tot[1]?0:1;
     kind=g.mult===5?'coffee':k>=0?'kaboot':w===b?'made':'lost';
     out[w]=g.mult===5?Math.max(TARGET,g.score[1-w]+1)-g.score[w]:k>=0?(t<0?44:25)+pr[k]/mul:(t<0?full*2:HOKUM_X[g.mult])+dblPr/mul;
@@ -130,6 +135,65 @@ function score(g){
   g.score[0]+=out[0];g.score[1]+=out[1];g.hist.push(out);
   g.result={kind,k,out,pr,bl,pts:g.pts.slice()};
   g.phase=Math.max(...g.score)>=TARGET&&g.score[0]!==g.score[1]?'over':'done';
+}
+
+// ---- cutting games: illegal cards are allowed, and the other side may challenge them ----
+const FOULS={suit:'قاطع',cut:'ما دق بالحكم',up:'ما كبّر بالحكم',lock:'ربّع والدبل مقفول'};
+function foul(hand,trick,t,p,lock,c){                         // exact kind of violation, or null
+  if(legal(hand,trick,t,p,lock).includes(c))return null;
+  if(!trick.length)return 'lock';
+  const led=trick[0].c>>3;
+  if(!hand.some(x=>(x>>3)===led))return 'cut';
+  return (c>>3)===led?'up':'suit';
+}
+const allTricks=g=>g.trick.length?[...g.tricks,g.trick]:g.tricks;
+const cardsAfter=(g,i,p)=>allTricks(g).slice(i+1).flatMap(T=>T.filter(x=>x.p===p).map(x=>x.c));
+const handAt=(g,i,p)=>[allTricks(g)[i].find(x=>x.p===p).c,...cardsAfter(g,i,p),...g.hands[p]];
+// The challenge must name the trick, the player and the exact kind; otherwise it fails and the challenger's side pays.
+function qaid(g,by,{i,p,type}){
+  const x=allTricks(g)[i].find(x=>x.p===p),right=x.bad===type,hand=handAt(g,i,p),trick=allTricks(g)[i];
+  score(g,right?1-(p&1):1-(by&1));
+  g.result.q={by,p,type,right,real:x.bad||null,card:x.c,hand,trick};
+}
+// What a computer seat can prove from played cards alone: someone later showed a card that he was hiding.
+function findFoul(g,by){
+  const A=allTricks(g);
+  for(let i=0;i<A.length;i++)for(let n=0;n<A[i].length;n++){const x=A[i][n];
+    if(((x.p^by)&1)===0)continue;
+    const type=foul([x.c,...cardsAfter(g,i,x.p)],A[i].slice(0,n),g.t,x.p,g.lock,x.c);
+    if(type)return {by,i,p:x.p,type}}
+  return null;
+}
+// "Sawa": the leader claims every remaining trick. True if his side can force that against any legal defence.
+function sawaOk(g,p=g.turn){
+  const t=g.t,m=p&1,H=g.hands.map(h=>h.slice());
+  const go=(turn,trick)=>{
+    if(trick.length===4){const w=best(trick,t).p;return (w&1)===m&&(!H[w].length||go(w,[]))}
+    const L=legal(H[turn],trick,t,turn,g.lock),ours=(turn&1)===m;
+    for(const c of L){const k=H[turn].indexOf(c);H[turn].splice(k,1);
+      const r=go((turn+1)%4,[...trick,{p:turn,c}]);H[turn].splice(k,0,c);if(r===ours)return ours}
+    return !ours;
+  };
+  return go(p,[]);
+}
+const SAWA_MAX=4;
+const canSawa=g=>g.cut&&g.phase==='play'&&!g.trick.length&&g.hands[g.turn].length<=SAWA_MAX&&g.hands[g.turn].length>0;
+function claim(g){g.sawa={p:g.turn};g.phase='sawa';g.say=['','','',''];g.say[g.turn]='سوا!'}
+function answerSawa(g,by){                                    // by = challenger's seat, or null when nobody objects
+  const p=g.sawa.p,hand=g.hands[p].slice();
+  if(by!==null){const wrong=!sawaOk(g,p);score(g,wrong?by&1:p&1);g.result.q={by,p,type:'sawa',right:wrong,hand};return}
+  let s=10;for(const h of g.hands)for(const c of h)s+=pt(c,g.t);
+  g.pts[p&1]+=s;g.won[p&1]+=g.hands[p].length;score(g);
+}
+// Opponent seats sometimes cheat, when it pays: ruff a suit they still hold, or hide a valuable card.
+function cheat(g){
+  const p=g.turn,h=g.hands[p],t=g.t,L=legal(h,g.trick,t,p,g.lock),X=h.filter(c=>!L.includes(c));
+  if(!X.length||!g.trick.length||Math.random()>.13)return null;
+  const w=best(g.trick,t),low=a=>a.reduce((m,c)=>pt(c,t)*9+ord(c,t)<pt(m,t)*9+ord(m,t)?c:m);
+  if(((w.p^p)&1)===0)return null;
+  const W=X.filter(c=>beats(c,w.c,t));
+  if(W.length&&!L.some(c=>beats(c,w.c,t)))return low(W);
+  return pt(low(L),t)>=10&&pt(low(X),t)<4?low(X):null;
 }
 
 // ---- computer players: deal the unseen cards at random many times, play each out, average ----
@@ -232,4 +296,4 @@ function why(g,c){                                            // short coaching 
   if(win)return g.trick.length===3?'أنت آخر واحد يلعب، واللمة مضمونة لك.':boss?'أكبر ورقة باقية في نوعها.':'تتقدّم على اللمة وتضغط على اللي بعدك.';
   return pt(c,t)?'أقل خسارة ممكنة في هذي اللمة.':'ما تقدر تاخذ اللمة، ارمِ ورقة ما لها قيمة.';
 }
-if(typeof module!=='undefined')module.exports={legal,projects,newGame,deal,bidOptions,doBid,dblOptions,doDouble,rateDouble,play,endTrick,toGame,rate,rateBids,why,score,pt,shuffle};
+if(typeof module!=='undefined')module.exports={foul,qaid,findFoul,sawaOk,canSawa,claim,answerSawa,cheat,allTricks,legal,projects,newGame,deal,bidOptions,doBid,dblOptions,doDouble,rateDouble,play,endTrick,toGame,rate,rateBids,why,score,pt,shuffle};

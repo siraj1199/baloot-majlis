@@ -23,6 +23,28 @@ for(const [m,v] of [[2,36],[4,48]])A.deepEqual(S({mult:m,pts:[100,62],projTeam:0
 A.deepEqual(S({mult:2,pts:[100,62],baloot:1}).score,[32,2]);A.deepEqual(S({mult:2,t:-1,pts:[60,70]},[110,40]).score,[110,92]);
 {const g=S({mult:5,pts:[100,62]},[10,140]);A.equal(g.phase,'over');A.deepEqual(g.score,[152,140])}
 A.deepEqual(E.legal([0,8],[],0,0,true),[8]);A.deepEqual(E.legal([0,1],[],0,0,true),[0,1]);
+// fouls: hearts led (8..15), spades trump
+const H8=[{p:1,c:8}];
+A.equal(E.foul([9,16],H8,0,0,false,16),'suit');A.equal(E.foul([2,16],H8,0,0,false,16),'cut');A.equal(E.foul([4,0],[{p:1,c:2}],0,0,false,0),'up');
+A.equal(E.foul([0,16],[],0,0,true,0),'lock');A.equal(E.foul([9,16],H8,0,0,false,9),null);
+{const mk=o=>({t:0,buyer:0,dealer:3,mult:1,lock:false,pts:[0,0],won:[0,0],proj:[[],[],[],[]],projTeam:-1,baloot:-1,hist:[],score:[0,0],tricks:[],trick:[{p:0,c:8},{p:1,c:16,bad:'suit'}],hands:[[],[9],[],[]],...o});
+ let g=mk({});E.qaid(g,0,{i:0,p:1,type:'suit'});A.deepEqual(g.score,[16,0]);
+ g=mk({});E.qaid(g,0,{i:0,p:1,type:'cut'});A.deepEqual(g.score,[0,16]);                 // guilty, but the wrong kind was named
+ g=mk({mult:2,projTeam:1,proj:[[],[{val:20}],[],[]]});E.qaid(g,2,{i:0,p:1,type:'suit'});A.deepEqual(g.score,[36,0]);
+ const S2=(h,by)=>{const g=mk({trick:[],tricks:[],hands:h,turn:0,phase:'play'});E.claim(g);E.answerSawa(g,by);return g.score};
+ const good=[[7,15],[8,16],[17,18],[9,24]],bad=[[14,15],[8,16],[17,18],[9,4]];
+ A.deepEqual(S2(good,1),[16,0]);A.deepEqual(S2(bad,1),[0,16]);A(S2(bad,null)[0]>0)}
+if(process.argv[2]==='cut'){let hands=0,f=0,caught=0,wrong=0,sawa=0,ok=0,slow=0;const t0=Date.now();
+ while(Date.now()-t0<15000){const g=E.newGame();g.cut=true;let any=false,call=null;
+  while(!['done','over'].includes(g.phase)){
+   if(g.phase==='bid')E.doBid(g,E.rateBids(g,30)[0]);else if(g.phase==='redeal')E.deal(g);else if(g.phase==='dbl')E.doDouble(g,E.rateDouble(g,30)[0]);
+   else if(g.phase==='trick')E.endTrick(g);
+   else{if(E.canSawa(g)){const t=Date.now(),r=E.sawaOk(g);slow=Math.max(slow,Date.now()-t);sawa++;ok+=r}
+    const x=(g.turn&1)?E.cheat(g):null;if(x!==null)any=true;E.play(g,x===null?E.rate(g,15)[0].c:x);
+    A.equal(E.findFoul(g,1),null);                                                      // honest side is never accused
+    const q=E.findFoul(g,0);if(q&&!call){call=q;caught++;if(E.allTricks(g)[q.i].find(z=>z.p===q.p).bad!==q.type)wrong++}}}
+  hands++;f+=any}
+ console.log({hands,withFoul:f,provable:caught,wrongKind:wrong,leads:sawa,sawaTrue:ok,sawaMs:slow});process.exit()}
 const st={x1:0,x2:0,x3:0,x4:0,x5:0,dmade:0,dlost:0,ashkal:0,closed:0,hands:0,redeal:0,sun:0,hokum:0,made:0,lost:0,kaboot:0},sc=[0,0];let slow=0;const N=+process.argv[2];
 for(let i=0;i<N;i++){const g=E.newGame();let guard=0;g.smart=i<N;
  while(g.phase!=='over'){A(guard++<9000);
