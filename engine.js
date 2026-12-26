@@ -4,6 +4,7 @@
 const SUN_ORD=[0,1,2,6,3,4,5,7], TR_ORD=[0,1,6,4,7,2,3,5];
 const SUN_PT=[0,0,0,10,2,3,4,11], TR_PT=[0,0,14,10,20,3,4,11];
 const TARGET=152;
+const HOKUM_X=[0,16,32,40,44];                              // house rule: hand value in Hokum when plain, x2, x3, x4
 const suitOf=c=>c>>3, rankOf=c=>c&7;
 const pt=(c,t)=>(c>>3)===t?TR_PT[c&7]:SUN_PT[c&7];          // t = trump suit, -1 in Sun
 const ord=(c,t)=>(c>>3)===t?TR_ORD[c&7]:SUN_ORD[c&7];
@@ -61,7 +62,7 @@ function doBid(g,o){
   g.turn=(p+1)%4;
   if(g.cnt===4){if(g.round===1){g.round=2;g.cnt=0}else g.phase='redeal'}
 }
-// Doubling, before the last three cards: defenders x2, buyer x3, doubler x4, buyer "coffee" (whole game).
+// Doubling, before the last three cards: defenders 32, buyer 40, doubler 44, buyer "coffee" (whole game).
 // Sun allows only x2, and only when the buyers are past 100 and the defenders are not.
 function askDouble(g){
   g.buyer=g.bid.p;g.t=g.bid.t;g.taker=g.bid.to;
@@ -121,7 +122,7 @@ function score(g){
   if(g.mult>1){                                              // doubled: winner takes all; a tie goes against the last raiser
     const raiser=g.mult%2?b:d,w=k>=0?k:tot[0]===tot[1]?1-raiser:tot[0]>tot[1]?0:1;
     kind=g.mult===5?'coffee':k>=0?'kaboot':w===b?'made':'lost';
-    out[w]=g.mult===5?Math.max(TARGET,g.score[1-w]+1)-g.score[w]:((k>=0?(t<0?44:25):full)+(pr[0]+pr[1])/mul)*g.mult;
+    out[w]=g.mult===5?Math.max(TARGET,g.score[1-w]+1)-g.score[w]:(k>=0?(t<0?44:25)*g.mult:t<0?full*2:HOKUM_X[g.mult])+(pr[0]+pr[1])/mul*g.mult;
   }else if(k>=0){kind='kaboot';out[k]=(t<0?44:25)+pr[k]/mul}
   else if(tot[b]<tot[d]){kind='lost';out[d]=full+(pr[0]+pr[1])/mul}
   else{kind='made';out[d]=toGame(g.pts[d],t);out[b]=full-out[d];out[0]+=pr[0]/mul;out[1]+=pr[1]/mul}
