@@ -49,7 +49,7 @@ function deal(g){
 function bidOptions(g){
   const o=[];
   if(!g.bid)for(let s=0;s<4;s++)if((s===suitOf(g.up))===(g.round===1))o.push({k:'hokum',s});
-  o.push({k:'sun'});if(g.cnt>=2&&(g.up&7)!==7)o.push({k:'ashkal'});   // last two seats only, never on an ace
+  o.push({k:'sun'});if(g.round===1&&g.cnt>=2&&(g.up&7)!==7)o.push({k:'ashkal'});   // first round, last two seats, never on an ace
   o.push({k:'pass'});return o;
 }
 function doBid(g,o){
