@@ -11,7 +11,8 @@ A.equal(E.projects([7,6,5,4,8,16,24,9],0)[0].name,'خمسين');
 const S=(o,sc=[0,0])=>{const g={t:0,buyer:0,dealer:3,mult:1,won:[4,4],proj:[[],[],[],[]],projTeam:-1,baloot:-1,hist:[],score:sc,...o};E.score(g);return g};
 A.deepEqual(S({mult:2,pts:[100,62]}).score,[32,0]);A.deepEqual(S({mult:4,pts:[80,82]}).score,[0,44]);
 A.deepEqual(S({mult:2,pts:[81,81]}).score,[32,0]);A.deepEqual(S({mult:3,pts:[81,81]}).score,[0,40]);
-A.deepEqual(S({mult:3,pts:[100,62],projTeam:0,proj:[[{val:20}],[],[],[]]}).score,[46,0]);A.deepEqual(S({mult:2,pts:[162,0],won:[8,0]}).score,[50,0]);
+A.deepEqual(S({mult:3,pts:[100,62],projTeam:0,proj:[[{val:20}],[],[],[]]}).score,[44,0]);
+for(const [m,v] of [[2,36],[4,48]])A.deepEqual(S({mult:m,pts:[100,62],projTeam:0,proj:[[{val:20}],[],[],[]]}).score,[v,0]);A.deepEqual(S({mult:2,pts:[162,0],won:[8,0]}).score,[50,0]);
 A.deepEqual(S({mult:2,pts:[100,62],baloot:1}).score,[32,2]);A.deepEqual(S({mult:2,t:-1,pts:[60,70]},[110,40]).score,[110,92]);
 {const g=S({mult:5,pts:[100,62]},[10,140]);A.equal(g.phase,'over');A.deepEqual(g.score,[152,140])}
 A.deepEqual(E.legal([0,8],[],0,0,true),[8]);A.deepEqual(E.legal([0,1],[],0,0,true),[0,1]);
