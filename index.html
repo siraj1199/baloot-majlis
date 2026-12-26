@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>بلوت المجلس</title>
+<meta name="claude:search" content="A Saudi Baloot card game in Arabic against computer players. You sit with a computer partner against two opponents, bid Hokum or Sun, play eight tricks a hand and race to 152 points. A coach button suggests a card or bid and explains why. Red Sadu-weave majlis look with drawn characters. Similar to Kammelna, Belote.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--red:#8e1b20;--deep:#4d0b12;--night:#26060a;--cream:#fff6e6;--gold:#ffb52e;--ink:#1d1113;--w:min(17.5vw,82px,12.5vh)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--cream);font:500 16px/1.4 Tajawal,Tahoma,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto auto;user-select:none;-webkit-user-select:none}
+button{font:700 16px/1.2 Tajawal,Tahoma,sans-serif;color:inherit;border:0;border-radius:12px;min-height:44px;padding:8px 14px;background:#ffffff1f;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--gold);color:var(--ink)}
+header{background:var(--night);display:flex;align-items:center;gap:8px;padding:6px 16px}
+h1{font:400 26px/1 Lalezar,Tajawal,sans-serif;margin:0}
+.sc{display:flex;gap:14px;margin-inline:auto;text-align:center;line-height:1}
+.sc b{display:block;font:400 30px/1 Lalezar,sans-serif}.sc span{font-size:14px}
+#table{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,#b32a2c,var(--red) 55%,#6b1218)}
+#table::before,#table::after{content:"";position:absolute;inset-inline:0;height:22px;background:var(--sadu) center/44px 22px repeat-x}
+#table::before{top:0}#table::after{bottom:0}
+.seat{position:absolute;width:88px;text-align:center;z-index:2}
+.seat svg{width:62px;height:62px;display:block;margin:auto;border-radius:50%;border:3px solid #0003}
+.seat.on svg{border-color:var(--gold)}
+.seat b{display:block;font-size:14px;line-height:1.2;white-space:nowrap}
+.seat small{font-size:13px;color:var(--gold);font-weight:700;white-space:nowrap}
+.s1{right:4px;top:42%;transform:translateY(-50%)}.s3{left:4px;top:42%;transform:translateY(-50%)}
+.s2{left:50%;top:26px;transform:translateX(-50%)}.s0{left:50%;bottom:24px;transform:translateX(-50%)}.s0 svg{display:none}
+.say{position:absolute;left:50%;top:-4px;transform:translate(-50%,-30%);background:var(--cream);color:var(--ink);font:400 19px/1 Lalezar,sans-serif;padding:7px 12px 5px;border-radius:14px;white-space:nowrap;z-index:5}
+.s0 .say{top:-30px}.s2 .say{top:34px;left:112px}.s1 .say{left:auto;right:0;transform:translateY(-60%)}.s3 .say{left:0;transform:translateY(-60%)}
+.card{position:relative;display:block;width:var(--w);height:calc(var(--w)*1.42);min-height:0;padding:0;background:#fffdf8;color:#1b1517;border-radius:9px;box-shadow:0 0 0 1px #0004,0 3px 6px #0005;direction:ltr;font-family:Tajawal,Arial,sans-serif}
+.card.r{color:#c9141c}
+.card i{position:absolute;left:7%;top:6%;font:800 calc(var(--w)*.34)/.95 Tajawal,Arial,sans-serif;text-align:center}
+.card i svg{display:block;width:calc(var(--w)*.24);margin:auto}
+.card>svg{position:absolute;right:9%;bottom:8%;width:52%}
+.card.f::after{content:"";position:absolute;right:6%;bottom:5%;width:58%;height:46%;border-radius:8px;border:2px solid var(--gold);opacity:.75}
+.tr{position:absolute;left:50%;top:50%;z-index:3}
+.tr .card{margin:calc(var(--w)*-.71) 0 0 calc(var(--w)*-.5)}
+.p0{transform:translate(0,calc(var(--w)*.62))}.p2{transform:translate(0,calc(var(--w)*-.42))}
+.p1{transform:translate(calc(var(--w)*.8),calc(var(--w)*.1)) rotate(5deg)}.p3{transform:translate(calc(var(--w)*-.8),calc(var(--w)*.1)) rotate(-5deg)}
+.new{animation:in .22s ease-out}.win .card{box-shadow:0 0 0 3px var(--gold)}
+@keyframes in{from{opacity:0;scale:.7}}
+.up{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}.up .card{margin:0 auto 6px}
+.info{position:absolute;right:10px;bottom:28px;font-size:14px;line-height:1.35;z-index:2}.info svg{width:15px;vertical-align:-2px}
+.lastb{position:absolute;left:10px;bottom:28px;z-index:4;font-size:14px}
+#act{background:var(--night);padding:8px 16px;min-height:64px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+#act p{margin:0;flex:1 1 180px;max-width:560px}#act svg{width:18px;vertical-align:-3px}
+#hand{background:var(--night);display:flex;direction:ltr;justify-content:center;padding:14px 16px max(14px,env(safe-area-inset-bottom));height:calc(var(--w)*1.42 + 28px)}
+#hand div{flex:0 1 calc(var(--w) + 4px)}#hand div:last-child{flex:none}
+#hand .card{transition:translate .12s}#hand .card:disabled{cursor:default}
+#hand .no{filter:brightness(.55)}#hand .tip{translate:0 -12px;box-shadow:0 0 0 4px var(--gold)}
+@media(hover:hover){#hand .card:not(:disabled):hover{translate:0 -10px}}
+dialog{border:0;border-radius:18px;background:var(--cream);color:var(--ink);padding:0;width:min(440px,calc(100vw - 32px));max-height:88vh;overflow:auto}
+dialog::backdrop{background:#1a0306b8}dialog::before{content:"";display:block;height:22px;background:var(--sadu) center/44px 22px repeat-x}
+dialog>div{padding:16px 20px 20px}dialog h2{font:400 34px/1.05 Lalezar,sans-serif;margin:0 0 8px}dialog h3{margin:14px 0 2px;font-size:17px}dialog p{margin:0 0 6px}
+dialog table{width:100%;border-collapse:collapse;margin:10px 0 16px}td,th{padding:7px 4px;border-bottom:1px solid #0002;text-align:start}td+td,th+th{text-align:center}
+tr.t td{font:400 26px/1 Lalezar,sans-serif;color:var(--red);border:0;padding-top:12px}
+dialog button{background:var(--red);color:var(--cream)}dialog .alt{background:#1d111318;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}.lastc{display:flex;gap:8px;direction:ltr;justify-content:center;margin:14px 0}.lastc>div{text-align:center;font-size:14px}.lastc .w .card{box-shadow:0 0 0 3px var(--gold)}
+label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;height:22px;accent-color:var(--red)}
+@media(max-width:480px){h1{display:none}.sc{margin-inline:0 auto}}
+@media(max-height:560px){.seat svg{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1>بلوت المجلس</h1><div class="sc" id="score"></div><button id="rulesb">القوانين</button><button id="newb">جديدة</button></header>
+<main id="table"></main>
+<section id="act" aria-live="polite"></section>
+<section id="hand" aria-label="أوراقك"></section>
+<dialog id="dlg"><div id="dlgc"></div></dialog>
+<script src="engine.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),NAME=['أنت','سعود','أبو فهد','تركي'];
+const sadu=`<svg xmlns="http://www.w3.org/2000/svg" width="44" height="22"><rect width="44" height="22" fill="#1d1113"/><path d="M0 19L11 3 22 19zM22 19L33 3 44 19z" fill="#fff6e6"/><path d="M5 19L11 10 17 19zM27 19L33 10 39 19z" fill="#c9242a"/><path d="M18 3h8l-4 6zM-4 3h8l-4 6zM40 3h8l-4 6z" fill="#ffb52e"/></svg>`;
+document.documentElement.style.setProperty('--sadu',`url("data:image/svg+xml,${encodeURIComponent(sadu)}")`);
+const SP=['M12 1C9 6 2 9 2 15a5 5 0 0 0 8.500 3.500L9 23h6l-1.500-4.500A5 5 0 0 0 22 15C22 9 15 6 12 1z','M12 22C5 16 1 12 1 7.500A5.500 5.500 0 0 1 12 5a5.500 5.500 0 0 1 11 2.500C23 12 19 16 12 22z','M12 1a5 5 0 0 0-4.300 7.600A5 5 0 1 0 10.600 17L9 23h6l-1.600-6a5 5 0 1 0 2.900-8.400A5 5 0 0 0 12 1z','M12 1l9 11-9 11-9-11z'];
+const SN=['سبيت','هاص','شريا','ديمن'],RK=['7','8','9','10','J','Q','K','A'],SUITC=['#1b1517','#c9141c','#1b1517','#c9141c'];
+const sv=(s,col='currentColor')=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="${col}" d="${SP[s]}"/></svg>`;
+const sLight=s=>sv(s,s&1?'#ff8a80':'#fff6e6');
+const inner=c=>`<i>${RK[c&7]}${sv(c>>3)}</i>${sv(c>>3)}`,cls=c=>`card ${(c>>3)&1?'r':''} ${(c&7)>3&&(c&7)<7?'f':''}`;
+const card=c=>`<div class="${cls(c)}" role="img" aria-label="${RK[c&7]} ${SN[c>>3]}">${inner(c)}</div>`;
+// faces: ghutra colour, beard colour, ground
+const face=(bg,cloth,check,beard,glasses)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><defs><pattern id="k${check}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${cloth}"/>${check?'<path d="M0 0h3v3H0zM3 3h3v3H3z" fill="#c9242a"/>':''}</pattern></defs><rect width="64" height="64" fill="${bg}"/><path d="M8 66q2-14 24-14t24 14z" fill="#fff"/><path d="M12 58Q8 10 32 8t20 50q-8 2-12-4H24q-4 6-12 4z" fill="url(#k${check})"/><path d="M20 27q12-6 24 0v11q0 14-12 15-12-1-12-15z" fill="#d99a6c"/><path d="M38 25q4 1 6 2v11q0 14-12 15 8-6 6-28z" fill="#c07f52"/><path d="M20 37q3 3 6 2 6-4 12 0 3 1 6-2v3q-1 13-12 14-11-1-12-14z" fill="${beard}"/><path d="M28 44q4 3 8 0" stroke="#e9b08a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23 29q3-2 6 0M35 29q3-2 6 0" stroke="${beard}" stroke-width="2" fill="none"/><circle cx="26" cy="33" r="1.800" fill="#1d1113"/><circle cx="38" cy="33" r="1.800" fill="#1d1113"/>${glasses?'<g fill="none" stroke="#1d1113" stroke-width="1.500"><circle cx="26" cy="33" r="5"/><circle cx="38" cy="33" r="5"/><path d="M31 33h2"/></g>':''}<path d="M14 22q18-10 36 0M15 26q17-10 34 0" stroke="#1d1113" stroke-width="3" fill="none"/></svg>`;
+const FACE=['',face('#ffb52e','#fff',1,'#2a1712',0),face('#f2dcc0','#fffdf8',0,'#d9d4cc',1),face('#2f6f73','#f4efe6',2,'#4a2718',0)];
+
+let G,opt={coach:true},tip=null,note='',timer=0,seen=-1;
+const store=()=>{try{localStorage.setItem('majlis-baloot-1',JSON.stringify({G,opt}))}catch{}};
+const state=()=>({G,opt,note});
+const later=(f,ms)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
+const mode=()=>G.t<0?'صن':'حكم '+SN[G.t];
+const mine=()=>G.turn===0&&(G.phase==='bid'||G.phase==='play');
+
+function draw(){
+  $('score').innerHTML=`<div><b>${G.score[0]}</b><span>لنا</span></div><div><b>${G.score[1]}</b><span>لهم</span></div>`;
+  const playing=G.phase!=='bid'&&G.phase!=='redeal';
+  const w=G.phase==='trick'?best(G.trick,G.t).p:-1;
+  $('table').innerHTML=[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===G.dealer?'الموزّع':'',playing&&p===G.buyer?'المشتري':''].filter(Boolean).join('، ')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}</div>`).join('')
+   +(playing?'':`<div class="up">${card(G.up)}<b>${G.bid?`${NAME[G.bid.p]}: حكم ${SN[G.bid.t]}`:G.round===1?'الدورة الأولى':'الدورة الثانية'}</b></div>`)
+   +G.trick.map((x,i)=>`<div class="tr p${x.p} ${x.p===w?'win':''}"><div class="${i===G.trick.length-1&&G.played.length!==seen?'new':''}">${card(x.c)}</div></div>`).join('')
+   +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sLight(G.t)+' '+SN[G.t]}</b><br>اللمات ${G.won[0]} / ${G.won[1]}</div>`:'')
+   +(G.last&&playing?'<button class="lastb" id="lastb">آخر لمة</button>':'');
+  seen=G.played.length;
+  if($('lastb'))$('lastb').onclick=showLast;
+  const L=G.phase==='play'&&G.turn===0?legal(G.hands[0],G.trick,G.t,0):null;
+  // alternate black and red suits so neighbours are easy to tell apart
+  const h=G.hands[0].slice().sort((a,b)=>(a>>3)-(b>>3)||ord(b,G.t??-1)-ord(a,G.t??-1));
+  $('hand').innerHTML=h.map(c=>`<div><button data-c="${c}" class="${cls(c)} ${L&&!L.includes(c)?'no':''} ${tip&&tip.c===c?'tip':''}" aria-label="${RK[c&7]} ${SN[c>>3]}" ${L&&L.includes(c)?'':'disabled'}>${inner(c)}</button></div>`).join('');
+  drawAct();
+}
+const bidName=o=>o.k==='pass'?(G.round===1?'بس':'ولا'):o.k==='sun'?'صن':`حكم ${sLight(o.s)} ${SN[o.s]}`;
+function drawAct(){
+  const a=$('act');
+  if(G.phase==='bid'&&G.turn===0){
+    const O=bidOptions(G);
+    a.innerHTML=(tip?`<p>${tip.text}</p>`:'')+O.map((o,i)=>`<button data-b="${i}" class="${tip&&tip.o===i?'go':''}">${bidName(o)}</button>`).join('')+(tip?'':'<button data-h="1">انصحني</button>');
+  }else if(G.phase==='play'&&G.turn===0)
+    a.innerHTML=`<p>${tip?tip.text:(note?note+' ':'')+'<b>دورك، اختر ورقة.</b>'}</p>`+(tip?'':'<button class="go" data-h="1">انصحني</button>');
+  else a.innerHTML=`<p>${note||(G.phase==='redeal'?'محد اشترى، نوزّع من جديد.':G.phase==='trick'?`اللمة ${best(G.trick,G.t).p===0?'لك':'لـ '+NAME[best(G.trick,G.t).p]}.`:['done','over'].includes(G.phase)?'انتهت التوزيعة.':`${NAME[G.turn]} يفكّر…`)}</p>`;
+}
+function advice(){
+  if(G.phase==='bid'){
+    const r=rateBids(G,220)[0],O=bidOptions(G),o=O.findIndex(x=>x.k===r.k&&x.s===r.s);
+    tip={o,text:r.k==='pass'?'يدك ما تشجّع على الشراء، الأفضل تعدّيها.':r.k==='sun'?'أوراقك الكبيرة تكفي للصن.':`يدك قوية في ${SN[r.s]}، اشترِ حكم.`};
+  }else{const r=rate(G,160)[0];tip={c:r.c,text:`العب ${RK[r.c&7]} ${SN[r.c>>3]}. ${why(G,r.c)}`}}
+  draw();
+}
+function choose(c){
+  if(!mine()||G.phase!=='play'||!legal(G.hands[0],G.trick,G.t,0).includes(c))return;
+  note='';
+  if(opt.coach&&!tip){const r=rate(G,160),m=r.find(x=>x.c===c);
+    if(r[0].v-m.v>14)note=`المدرّب: كان الأفضل ${RK[r[0].c&7]} ${SN[r[0].c>>3]}. ${why(G,r[0].c)}`}
+  tip=null;play(G,c);next();
+}
+function next(){                                              // draw, save, then schedule whatever happens next
+  draw();store();clearTimeout(timer);
+  const hold=note?1500:0;
+  if(G.phase==='redeal')later(()=>{deal(G);next()},1500);
+  else if(G.phase==='trick')later(()=>{endTrick(G);next()},1300+hold);
+  else if(G.phase==='done'||G.phase==='over')later(showResult,250);
+  else if(G.turn!==0)later(()=>{
+    if(G.phase==='bid')doBid(G,rateBids(G)[0]);else play(G,rate(G)[0].c);
+    next()},750);
+}
+const dlg=$('dlg');
+function open(html){$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function showLast(){open(`<h2>آخر لمة</h2><div class="lastc">${G.last.cards.map(x=>`<div class="${x.p===G.last.w?'w':''}">${card(x.c)}${NAME[x.p]}</div>`).join('')}</div><button data-x="close">رجوع</button>`)}
+function showResult(){
+  const r=G.result,we=G.buyer%2===0,over=G.phase==='over',won=G.score[0]>G.score[1];
+  const head=over?(won?'مبروك، فزتم بالصكة!':'راحت عليكم الصكة'):r.kind==='kaboot'?(r.k===0?'كبوت لنا!':'كبوت علينا'):r.kind==='lost'?(we?'خسرنا الشراية':'خسّرناهم!'):(we?'نجحت شرايتنا':'نجحت شرايتهم');
+  const line=(n,a)=>a[0]||a[1]?`<tr><td>${n}</td><td>${a[0]}</td><td>${a[1]}</td></tr>`:'';
+  open(`<h2>${head}</h2><p>المشتري ${NAME[G.buyer]}، ${mode()}.</p><table><tr><th></th><th>لنا</th><th>لهم</th></tr>${line('أبناط الورق',r.pts)}${line('أبناط المشاريع',r.pr)}${line('بلوت',r.bl)}<tr class="t"><td>النقاط</td><td>${r.out[0]}</td><td>${r.out[1]}</td></tr><tr><td>المجموع من ${TARGET}</td><td>${G.score[0]}</td><td>${G.score[1]}</td></tr></table><div class="row"><button data-x="${over?'new':'deal'}">${over?'صكة جديدة':'التوزيعة الجاية'}</button></div>`);
+}
+function rules(){open(`<h2>كيف تلعب</h2>
+<p>أنت وأبو فهد ضد سعود وتركي. أول فريق يوصل ${TARGET} يفوز.</p>
+<label><input type="checkbox" id="coach" ${opt.coach?'checked':''}> المدرّب ينبّهني إذا لعبت ورقة ضعيفة</label>
+<h3>الشراء</h3><p>في الدورة الأولى تشتري حكم بنوع الورقة المكشوفة أو صن. في الثانية تختار أي نوع ثاني. الصن يغلب الحكم.</p>
+<h3>ترتيب الأوراق</h3><p>في الصن: A ثم 10، K، Q، J، 9، 8، 7.<br>في الحكم: J ثم 9، A، 10، K، Q، 8، 7.</p>
+<h3>اللعب</h3><p>لازم تلعب من نفس النوع. إذا ما عندك في الحكم واللمة مع الخصم، لازم تقطع بحكم أكبر إن وُجد. وإذا انلعب الحكم لازم تكبّر إذا تقدر.</p>
+<h3>المشاريع</h3><p>تنحسب لك تلقائيًا: سرا 3 متتالية، خمسين 4، مية 5 أو أربع متشابهة من 10 وفوق، وأربعمية أربع A في الصن. البلوت: K و Q الحكم في يد وحدة.</p>
+<h3>الحساب</h3><p>الصن 26 نقطة والحكم 16. إذا جاب المشتري أقل من خصمه راحت كلها للخصم. الكبوت 44 في الصن و25 في الحكم.</p>
+<button data-x="close">تمام</button>`)}
+function fresh(){G=newGame();tip=null;note='';seen=-1;next()}
+// Closing a result with Esc must not strand the game: bring it straight back.
+dlg.addEventListener('close',()=>{if(G.phase==='done'||G.phase==='over')later(showResult,50)});
+dlg.addEventListener('change',e=>{if(e.target.id==='coach'){opt.coach=e.target.checked;store()}});
+dlg.addEventListener('click',e=>{const x=e.target.dataset.x;if(!x)return;
+  if(x==='deal'){deal(G);note='';tip=null;dlg.close();next()}
+  else if(x==='new'){dlg.close();fresh()}else dlg.close()});
+$('rulesb').onclick=rules;
+$('newb').onclick=()=>open('<h2>صكة جديدة؟</h2><p>بتروح نتيجة الصكة الحالية.</p><div class="row"><button data-x="new">ابدأ من جديد</button><button class="alt" data-x="close">كمّل الحالية</button></div>');
+$('hand').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&!b.disabled)choose(+b.dataset.c)};
+$('act').onclick=e=>{const b=e.target.closest('button');if(!b||!mine())return;
+  if(b.dataset.h)advice();else if(b.dataset.b){const o=bidOptions(G)[+b.dataset.b];tip=null;note='';doBid(G,o);next()}};
+function start(d){
+  let s=d&&d.G?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('majlis-baloot-1'))}catch{}
+  if(s&&s.G){G=s.G;opt={...opt,...s.opt};note=s.note||'';next()}else fresh();
+}
+window.claude?.hot?.snapshot(state);
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script></body></html>

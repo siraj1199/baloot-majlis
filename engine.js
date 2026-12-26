@@ -1,0 +1,188 @@
+// Baloot rules + computer players. No DOM here, so it can be tested in Node.
+// Card = 0..31: suit = c>>3 (0♠ 1♥ 2♣ 3♦), rank = c&7 (7 8 9 10 J Q K A).
+// Seats run counter-clockwise: 0 you, 1 right, 2 partner, 3 left. Team = seat&1.
+const SUN_ORD=[0,1,2,6,3,4,5,7], TR_ORD=[0,1,6,4,7,2,3,5];
+const SUN_PT=[0,0,0,10,2,3,4,11], TR_PT=[0,0,14,10,20,3,4,11];
+const TARGET=152;
+const suitOf=c=>c>>3, rankOf=c=>c&7;
+const pt=(c,t)=>(c>>3)===t?TR_PT[c&7]:SUN_PT[c&7];          // t = trump suit, -1 in Sun
+const ord=(c,t)=>(c>>3)===t?TR_ORD[c&7]:SUN_ORD[c&7];
+const beats=(a,b,t)=>(a>>3)===(b>>3)?ord(a,t)>ord(b,t):(a>>3)===t;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const best=(trick,t)=>{let w=trick[0];for(const x of trick)if(beats(x.c,w.c,t))w=x;return w};
+
+function legal(hand,trick,t,p){
+  if(!trick.length)return hand.slice();
+  const led=trick[0].c>>3, w=best(trick,t), same=hand.filter(c=>(c>>3)===led);
+  if(same.length){
+    if(led!==t)return same;
+    const up=same.filter(c=>beats(c,w.c,t));return up.length?up:same;
+  }
+  if(t<0||led===t||((w.p^p)&1)===0)return hand.slice();      // partner is winning: free choice
+  const cut=hand.filter(c=>(c>>3)===t&&beats(c,w.c,t));
+  return cut.length?cut:hand.slice();
+}
+
+function projects(hand,t){
+  const out=[];let left=hand.slice();
+  for(let r=7;r>=3;r--){const q=left.filter(c=>(c&7)===r);
+    if(q.length===4){out.push({name:r===7&&t<0?'أربعمية':'مية',val:r===7&&t<0?200:100,top:r,cards:q});left=left.filter(c=>(c&7)!==r)}}
+  for(let s=0;s<4;s++){let run=[];
+    for(let r=7;r>=-1;r--){const c=s*8+r;
+      if(r>=0&&left.includes(c)){run.push(c);continue}
+      if(run.length>=3){const n=run.length;
+        out.push({name:n>4?'مية':n===4?'خمسين':'سرا',val:n>4?100:n===4?50:20,top:run[0]&7,cards:run})}
+      run=[]}}
+  return out.sort((a,b)=>b.val-a.val||b.top-a.top).slice(0,2);
+}
+
+function newGame(){const g={score:[0,0],dealer:Math.random()*4|0,hist:[]};deal(g);return g}
+function deal(g){
+  g.dealer=(g.dealer+1)%4;const d=shuffle([...Array(32).keys()]);
+  g.hands=[0,1,2,3].map(()=>d.splice(0,5));g.up=d.pop();g.deck=d;
+  Object.assign(g,{phase:'bid',round:1,cnt:0,turn:(g.dealer+1)%4,bid:null,t:null,buyer:null,trick:[],played:[],
+    voids:[0,1,2,3].map(()=>[0,0,0,0]),pts:[0,0],won:[0,0],say:['','','',''],proj:null,baloot:-1,last:null,result:null});
+}
+// options: {k:'pass'} {k:'sun'} {k:'hokum',s}
+function bidOptions(g){
+  const o=[];
+  if(!g.bid)for(let s=0;s<4;s++)if((s===suitOf(g.up))===(g.round===1))o.push({k:'hokum',s});
+  o.push({k:'sun'},{k:'pass'});return o;
+}
+function doBid(g,o){
+  const p=g.turn;
+  g.say[p]=o.k==='pass'?(g.round===1?'بس':'ولا'):o.k==='sun'?'صن':'حكم';
+  if(o.k!=='pass')g.bid={p,t:o.k==='sun'?-1:o.s};
+  g.cnt++;
+  if(o.k==='sun'||(g.cnt===4&&g.bid))return begin(g);
+  g.turn=(p+1)%4;
+  if(g.cnt===4){if(g.round===1){g.round=2;g.cnt=0}else g.phase='redeal'}
+}
+function begin(g){
+  g.buyer=g.bid.p;g.t=g.bid.t;
+  g.hands.forEach((h,p)=>{if(p===g.buyer)h.push(g.up);while(h.length<8)h.push(g.deck.pop())});
+  g.phase='play';g.turn=(g.dealer+1)%4;
+  g.proj=g.hands.map(h=>projects(h,g.t));
+  // Only the side holding the single best project scores; earlier seat wins ties.
+  let top=null;for(let i=1;i<=4;i++){const p=(g.dealer+i)%4,x=g.proj[p][0];
+    if(x&&(!top||x.val>top.x.val||(x.val===top.x.val&&x.top>top.x.top)))top={p,x}}
+  g.projTeam=top?top.p&1:-1;
+  if(g.t>=0)for(let p=0;p<4;p++){const k=g.t*8+6,q=g.t*8+5,h=g.hands[p];
+    if(h.includes(k)&&h.includes(q)&&!g.proj[p].some(x=>x.val>=100&&x.cards.includes(k)&&x.cards.includes(q)))g.baloot=p}
+}
+function play(g,c){
+  const p=g.turn,h=g.hands[p];
+  if(g.trick.length&&(c>>3)!==(g.trick[0].c>>3))g.voids[p][g.trick[0].c>>3]=1;
+  h.splice(h.indexOf(c),1);g.trick.push({p,c});g.played.push(c);
+  g.say[p]='';
+  if(h.length===7&&g.proj[p].length)g.say[p]=g.proj[p].map(x=>x.name).join(' و');
+  if(g.baloot===p&&(c>>3)===g.t&&((c&7)===5||(c&7)===6)&&!h.includes(g.t*8+5)&&!h.includes(g.t*8+6))g.say[p]='بلوت!';
+  if(g.trick.length===4)g.phase='trick';else g.turn=(p+1)%4;
+}
+function endTrick(g){
+  const w=best(g.trick,g.t);let s=0;for(const x of g.trick)s+=pt(x.c,g.t);
+  if(!g.hands[0].length)s+=10;
+  g.pts[w.p&1]+=s;g.won[w.p&1]++;g.last={cards:g.trick,w:w.p};g.trick=[];g.turn=w.p;g.say=['','','',''];
+  if(g.hands[0].length)g.phase='play';else score(g);
+}
+function toGame(raw,t){                                       // raw card points -> game points
+  if(t<0){const r=raw%10,b=raw-r;return (r<5?b:r===5?raw:b+10)/5}
+  return Math.floor((raw+4)/10);
+}
+function score(g){
+  const t=g.t,b=g.buyer&1,d=1-b,full=t<0?26:16,mul=t<0?5:10;
+  const pr=[0,0],bl=[0,0];
+  if(g.projTeam>=0)g.proj.forEach((a,p)=>{if((p&1)===g.projTeam)a.forEach(x=>pr[p&1]+=x.val)});
+  if(g.baloot>=0)bl[g.baloot&1]=20;
+  const tot=[0,1].map(i=>g.pts[i]+pr[i]+bl[i]),out=[0,0];let kind;
+  const k=g.won[0]===8?0:g.won[1]===8?1:-1;
+  if(k>=0){kind='kaboot';out[k]=(t<0?44:25)+pr[k]/mul}
+  else if(tot[b]<tot[d]){kind='lost';out[d]=full+(pr[0]+pr[1])/mul}
+  else{kind='made';out[d]=toGame(g.pts[d],t);out[b]=full-out[d];out[0]+=pr[0]/mul;out[1]+=pr[1]/mul}
+  out[0]+=bl[0]/10;out[1]+=bl[1]/10;
+  g.score[0]+=out[0];g.score[1]+=out[1];g.hist.push(out);
+  g.result={kind,k,out,pr,bl,pts:g.pts.slice()};
+  g.phase=Math.max(...g.score)>=TARGET&&g.score[0]!==g.score[1]?'over':'done';
+}
+
+// ---- computer players: deal the unseen cards at random many times, play each out, average ----
+function quick(hands,p,trick,t){
+  const L=legal(hands[p],trick,t,p);if(L.length===1)return L[0];
+  const boss=c=>{for(let q=0;q<4;q++)if(q!==p)for(const x of hands[q])if((x>>3)===(c>>3)&&ord(x,t)>ord(c,t))return false;return true};
+  const cost=c=>pt(c,t)*2+ord(c,t)+((c>>3)===t?14:0);
+  const min=a=>a.reduce((m,c)=>cost(c)<cost(m)?c:m), max=a=>a.reduce((m,c)=>pt(c,t)>pt(m,t)?c:m);
+  if(!trick.length){
+    const B=L.filter(c=>boss(c)&&(t<0||(c>>3)===t||![1,3].some(i=>{const h=hands[(p+i)%4];
+      return !h.some(x=>(x>>3)===(c>>3))&&h.some(x=>(x>>3)===t)})));
+    return B.length?max(B):min(L);
+  }
+  const w=best(trick,t),mate=((w.p^p)&1)===0,last=trick.length===3;
+  if(mate&&(last||boss(w.c))){const N=L.filter(c=>(c>>3)!==t);return max(N.length?N:L)}
+  const W=L.filter(c=>beats(c,w.c,t));
+  if(!W.length)return min(L);
+  if(last)return W.some(c=>(c>>3)!==t)?max(W):min(W);
+  const cut=W.filter(c=>(c>>3)===t&&(trick[0].c>>3)!==t);if(cut.length)return mate?min(L):min(cut);
+  const B=W.filter(boss);return B.length&&!mate?max(B):min(L);
+}
+function playout(hands,trick,turn,t,buyer,pts,won,me){
+  pts=pts.slice();won=won.slice();trick=trick.slice();
+  for(;;){
+    if(trick.length===4){
+      const w=best(trick,t);let s=0;for(const x of trick)s+=pt(x.c,t);
+      const end=!hands[0].length&&!hands[1].length&&!hands[2].length&&!hands[3].length;
+      pts[w.p&1]+=s+(end?10:0);won[w.p&1]++;trick=[];turn=w.p;if(end)break;
+    }
+    const c=quick(hands,turn,trick,t),h=hands[turn];h.splice(h.indexOf(c),1);trick.push({p:turn,c});turn=(turn+1)%4;
+  }
+  const m=me&1,b=buyer&1,T=pts[0]+pts[1];let d=pts[m]-pts[1-m];
+  if(!won[0]||!won[1])d=(won[m]?1:-1)*T*1.6;else if(pts[b]<pts[1-b])d=b===m?-T:T;
+  return d;
+}
+function sample(g,me){                                        // uses only what seat `me` may know
+  const mine=g.hands[me],known=!g.played.includes(g.up)&&g.buyer!==me;
+  const pool=[];for(let c=0;c<32;c++)if(!mine.includes(c)&&!g.played.includes(c)&&!(known&&c===g.up))pool.push(c);
+  for(let tr=0;;tr++){
+    shuffle(pool);const H=[[],[],[],[]];H[me]=mine.slice();if(known)H[g.buyer].push(g.up);
+    const need=g.hands.map((h,p)=>h.length-H[p].length),can=c=>[0,1,2,3].filter(p=>tr>30||!g.voids[p][c>>3]);
+    const order=pool.map(c=>[can(c).length,c]).sort((a,b)=>a[0]-b[0]);let ok=true;
+    for(const [,c] of order){const f=can(c).filter(p=>need[p]>0);if(!f.length){ok=false;break}
+      let r=Math.random()*f.reduce((s,p)=>s+need[p],0),q=f[0];for(const p of f){q=p;r-=need[p];if(r<0)break}
+      H[q].push(c);need[q]--}
+    if(ok)return H;
+  }
+}
+function rate(g,n=70){
+  const p=g.turn,L=legal(g.hands[p],g.trick,g.t,p);if(L.length===1)return[{c:L[0],v:0}];
+  const sum=L.map(()=>0);
+  for(let i=0;i<n;i++){const H=sample(g,p);
+    L.forEach((c,j)=>{const h=H.map(x=>x.slice());h[p].splice(h[p].indexOf(c),1);
+      sum[j]+=playout(h,[...g.trick,{p,c}],(p+1)%4,g.t,g.buyer,g.pts,g.won,p)})}
+  return L.map((c,j)=>({c,v:sum[j]/n})).sort((a,b)=>b.v-a.v);
+}
+function rateBids(g,n=90){
+  const p=g.turn,out=[{k:'pass',v:0}];
+  for(const o of bidOptions(g)){if(o.k==='pass')continue;
+    const t=o.k==='sun'?-1:o.s;let s=0;
+    for(let i=0;i<n;i++){const d=shuffle([...Array(32).keys()].filter(c=>c!==g.up&&!g.hands[p].includes(c)));
+      const H=[0,1,2,3].map(q=>q===p?[...g.hands[p],g.up,...d.splice(0,2)]:d.splice(0,8));
+      s+=playout(H,[],(g.dealer+1)%4,t,p,[0,0],[0,0],p)}
+    // Sun is worth more per point; if someone already bought Hokum, demand a stronger hand to take over.
+    out.push({...o,v:s/n*(t<0?1.4:1)-(g.bid?60:25)});
+  }
+  return out.sort((a,b)=>b.v-a.v);
+}
+function why(g,c){                                            // short coaching reason, from visible cards only
+  const p=g.turn,h=g.hands[p],t=g.t,L=legal(h,g.trick,t,p);
+  if(L.length===1)return 'هذي الورقة الوحيدة المسموحة لك.';
+  let boss=true;for(let x=c&~7;x<(c|7)+1;x++)if(ord(x,t)>ord(c,t)&&!h.includes(x)&&!g.played.includes(x))boss=false;
+  if(!g.trick.length){
+    if((c>>3)===t)return boss?'أكبر حكم باقي، تاخذ اللمة وتسحب الحكم من الخصوم.':'تسحب الحكم من يد الخصوم.';
+    return boss?'ما باقي أكبر منها في نفس النوع، فرصتها قوية تاخذ اللمة.':'افتح بورقة ما تخسّرك كثير واحتفظ بالقوية.';
+  }
+  const w=best(g.trick,t),mate=((w.p^p)&1)===0,win=beats(c,w.c,t);
+  if(mate&&!win)return pt(c,t)?'خويك ماسك اللمة، زوّد له النقاط.':'خويك ماسك اللمة، وفّر أوراقك القوية.';
+  if(win&&(c>>3)===t&&(g.trick[0].c>>3)!==t)return 'اقطع بالحكم وخذ اللمة.';
+  if(win)return g.trick.length===3?'أنت آخر واحد يلعب، واللمة مضمونة لك.':boss?'أكبر ورقة باقية في نوعها.':'تتقدّم على اللمة وتضغط على اللي بعدك.';
+  return pt(c,t)?'أقل خسارة ممكنة في هذي اللمة.':'ما تقدر تاخذ اللمة، ارمِ ورقة ما لها قيمة.';
+}
+if(typeof module!=='undefined')module.exports={legal,projects,newGame,deal,bidOptions,doBid,play,endTrick,toGame,rate,rateBids,why,score,pt,shuffle};
