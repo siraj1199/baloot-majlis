@@ -42,7 +42,7 @@ function newGame(){const g={score:[0,0],dealer:Math.random()*4|0,hist:[]};deal(g
 function deal(g){
   g.dealer=(g.dealer+1)%4;const d=shuffle([...Array(32).keys()]);
   g.hands=[0,1,2,3].map(()=>d.splice(0,5));g.up=d.pop();g.deck=d;
-  Object.assign(g,{phase:'bid',round:1,cnt:0,turn:(g.dealer+1)%4,bid:null,t:null,buyer:null,taker:null,mult:1,lock:false,ask:[],dbl:null,tricks:[],sawa:null,trick:[],played:[],
+  Object.assign(g,{phase:'bid',round:1,cnt:0,turn:(g.dealer+1)%4,bid:null,t:null,buyer:null,taker:null,mult:1,lock:false,ask:[],dbl:null,tricks:[],sawa:null,balSaid:false,trick:[],played:[],
     voids:[0,1,2,3].map(()=>[0,0,0,0]),pts:[0,0],won:[0,0],say:['','','',''],proj:null,baloot:-1,last:null,result:null});
 }
 // options: {k:'pass'} {k:'sun'} {k:'hokum',s} {k:'ashkal'} = Sun, but the partner takes the face-up card
@@ -103,6 +103,12 @@ function declare(g,name){
   const x=g.have[0].find(x=>x.name===name&&!g.proj[0].includes(x));if(!x)return false;
   g.proj[0]=g.have[0].filter(y=>y===x||g.proj[0].includes(y));weigh(g);return true;
 }
+// Baloot too: seat 0 must say it before playing the second of trump K and Q.
+const balCounts=g=>g.baloot>=0&&!(g.manual&&g.baloot===0&&!g.balSaid);
+function sayBaloot(g){
+  if(g.t<0||g.baloot!==0||!g.hands[0].some(c=>c===g.t*8+5||c===g.t*8+6))return false;
+  return g.balSaid=true;
+}
 function play(g,c){
   const p=g.turn,h=g.hands[p];
   const bad=foul(h,g.trick,g.t,p,g.lock,c);                   // only possible in a "cutting" game (g.cut)
@@ -110,7 +116,7 @@ function play(g,c){
   h.splice(h.indexOf(c),1);g.trick.push({p,c,bad});g.played.push(c);
   g.say[p]='';
   if(h.length===7&&g.proj[p].length)g.say[p]=g.proj[p].map(x=>x.name).join(' و');
-  if(g.baloot===p&&(c>>3)===g.t&&((c&7)===5||(c&7)===6)&&!h.includes(g.t*8+5)&&!h.includes(g.t*8+6))g.say[p]='بلوت!';
+  if(g.baloot===p&&balCounts(g)&&(c>>3)===g.t&&((c&7)===5||(c&7)===6)&&!h.includes(g.t*8+5)&&!h.includes(g.t*8+6))g.say[p]='بلوت!';
   if(g.trick.length===4)g.phase='trick';else g.turn=(p+1)%4;
 }
 function endTrick(g){
@@ -127,7 +133,7 @@ function score(g,forced){                                    // forced = team th
   const t=g.t,b=g.buyer&1,d=1-b,full=t<0?26:16,mul=t<0?5:10;
   const pr=[0,0],bl=[0,0];let dblPr=0;                       // when doubled: sira and fifty count x2 once, hundreds never
   if(g.projTeam>=0)g.proj.forEach((a,p)=>{if((p&1)===g.projTeam)a.forEach(x=>{pr[p&1]+=x.val;dblPr+=x.val*(x.val<100?2:1)})});
-  if(g.baloot>=0)bl[g.baloot&1]=20;
+  if(balCounts(g))bl[g.baloot&1]=20;
   const tot=[0,1].map(i=>g.pts[i]+pr[i]+bl[i]),out=[0,0];let kind;
   const k=forced>=0?-1:g.won[0]===8?0:g.won[1]===8?1:-1;
   if(forced>=0){
@@ -306,4 +312,4 @@ function why(g,c){                                            // short coaching 
   if(win)return g.trick.length===3?'أنت آخر واحد يلعب، واللمة مضمونة لك.':boss?'أكبر ورقة باقية في نوعها.':'تتقدّم على اللمة وتضغط على اللي بعدك.';
   return pt(c,t)?'أقل خسارة ممكنة في هذي اللمة.':'ما تقدر تاخذ اللمة، ارمِ ورقة ما لها قيمة.';
 }
-if(typeof module!=='undefined')module.exports={declare,foul,qaid,findFoul,sawaOk,canSawa,claim,answerSawa,cheat,allTricks,legal,projects,newGame,deal,bidOptions,doBid,dblOptions,doDouble,rateDouble,play,endTrick,toGame,rate,rateBids,why,score,pt,shuffle};
+if(typeof module!=='undefined')module.exports={sayBaloot,declare,foul,qaid,findFoul,sawaOk,canSawa,claim,answerSawa,cheat,allTricks,legal,projects,newGame,deal,bidOptions,doBid,dblOptions,doDouble,rateDouble,play,endTrick,toGame,rate,rateBids,why,score,pt,shuffle};
