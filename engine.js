@@ -86,12 +86,22 @@ function begin(g){
   g.hands.forEach((h,p)=>{if(p===g.taker)h.push(g.up);while(h.length<8)h.push(g.deck.pop())});
   g.phase='play';g.turn=(g.dealer+1)%4;
   g.proj=g.hands.map(h=>projects(h,g.t));
+  if(g.manual){g.have=g.proj;g.proj=g.have.map((a,p)=>p?a:[])}  // seat 0 must name his projects himself
+  weigh(g);
+}
+function weigh(g){
+  g.baloot=-1;
   // Only the side holding the single best project scores; earlier seat wins ties.
   let top=null;for(let i=1;i<=4;i++){const p=(g.dealer+i)%4,x=g.proj[p][0];
     if(x&&(!top||x.val>top.x.val||(x.val===top.x.val&&x.top>top.x.top)))top={p,x}}
   g.projTeam=top?top.p&1:-1;
   if(g.t>=0)for(let p=0;p<4;p++){const k=g.t*8+6,q=g.t*8+5,h=g.hands[p];
     if(h.includes(k)&&h.includes(q)&&!g.proj[p].some(x=>x.val>=100&&x.cards.includes(k)&&x.cards.includes(q)))g.baloot=p}
+}
+// Name a project before playing the first card. False if the hand does not hold (another) one.
+function declare(g,name){
+  const x=g.have[0].find(x=>x.name===name&&!g.proj[0].includes(x));if(!x)return false;
+  g.proj[0]=g.have[0].filter(y=>y===x||g.proj[0].includes(y));weigh(g);return true;
 }
 function play(g,c){
   const p=g.turn,h=g.hands[p];
@@ -296,4 +306,4 @@ function why(g,c){                                            // short coaching 
   if(win)return g.trick.length===3?'أنت آخر واحد يلعب، واللمة مضمونة لك.':boss?'أكبر ورقة باقية في نوعها.':'تتقدّم على اللمة وتضغط على اللي بعدك.';
   return pt(c,t)?'أقل خسارة ممكنة في هذي اللمة.':'ما تقدر تاخذ اللمة، ارمِ ورقة ما لها قيمة.';
 }
-if(typeof module!=='undefined')module.exports={foul,qaid,findFoul,sawaOk,canSawa,claim,answerSawa,cheat,allTricks,legal,projects,newGame,deal,bidOptions,doBid,dblOptions,doDouble,rateDouble,play,endTrick,toGame,rate,rateBids,why,score,pt,shuffle};
+if(typeof module!=='undefined')module.exports={declare,foul,qaid,findFoul,sawaOk,canSawa,claim,answerSawa,cheat,allTricks,legal,projects,newGame,deal,bidOptions,doBid,dblOptions,doDouble,rateDouble,play,endTrick,toGame,rate,rateBids,why,score,pt,shuffle};

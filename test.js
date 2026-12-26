@@ -34,6 +34,10 @@ A.equal(E.foul([0,16],[],0,0,true,0),'lock');A.equal(E.foul([9,16],H8,0,0,false,
  const S2=(h,by)=>{const g=mk({trick:[],tricks:[],hands:h,turn:0,phase:'play'});E.claim(g);E.answerSawa(g,by);return g.score};
  const good=[[7,15],[8,16],[17,18],[9,24]],bad=[[14,15],[8,16],[17,18],[9,4]];
  A.deepEqual(S2(good,1),[16,0]);A.deepEqual(S2(bad,1),[0,16]);A(S2(bad,null)[0]>0)}
+{const g=E.newGame();Object.assign(g,{manual:true,dealer:3,bid:{p:1,t:0,to:1},up:0,ask:[],phase:'dbl',turn:1,buyer:1,taker:1,t:0,
+  hands:[[15,14,13,7,6],[8,16,24,1,9],[2,17,25,10,18],[3,11,19,26,4]],deck:[31,23,30,12,5,28,21,22,20,27,29]});
+ E.doDouble(g,{k:'pass'});A.equal(g.phase,'play');A.equal(g.proj[0].length,0);const had=g.have[0].filter(x=>x.name==='سرا').length;A(had>0);A(!E.declare(g,'أربعمية'));
+ for(let i=0;i<had;i++)A(E.declare(g,'سرا'));A(!E.declare(g,'سرا'));A.equal(g.proj[0].length,had)}
 if(process.argv[2]==='cut'){let hands=0,f=0,caught=0,wrong=0,sawa=0,ok=0,slow=0;const t0=Date.now();
  while(Date.now()-t0<15000){const g=E.newGame();g.cut=true;let any=false,call=null;
   while(!['done','over'].includes(g.phase)){
