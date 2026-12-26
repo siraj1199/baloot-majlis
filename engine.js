@@ -114,15 +114,15 @@ function toGame(raw,t){                                       // raw card points
 }
 function score(g){
   const t=g.t,b=g.buyer&1,d=1-b,full=t<0?26:16,mul=t<0?5:10;
-  const pr=[0,0],bl=[0,0];
-  if(g.projTeam>=0)g.proj.forEach((a,p)=>{if((p&1)===g.projTeam)a.forEach(x=>pr[p&1]+=x.val)});
+  const pr=[0,0],bl=[0,0];let dblPr=0;                       // when doubled: sira and fifty count x2 once, hundreds never
+  if(g.projTeam>=0)g.proj.forEach((a,p)=>{if((p&1)===g.projTeam)a.forEach(x=>{pr[p&1]+=x.val;dblPr+=x.val*(x.val<100?2:1)})});
   if(g.baloot>=0)bl[g.baloot&1]=20;
   const tot=[0,1].map(i=>g.pts[i]+pr[i]+bl[i]),out=[0,0];let kind;
   const k=g.won[0]===8?0:g.won[1]===8?1:-1;
   if(g.mult>1){                                              // doubled: winner takes all; a tie goes against the last raiser
     const raiser=g.mult%2?b:d,w=k>=0?k:tot[0]===tot[1]?1-raiser:tot[0]>tot[1]?0:1;
     kind=g.mult===5?'coffee':k>=0?'kaboot':w===b?'made':'lost';
-    out[w]=g.mult===5?Math.max(TARGET,g.score[1-w]+1)-g.score[w]:(k>=0?(t<0?44:25):t<0?full*2:HOKUM_X[g.mult])+(pr[0]+pr[1])/mul*2;             // projects double once, whatever the level
+    out[w]=g.mult===5?Math.max(TARGET,g.score[1-w]+1)-g.score[w]:(k>=0?(t<0?44:25):t<0?full*2:HOKUM_X[g.mult])+dblPr/mul;
   }else if(k>=0){kind='kaboot';out[k]=(t<0?44:25)+pr[k]/mul}
   else if(tot[b]<tot[d]){kind='lost';out[d]=full+(pr[0]+pr[1])/mul}
   else{kind='made';out[d]=toGame(g.pts[d],t);out[b]=full-out[d];out[0]+=pr[0]/mul;out[1]+=pr[1]/mul}
