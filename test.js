@@ -7,16 +7,24 @@ A.equal(E.legal([8,16],[{p:2,c:7}],1,0).length,2);        // partner winning: fr
 A.deepEqual(E.legal([0,4],[{p:1,c:2}],0,0),[4]);          // must go over in trump
 A.equal(E.projects([7,15,23,31,0,1,2,8],-1).map(x=>x.name).join(),'أربعمية,سرا');
 A.equal(E.projects([7,6,5,4,8,16,24,9],0)[0].name,'خمسين');
-const st={hands:0,redeal:0,sun:0,hokum:0,made:0,lost:0,kaboot:0},sc=[0,0];let slow=0;const N=+process.argv[2];
+// doubled scoring: [mult, points for buyers' side, expected]
+const S=(o,sc=[0,0])=>{const g={t:0,buyer:0,dealer:3,mult:1,won:[4,4],proj:[[],[],[],[]],projTeam:-1,baloot:-1,hist:[],score:sc,...o};E.score(g);return g};
+A.deepEqual(S({mult:2,pts:[100,62]}).score,[32,0]);A.deepEqual(S({mult:4,pts:[80,82]}).score,[0,64]);
+A.deepEqual(S({mult:2,pts:[81,81]}).score,[32,0]);A.deepEqual(S({mult:3,pts:[81,81]}).score,[0,48]);
+A.deepEqual(S({mult:2,pts:[100,62],baloot:1}).score,[32,2]);A.deepEqual(S({mult:2,t:-1,pts:[60,70]},[110,40]).score,[110,92]);
+{const g=S({mult:5,pts:[100,62]},[10,140]);A.equal(g.phase,'over');A.deepEqual(g.score,[152,140])}
+A.deepEqual(E.legal([0,8],[],0,0,true),[8]);A.deepEqual(E.legal([0,1],[],0,0,true),[0,1]);
+const st={x1:0,x2:0,x3:0,x4:0,x5:0,dmade:0,dlost:0,ashkal:0,closed:0,hands:0,redeal:0,sun:0,hokum:0,made:0,lost:0,kaboot:0},sc=[0,0];let slow=0;const N=+process.argv[2];
 for(let i=0;i<N;i++){const g=E.newGame();let guard=0;g.smart=i<N;
  while(g.phase!=='over'){A(guard++<9000);
-  if(g.phase==='bid'){const t=Date.now();E.doBid(g,E.rateBids(g,30)[0]);slow=Math.max(slow,Date.now()-t);if(g.phase==='play')st[g.t<0?'sun':'hokum']++}
+  if(g.phase==='bid'){const t=Date.now();E.doBid(g,E.rateBids(g,30)[0]);slow=Math.max(slow,Date.now()-t);if(g.phase!=='bid'&&g.phase!=='redeal'){st[g.t<0?'sun':'hokum']++;if(g.taker!==g.buyer)st.ashkal++}}
+  else if(g.phase==='dbl')E.doDouble(g,E.rateDouble(g,60)[0]);
   else if(g.phase==='redeal'){st.redeal++;E.deal(g)}
-  else if(g.phase==='play'){const p=g.turn,L=E.legal(g.hands[p],g.trick,g.t,p);A(L.length);
-   const c=p&1?L[Math.random()*L.length|0]:E.rate(g,15)[0].c;A(L.includes(c));A(E.why(g,c));E.play(g,c)}
+  else if(g.phase==='play'){const p=g.turn,L=E.legal(g.hands[p],g.trick,g.t,p,g.lock);A(L.length);
+   const c=(p&1)&&!process.argv[3]?L[Math.random()*L.length|0]:E.rate(g,15)[0].c;A(L.includes(c));A(E.why(g,c));E.play(g,c)}
   else if(g.phase==='trick')E.endTrick(g);
-  else{st.hands++;st[g.result.kind]++;A.equal(g.pts[0]+g.pts[1],g.t<0?130:162);A(g.result.out.every(Number.isInteger),JSON.stringify(g.result));E.deal(g)}}
+  else{st.hands++;st['x'+g.mult]++;if(g.lock)st.closed++;if(g.mult>1)st[(g.result.out[g.buyer&1]>g.result.out[1-(g.buyer&1)])?'dmade':'dlost']++;st[g.result.kind]=(st[g.result.kind]||0)+1;A.equal(g.pts[0]+g.pts[1],g.t<0?130:162);A(g.result.out.every(Number.isInteger),JSON.stringify(g.result));E.deal(g)}}
  sc[g.score[0]>g.score[1]?0:1]++}
 console.log(st,'AI vs random wins',sc,'max bid ms',slow);
-const g=E.newGame();while(g.phase!=='play'){if(g.phase==='redeal')E.deal(g);else E.doBid(g,E.rateBids(g)[0])}
+const g=E.newGame();while(g.phase!=='play'){if(g.phase==='redeal')E.deal(g);else if(g.phase==='dbl')E.doDouble(g,{k:'pass'});else E.doBid(g,E.rateBids(g)[0])}
 let t=Date.now();E.rate(g);console.log('move ms',Date.now()-t);
