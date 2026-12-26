@@ -122,7 +122,7 @@ function score(g){
   if(g.mult>1){                                              // doubled: winner takes all; a tie goes against the last raiser
     const raiser=g.mult%2?b:d,w=k>=0?k:tot[0]===tot[1]?1-raiser:tot[0]>tot[1]?0:1;
     kind=g.mult===5?'coffee':k>=0?'kaboot':w===b?'made':'lost';
-    out[w]=g.mult===5?Math.max(TARGET,g.score[1-w]+1)-g.score[w]:(k>=0?(t<0?44:25)*g.mult:t<0?full*2:HOKUM_X[g.mult])+(pr[0]+pr[1])/mul*2;             // projects double once, whatever the level
+    out[w]=g.mult===5?Math.max(TARGET,g.score[1-w]+1)-g.score[w]:(k>=0?(t<0?44:25):t<0?full*2:HOKUM_X[g.mult])+(pr[0]+pr[1])/mul*2;             // projects double once, whatever the level
   }else if(k>=0){kind='kaboot';out[k]=(t<0?44:25)+pr[k]/mul}
   else if(tot[b]<tot[d]){kind='lost';out[d]=full+(pr[0]+pr[1])/mul}
   else{kind='made';out[d]=toGame(g.pts[d],t);out[b]=full-out[d];out[0]+=pr[0]/mul;out[1]+=pr[1]/mul}
@@ -162,7 +162,8 @@ function playout(hands,trick,turn,t,buyer,pts,won,me,lock,dbl){
     const c=quick(hands,turn,trick,t,lock),h=hands[turn];h.splice(h.indexOf(c),1);trick.push({p:turn,c});turn=(turn+1)%4;
   }
   const m=me&1,b=buyer&1,T=pts[0]+pts[1];let d=pts[m]-pts[1-m];
-  if(!won[0]||!won[1])d=(won[m]?1:-1)*T*1.6;else if(dbl)d=d*.2+(d>0?T:-T);else if(pts[b]<pts[1-b])d=b===m?-T:T;
+  if(!won[0]||!won[1])d=(won[m]?1:-1)*T*(dbl?.9:1.6);      // kaboot is never doubled, so it pays less than a doubled win
+  else if(dbl)d=d*.2+(d>0?T:-T);else if(pts[b]<pts[1-b])d=b===m?-T:T;
   return d;
 }
 function sample(g,me){                                        // uses only what seat `me` may know
