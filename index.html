@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<title>بلوت المجلس</title>
+<title>أربع حراريف</title>
+<meta name="apple-mobile-web-app-title" content="أربع حراريف">
 <meta name="claude:search" content="A Saudi Baloot card game in Arabic against computer players. You sit with a computer partner against two opponents, bid Hokum or Sun, play eight tricks a hand and race to 152 points. A coach button suggests a card or bid and explains why. Red Sadu-weave majlis look with drawn characters. Similar to Kammelna, Belote.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap">
@@ -19,6 +20,7 @@ h1{font:400 26px/1 Lalezar,Tajawal,sans-serif;margin:0}
 #table{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,#b32a2c,var(--red) 55%,#6b1218)}
 #table::before,#table::after{content:"";position:absolute;inset-inline:0;height:22px;background:var(--sadu) center/44px 22px repeat-x}
 #table::before{top:0}#table::after{bottom:0}
+.brand{position:absolute;inset:0;display:grid;place-items:center;font:400 min(13vw,72px)/1 Lalezar,sans-serif;color:#0000002e;white-space:nowrap}
 .seat{position:absolute;width:88px;text-align:center;z-index:2}
 .seat svg{width:62px;height:62px;display:block;margin:auto;border-radius:50%;border:3px solid #0003}
 .seat.on svg{border-color:var(--gold)}
@@ -65,7 +67,7 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 @media(max-height:560px){.seat svg{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><h1>بلوت المجلس</h1><div class="sc" id="score"></div><button id="rulesb">القوانين</button><button id="newb">جديدة</button></header>
+<header><h1>أربع حراريف</h1><div class="sc" id="score"></div><button id="rulesb">القوانين</button><button id="newb">جديدة</button></header>
 <main id="table"></main>
 <section id="act" aria-live="polite"><p>اللعبة ما اشتغلت هنا. إذا فتحتها من ملف أو من داخل تطبيق ثاني، افتح الرابط في سفاري نفسه.</p></section>
 <script>addEventListener('error',e=>{if(e.message)document.getElementById('act').textContent='صار خطأ، صوّر هذي الرسالة: '+e.message+' ('+e.lineno+')'})</script>
@@ -107,7 +109,7 @@ function draw(){
   $('score').innerHTML=`<div><b>${G.score[0]}</b><span>لنا</span></div><div><b>${G.score[1]}</b><span>لهم</span></div>`;
   const playing=!asking()&&G.phase!=='redeal';
   const w=G.phase==='trick'?best(G.trick,G.t).p:-1;
-  $('table').innerHTML=[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===0?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}</div>`).join('')
+  $('table').innerHTML='<div class="brand" aria-hidden="true">أربع حراريف</div>'+[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===0?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}</div>`).join('')
    +(playing?'':`<div class="up">${card(G.up)}<b>${G.bid?`${NAME[G.bid.p]}: ${G.bid.t<0?'صن':'حكم '+SN[G.bid.t]}${G.mult>1?'، '+UPS[G.mult]:''}`:G.round===1?'الدورة الأولى':'الدورة الثانية'}</b></div>`)
    +G.trick.map((x,i)=>`<div class="tr p${x.p} ${x.p===w?'win':''}"><div class="${i===G.trick.length-1&&G.played.length!==seen?'new':''}">${card(x.c)}</div></div>`).join('')
    +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sLight(G.t)+' '+SN[G.t]}${G.mult>1?`<br>${UPS[G.mult]}${G.lock?' مقفول':''}`:''}</b><br>اللمات ${G.won[0]} / ${G.won[1]}</div>`:'')
