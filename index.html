@@ -84,7 +84,10 @@ const card=c=>`<div class="${cls(c)}" role="img" aria-label="${RK[c&7]} ${SN[c>>
 const face=(bg,cloth,check,beard,glasses)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><defs><pattern id="k${check}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${cloth}"/>${check?'<path d="M0 0h3v3H0zM3 3h3v3H3z" fill="#c9242a"/>':''}</pattern></defs><rect width="64" height="64" fill="${bg}"/><path d="M8 66q2-14 24-14t24 14z" fill="#fff"/><path d="M12 58Q8 10 32 8t20 50q-8 2-12-4H24q-4 6-12 4z" fill="url(#k${check})"/><path d="M20 27q12-6 24 0v11q0 14-12 15-12-1-12-15z" fill="#d99a6c"/><path d="M38 25q4 1 6 2v11q0 14-12 15 8-6 6-28z" fill="#c07f52"/><path d="M20 37q3 3 6 2 6-4 12 0 3 1 6-2v3q-1 13-12 14-11-1-12-14z" fill="${beard}"/><path d="M28 44q4 3 8 0" stroke="#e9b08a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23 29q3-2 6 0M35 29q3-2 6 0" stroke="${beard}" stroke-width="2" fill="none"/><circle cx="26" cy="33" r="1.800" fill="#1d1113"/><circle cx="38" cy="33" r="1.800" fill="#1d1113"/>${glasses?'<g fill="none" stroke="#1d1113" stroke-width="1.500"><circle cx="26" cy="33" r="5"/><circle cx="38" cy="33" r="5"/><path d="M31 33h2"/></g>':''}<path d="M14 22q18-10 36 0M15 26q17-10 34 0" stroke="#1d1113" stroke-width="3" fill="none"/></svg>`;
 const FACE=['',face('#ffb52e','#fff',1,'#2a1712',0),face('#f2dcc0','#fffdf8',0,'#d9d4cc',1),face('#2f6f73','#f4efe6',2,'#4a2718',0)];
 
-let G,opt={coach:true},tip=null,note='',timer=0,seen=-1;
+// Ranks: kept on this device only until there are accounts on a server.
+const RANKS=[['مبتدئ',0],['هاوي',100],['محترف',300],['خبير',600],['أسطورة',1000]],WIN=25,LOSS=15,HINT_RANKS=2;
+const rankOf_=n=>RANKS.reduce((r,x,i)=>n>=x[1]?i:r,0),myRank=()=>rankOf_(opt.pts),canHint=()=>myRank()<HINT_RANKS;
+let G,opt={coach:true,pts:0,gain:0},tip=null,note='',timer=0,seen=-1;
 const store=()=>{try{localStorage.setItem('majlis-baloot-1',JSON.stringify({G,opt}))}catch{}};
 const state=()=>({G,opt,note});
 const later=(f,ms)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
@@ -98,7 +101,7 @@ function draw(){
   $('score').innerHTML=`<div><b>${G.score[0]}</b><span>لنا</span></div><div><b>${G.score[1]}</b><span>لهم</span></div>`;
   const playing=!asking()&&G.phase!=='redeal';
   const w=G.phase==='trick'?best(G.trick,G.t).p:-1;
-  $('table').innerHTML=[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}</div>`).join('')
+  $('table').innerHTML=[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===0?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}</div>`).join('')
    +(playing?'':`<div class="up">${card(G.up)}<b>${G.bid?`${NAME[G.bid.p]}: ${G.bid.t<0?'صن':'حكم '+SN[G.bid.t]}${G.mult>1?'، '+UPS[G.mult]:''}`:G.round===1?'الدورة الأولى':'الدورة الثانية'}</b></div>`)
    +G.trick.map((x,i)=>`<div class="tr p${x.p} ${x.p===w?'win':''}"><div class="${i===G.trick.length-1&&G.played.length!==seen?'new':''}">${card(x.c)}</div></div>`).join('')
    +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sLight(G.t)+' '+SN[G.t]}${G.mult>1?`<br>${UPS[G.mult]}${G.lock?' مقفول':''}`:''}</b><br>اللمات ${G.won[0]} / ${G.won[1]}</div>`:'')
@@ -116,12 +119,13 @@ function drawAct(){
   const a=$('act');
   if(asking()&&G.turn===0){
     const O=opts();
-    a.innerHTML=(tip?`<p>${tip.text}</p>`:G.phase==='dbl'?`<p>${G.mult===1?`${NAME[G.buyer]} اشترى ${mode()}. تدبّل؟`:`الخصم قال ${UPS[G.mult]}. ترد عليه؟`}</p>`:'')+O.map((o,i)=>`<button data-b="${i}" class="${tip&&tip.o===i?'go':''}">${bidName(o)}</button>`).join('')+(tip?'':'<button data-h="1">انصحني</button>');
+    a.innerHTML=(tip?`<p>${tip.text}</p>`:G.phase==='dbl'?`<p>${G.mult===1?`${NAME[G.buyer]} اشترى ${mode()}. تدبّل؟`:`الخصم قال ${UPS[G.mult]}. ترد عليه؟`}</p>`:'')+O.map((o,i)=>`<button data-b="${i}" class="${tip&&tip.o===i?'go':''}">${bidName(o)}</button>`).join('')+(tip||!canHint()?'':'<button data-h="1">انصحني</button>');
   }else if(G.phase==='play'&&G.turn===0)
-    a.innerHTML=`<p>${tip?tip.text:(note?note+' ':'')+'<b>دورك، اختر ورقة.</b>'}</p>`+(tip?'':'<button class="go" data-h="1">انصحني</button>');
+    a.innerHTML=`<p>${tip?tip.text:(note?note+' ':'')+'<b>دورك، اختر ورقة.</b>'}</p>`+(tip||!canHint()?'':'<button class="go" data-h="1">انصحني</button>');
   else a.innerHTML=`<p>${note||(G.phase==='redeal'?'محد اشترى، نوزّع من جديد.':G.phase==='trick'?`اللمة ${best(G.trick,G.t).p===0?'لك':'لـ '+NAME[best(G.trick,G.t).p]}.`:['done','over'].includes(G.phase)?'انتهت التوزيعة.':`${NAME[G.turn]} يفكّر…`)}</p>`;
 }
 function advice(){
+  if(!canHint())return;
   if(asking()){
     const dbl=G.phase==='dbl',r=(dbl?rateDouble(G,300,NEED):rateBids(G,220))[0],o=opts().findIndex(x=>x.k===r.k&&x.s===r.s&&x.lock===r.lock);
     tip={o,text:dbl?(r.k==='pass'?'فرصتك ما تكفي للمضاعفة، خلّها تمشي.':`فرصتكم قوية، قل ${UPS[G.mult+1]}${r.lock?' مقفول عشان ما يسحبون حكمك':''}.`):r.k==='ashkal'?'يدك تناسب الصن، والورقة أنفع لخويك.':r.k==='pass'?'يدك ما تشجّع على الشراء، الأفضل تعدّيها.':r.k==='sun'?'أوراقك الكبيرة تكفي للصن.':`يدك قوية في ${SN[r.s]}، اشترِ حكم.`};
@@ -139,11 +143,18 @@ function next(){                                              // draw, save, the
   draw();store();clearTimeout(timer);
   const hold=note?1500:0;
   if(G.phase==='redeal')later(()=>{deal(G);next()},1500);
-  else if(G.phase==='trick')later(()=>{endTrick(G);next()},1300+hold);
+  else if(G.phase==='trick')later(()=>{endTrick(G);if(G.phase==='over')award();next()},1300+hold);
   else if(G.phase==='done'||G.phase==='over')later(showResult,250);
   else if(G.turn!==0)later(()=>{
     if(asking())answer(G.phase==='bid'?rateBids(G)[0]:rateDouble(G)[0]);else play(G,rate(G)[0].c);
     next()},G.phase==='dbl'?950:750);
+}
+function award(){                                             // once per finished game
+  const old=opt.pts;opt.pts=Math.max(0,old+(G.score[0]>G.score[1]?WIN:-LOSS));opt.gain=opt.pts-old;
+}
+function rankLine(){
+  const i=myRank(),was=rankOf_(opt.pts-opt.gain),n=RANKS[i+1];
+  return `<p><b>${i>was?'ترقّيت! ':i<was?'نزل تصنيفك. ':''}تصنيفك: ${RANKS[i][0]}</b>، ${opt.pts} نقطة (${opt.gain>0?'زادت '+opt.gain:opt.gain<0?'نقصت '+-opt.gain:'بدون تغيير'}).${n?` باقي ${n[1]-opt.pts} على ${n[0]}.`:''}</p>`;
 }
 const dlg=$('dlg');
 function open(html){$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -152,11 +163,12 @@ function showResult(){
   const r=G.result,we=G.buyer%2===0,over=G.phase==='over',won=G.score[0]>G.score[1];
   const head=r.kind==='coffee'?(won?'شربناها قهوة! فزنا بالصكة':'قهوة علينا، راحت الصكة'):over?(won?'مبروك، فزتم بالصكة!':'راحت عليكم الصكة'):r.kind==='kaboot'?(r.k===0?'كبوت لنا!':'كبوت علينا'):r.kind==='lost'?(we?'خسرنا الشراية':'خسّرناهم!'):(we?'نجحت شرايتنا':'نجحت شرايتهم');
   const line=(n,a)=>a[0]||a[1]?`<tr><td>${n}</td><td>${a[0]}</td><td>${a[1]}</td></tr>`:'';
-  open(`<h2>${head}</h2><p>المشتري ${NAME[G.buyer]}، ${mode()}${G.mult>1?`، ${UPS[G.mult]}`:''}.</p><table><tr><th></th><th>لنا</th><th>لهم</th></tr>${line('أبناط الورق',r.pts)}${line('أبناط المشاريع',r.pr)}${line('بلوت',r.bl)}<tr class="t"><td>النقاط</td><td>${r.out[0]}</td><td>${r.out[1]}</td></tr><tr><td>المجموع من ${TARGET}</td><td>${G.score[0]}</td><td>${G.score[1]}</td></tr></table><div class="row"><button data-x="${over?'new':'deal'}">${over?'صكة جديدة':'التوزيعة الجاية'}</button></div>`);
+  open(`<h2>${head}</h2><p>المشتري ${NAME[G.buyer]}، ${mode()}${G.mult>1?`، ${UPS[G.mult]}`:''}.</p><table><tr><th></th><th>لنا</th><th>لهم</th></tr>${line('أبناط الورق',r.pts)}${line('أبناط المشاريع',r.pr)}${line('بلوت',r.bl)}<tr class="t"><td>النقاط</td><td>${r.out[0]}</td><td>${r.out[1]}</td></tr><tr><td>المجموع من ${TARGET}</td><td>${G.score[0]}</td><td>${G.score[1]}</td></tr></table>${over?rankLine():''}<div class="row"><button data-x="${over?'new':'deal'}">${over?'صكة جديدة':'التوزيعة الجاية'}</button></div>`);
 }
 function rules(){open(`<h2>كيف تلعب</h2>
 <p>أنت وأبو فهد ضد سعود وتركي. أول فريق يوصل ${TARGET} يفوز.</p>
 <label><input type="checkbox" id="coach" ${opt.coach?'checked':''}> المدرّب ينبّهني إذا لعبت ورقة ضعيفة</label>
+<h3>التصنيف</h3><p>أنت ${RANKS[myRank()][0]} وعندك ${opt.pts} نقطة. الفوز بالصكة +${WIN} والخسارة −${LOSS}.<br>${RANKS.map(x=>x[0]+' '+x[1]).join('، ')}.<br>زر "انصحني" يطلع للمبتدئ والهاوي بس.</p>
 <h3>الشراء</h3><p>في الدورة الأولى تشتري حكم بنوع الورقة المكشوفة أو صن. في الثانية تختار أي نوع ثاني. الصن يغلب الحكم.</p>
 <h3>الأشكل</h3><p>صن، لكن الورقة المكشوفة تروح لخويك. في الدورة الأولى بس، ولآخر اثنين في الدور، وما ينفع إذا كانت الورقة A.</p>
 <h3>الدبل</h3><p>في الحكم: الخصم يدبّل (32)، والمشتري يرد ثري (40)، ثم فور (44)، ثم قهوة، واللي يكسبها ياخذ الصكة كاملة. المقفول يمنع فتح اللمة بالحكم إلا إذا ما عندك غيره.<br>في الصن: دبل فقط (52)، إذا المشتري فوق 100 والخصم 100 أو أقل.<br>الكسبان ياخذ كل النقاط. السرا والخمسين تنضرب ×2 مرة وحدة في الدبل والثري والفور. المية والأربعمية والبلوت ما تنضرب.<br>الكبوت ثابت حتى مع الدبل، واللي كبّت ياخذ معه مشاريع فريقه بس بدون ضرب. وعند التعادل يخسر آخر من ضاعف.</p>
