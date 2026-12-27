@@ -12,7 +12,7 @@ const S=(o,sc=[0,0])=>{const g={t:0,buyer:0,dealer:3,mult:1,won:[4,4],proj:[[],[
 A.deepEqual(S({mult:2,pts:[100,62]}).score,[32,0]);A.deepEqual(S({mult:4,pts:[80,82]}).score,[0,44]);
 A.deepEqual(S({mult:2,pts:[81,81]}).score,[32,0]);A.deepEqual(S({mult:3,pts:[81,81]}).score,[0,40]);
 A.deepEqual(S({mult:3,pts:[100,62],projTeam:0,proj:[[{val:20}],[],[],[]]}).score,[44,0]);
-{const has=(round,cnt,up)=>E.bidOptions({round,cnt,up,bid:null}).some(o=>o.k==='ashkal');
+{const has=(round,cnt,up)=>E.bidOptions({round,cnt,dealer:3,turn:cnt,up,bid:null}).some(o=>o.k==='ashkal');
  A(has(1,2,0)&&has(1,3,0)&&!has(1,1,0)&&!has(2,3,0)&&!has(1,3,7))}
 // kaboot: 25 + own side's projects, undoubled; the other side's projects are lost
 for(const m of [1,2,4]){const P=[[{val:20}],[],[],[]],K={mult:m,pts:[162,0],won:[8,0],proj:P,projTeam:0};

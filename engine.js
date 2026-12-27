@@ -42,24 +42,26 @@ function newGame(){const g={score:[0,0],dealer:Math.random()*4|0,hist:[]};deal(g
 function deal(g){
   g.dealer=(g.dealer+1)%4;const d=shuffle([...Array(32).keys()]);
   g.hands=[0,1,2,3].map(()=>d.splice(0,5));g.up=d.pop();g.deck=d;
-  Object.assign(g,{phase:'bid',round:1,cnt:0,turn:(g.dealer+1)%4,bid:null,t:null,buyer:null,taker:null,mult:1,lock:false,ask:[],dbl:null,tricks:[],sawa:null,balSaid:false,have:null,trick:[],played:[],
+  Object.assign(g,{phase:'bid',round:1,cnt:0,left:null,turn:(g.dealer+1)%4,bid:null,t:null,buyer:null,taker:null,mult:1,lock:false,ask:[],dbl:null,tricks:[],sawa:null,balSaid:false,have:null,trick:[],played:[],
     voids:[0,1,2,3].map(()=>[0,0,0,0]),pts:[0,0],won:[0,0],say:['','','',''],proj:null,baloot:-1,last:null,result:null});
 }
 // options: {k:'pass'} {k:'sun'} {k:'hokum',s} {k:'ashkal'} = Sun, but the partner takes the face-up card
 function bidOptions(g){
   const o=[];
   if(!g.bid)for(let s=0;s<4;s++)if((s===suitOf(g.up))===(g.round===1))o.push({k:'hokum',s});
-  o.push({k:'sun'});if(g.round===1&&g.cnt>=2&&(g.up&7)!==7)o.push({k:'ashkal'});   // first round, last two seats, never on an ace
+  o.push({k:'sun'});if(g.round===1&&(g.turn-g.dealer+4)%4%3===0&&(g.up&7)!==7)o.push({k:'ashkal'});   // first round, last two seats, never on an ace
   o.push({k:'pass'});return o;
 }
+// Once someone buys Hokum, each of the other three gets one chance to take it as Sun, even those who had passed.
 function doBid(g,o){
-  const p=g.turn;
+  const p=g.turn,bought=!!g.bid;
   g.say[p]=o.k==='pass'?(g.round===1?'بس':'ولا'):o.k==='sun'?'صن':o.k==='ashkal'?'أشكل':'حكم';
   const sun=o.k==='sun'||o.k==='ashkal';
   if(o.k!=='pass')g.bid={p,t:sun?-1:o.s,to:o.k==='ashkal'?(p+2)%4:p};
+  if(bought)g.left=(g.left??4-g.cnt)-1;else if(g.bid)g.left=3;
   g.cnt++;
-  if(sun||(g.cnt===4&&g.bid))return askDouble(g);
-  g.turn=(p+1)%4;
+  if(sun||(g.bid&&!g.left))return askDouble(g);
+  g.turn=(p+1)%4;if(g.bid)return;
   if(g.cnt===4){if(g.round===1){g.round=2;g.cnt=0}else g.phase='redeal'}
 }
 // Doubling, before the last three cards: defenders 32, buyer 40, doubler 44, buyer "coffee" (whole game).
