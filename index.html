@@ -56,7 +56,7 @@ h1{font:400 26px/1 Lalezar,Tajawal,sans-serif;margin:0}
 .qt{--w:44px;display:flex;gap:6px;flex-wrap:wrap;direction:ltr;align-items:flex-start;margin:0 0 10px}.qt>div{flex:none;text-align:center;font-size:13px}.qt .card{margin:auto}.qt button.card:hover{box-shadow:0 0 0 2px var(--red)}.qt .sel{box-shadow:0 0 0 4px var(--red)!important}.qt .mine{opacity:.45}.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}.kinds button{background:#1d111318;color:var(--ink)}.kinds .sel{background:var(--ink);color:var(--cream)}dialog button:disabled{opacity:.4}
 #ban{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 14px;border-radius:12px;width:max-content;max-width:92vw}#ban[hidden]{display:none}
 .room{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.room>*{grid-area:var(--a);min-height:58px;border-radius:12px;background:#1d111312;color:var(--ink);display:grid;place-items:center;text-align:center;padding:6px;font-weight:700;overflow-wrap:anywhere}.room .us{background:var(--red);color:var(--cream)}.room button{border:2px dashed #1d111355}.code{font:400 40px/1 Lalezar,sans-serif;letter-spacing:4px;direction:ltr;text-align:center;margin:6px 0 12px;user-select:all;-webkit-user-select:all}
-#nm,#cd{width:100%;height:48px;font:700 18px Tajawal,sans-serif;border:2px solid #1d111344;border-radius:12px;padding:0 12px;background:#fff;color:var(--ink);margin:4px 0 12px}.err{color:var(--red);font-weight:700}
+#nm,#cd,.in{width:100%;height:48px;font:700 18px Tajawal,sans-serif;border:2px solid #1d111344;border-radius:12px;padding:0 12px;background:#fff;color:var(--ink);margin:4px 0 12px}.err{color:var(--red);font-weight:700}
 #act{background:var(--night);padding:8px 16px;min-height:64px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
 #act p{margin:0;flex:1 1 180px;max-width:560px}#act svg{width:18px;vertical-align:-3px}
 #act p.s{flex-basis:90px}#act .proj{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}.proj button{padding:8px 11px}.proj .on{background:var(--cream);color:var(--red)}
@@ -87,7 +87,9 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 <script src="engine.js"></script>
 <script src="sound.js"></script>
 <script src="table.js"></script>
+<script src="ranks.js"></script>
 <script src="net.js"></script>
+<script src="ranked.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),BOTS=['أنت','سعود','أبو فهد','تركي'],NAME=BOTS.slice(),WAIT='لحظة…';
@@ -105,8 +107,8 @@ const face=(bg,cloth,check,beard,glasses)=>`<svg viewBox="0 0 64 64" aria-hidden
 const FACE=['',face('#ffb52e','#fff',1,'#2a1712',0),face('#f2dcc0','#fffdf8',0,'#d9d4cc',1),face('#2f6f73','#f4efe6',2,'#4a2718',0)];
 
 // Ranks: kept on this device only until there are accounts on a server.
-const RANKS=[['مبتدئ',0],['هاوي',100],['محترف',300],['خبير',600],['أسطورة',1000]],WIN=25,LOSS=15,HINT_RANKS=2;
-const rankOf_=n=>RANKS.reduce((r,x,i)=>n>=x[1]?i:r,0),myRank=()=>rankOf_(opt.pts),canHint=()=>myRank()<HINT_RANKS;
+const HINT_RANKS=2,points=()=>SERVER?RG.pts:opt.pts;            // with the server running, only ranked games count
+const myRank=()=>rankOf_(points()),canHint=()=>myRank()<HINT_RANKS;
 let paused=false,pick=null;
 let G,saidIkka=false,opt={coach:true,snd:true,voice:true,cut:false,pts:0,gain:0},tip=null,note='',timer=0,seen=-1;
 const store=()=>{try{localStorage.setItem('majlis-baloot-1',JSON.stringify({G:N.on?localG:G,opt}))}catch{}};
@@ -142,7 +144,7 @@ function draw(){
   $('score').innerHTML=`<div><b>${G.score[0]}</b><span>لنا</span></div><div><b>${G.score[1]}</b><span>لهم</span></div>`;
   const playing=!asking()&&G.phase!=='redeal';
   const w=G.phase==='trick'?best(G.trick,G.t).p:-1;
-  $('table').innerHTML='<div class="brand" aria-hidden="true">أربع حراريف</div>'+[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===0?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}</div>`).join('')
+  $('table').innerHTML='<div class="brand" aria-hidden="true">أربع حراريف</div>'+[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===0&&(!SERVER||N.ranked)?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}</div>`).join('')
    +(playing?'':`<div class="up">${card(G.up)}<b>${G.bid?`${NAME[G.bid.p]}: ${G.bid.t<0?'صن':'حكم '+SN[G.bid.t]}${G.mult>1?'، '+UPS[G.mult]:''}`:G.round===1?'الدورة الأولى':'الدورة الثانية'}</b></div>`)
    +G.trick.map((x,i)=>`<div class="tr p${x.p} ${x.p===w?'win':''}"><div class="${i===G.trick.length-1&&G.played.length!==seen?'new':''}">${card(x.c)}</div></div>`).join('')
    +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sv(G.t,G.t&1?'#c9141c':'#1b1517')+' '+SN[G.t]}${G.mult>1?`<br>${UPS[G.mult]}${G.lock?' مقفول':''}`:''}</b><br>اللمات ${G.won[0]} / ${G.won[1]}</div>`:'')
@@ -223,11 +225,12 @@ function next(){                                              // draw, save, the
 }
 const again=()=>{deal(G);G.cut=!!opt.cut;G.manual=true},settle=()=>{if(G.phase==='over')award();next()};
 function award(){                                             // once per finished game
+  if(SERVER)return;
   const old=opt.pts;opt.pts=Math.max(0,old+(G.score[0]>G.score[1]?WIN:-LOSS));opt.gain=opt.pts-old;
 }
 function rankLine(){
-  const i=myRank(),was=rankOf_(opt.pts-opt.gain),n=RANKS[i+1];
-  return `<p><b>${i>was?'ترقّيت! ':i<was?'نزل تصنيفك. ':''}تصنيفك: ${RANKS[i][0]}</b>، ${opt.pts} نقطة (${opt.gain>0?'زادت '+opt.gain:opt.gain<0?'نقصت '+-opt.gain:'بدون تغيير'}).${n?` باقي ${n[1]-opt.pts} على ${n[0]}.`:''}</p>`;
+  const pts=points(),gain=SERVER?RG.gain:opt.gain,i=myRank(),was=rankOf_(pts-gain),n=RANKS[i+1];
+  return `<p><b>${i>was?'ترقّيت! ':i<was?'نزل تصنيفك. ':''}تصنيفك: ${RANKS[i][0]}</b>، ${pts} نقطة (${gain>0?'زادت '+gain:gain<0?'نقصت '+-gain:'بدون تغيير'}).${n?` باقي ${n[1]-pts} على ${n[0]}.`:''}</p>`;
 }
 const dlg=$('dlg');
 function open(html,kind=''){dk=kind;$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -236,7 +239,7 @@ function showResult(){
   const r=G.result,we=G.buyer%2===0,over=G.phase==='over',won=G.score[0]>G.score[1];
   const head=r.q&&!over?(r.out[0]>r.out[1]?'القيد لنا!':'القيد علينا'):r.kind==='coffee'?(won?'شربناها قهوة! فزنا بالصكة':'قهوة علينا، راحت الصكة'):over?(won?'مبروك، فزتم بالصكة!':'راحت عليكم الصكة'):r.kind==='kaboot'?(r.k===0?'كبوت لنا!':'كبوت علينا'):r.kind==='lost'?(we?'خسرنا الشراية':'خسّرناهم!'):(we?'نجحت شرايتنا':'نجحت شرايتهم');
   const line=(n,a)=>a[0]||a[1]?`<tr><td>${n}</td><td>${a[0]}</td><td>${a[1]}</td></tr>`:'';
-  open(`<h2>${head}</h2><p>المشتري ${NAME[G.buyer]}، ${mode()}${G.mult>1?`، ${UPS[G.mult]}`:''}.</p>${r.q?qaidLine(r.q):''}<table><tr><th></th><th>لنا</th><th>لهم</th></tr>${line('أبناط الورق',r.pts)}${line('أبناط المشاريع',r.pr)}${line('بلوت',r.bl)}<tr class="t"><td>النقاط</td><td>${r.out[0]}</td><td>${r.out[1]}</td></tr><tr><td>المجموع من ${TARGET}</td><td>${G.score[0]}</td><td>${G.score[1]}</td></tr></table>${over&&!N.on?rankLine():''}${N.on&&over&&!N.host?'<p><b>ننتظر صاحب الغرفة يبدأ صكة جديدة…</b></p>':`<div class="row"><button data-x="${over?'new':'deal'}">${over?'صكة جديدة':'التوزيعة الجاية'}</button></div>`}`,'result');
+  open(`<h2>${head}</h2><p>المشتري ${NAME[G.buyer]}، ${mode()}${G.mult>1?`، ${UPS[G.mult]}`:''}.</p>${r.q?qaidLine(r.q):''}<table><tr><th></th><th>لنا</th><th>لهم</th></tr>${line('أبناط الورق',r.pts)}${line('أبناط المشاريع',r.pr)}${line('بلوت',r.bl)}<tr class="t"><td>النقاط</td><td>${r.out[0]}</td><td>${r.out[1]}</td></tr><tr><td>المجموع من ${TARGET}</td><td>${G.score[0]}</td><td>${G.score[1]}</td></tr></table>${over&&(N.ranked?RG.ended:!N.on&&!SERVER)?rankLine():''}${N.ranked&&over?'<div class="row"><button data-r="again">صكة تصنيف ثانية</button><button class="alt" data-r="leave">خروج</button></div>':N.on&&over&&!N.host?'<p><b>ننتظر صاحب الغرفة يبدأ صكة جديدة…</b></p>':`<div class="row"><button data-x="${over?'new':'deal'}">${over?'صكة جديدة':'التوزيعة الجاية'}</button></div>`}`,'result');
 }
 const qTrick=(T,fn)=>`<div class="qt">${T.map(fn).join('')}</div>`;
 function showQaid(){                                            // tap the offending card, then name the exact kind
@@ -256,7 +259,7 @@ function rules(){open(`<h2>كيف تلعب</h2>
 <label><input type="checkbox" id="coach" ${opt.coach?'checked':''}> المدرّب ينبّهني إذا لعبت ورقة ضعيفة</label>
 <label><input type="checkbox" id="voice" ${opt.voice?'checked':''}> صوت ينطق الكلام (صن، حكم، بلوت…)</label>
 ${N.on?'':`<label><input type="checkbox" id="cut" ${opt.cut?'checked':''}> جلسة القطع: قطع وقيد وسوا (من التوزيعة الجاية)</label>`}
-<h3>التصنيف</h3><p>أنت ${RANKS[myRank()][0]} وعندك ${opt.pts} نقطة. الفوز بالصكة +${WIN} والخسارة −${LOSS}.<br>${RANKS.map(x=>x[0]+' '+x[1]).join('، ')}.<br>زر "انصحني" يطلع للمبتدئ والهاوي بس.</p>
+<h3>التصنيف</h3><p>أنت ${RANKS[myRank()][0]} وعندك ${points()} نقطة. الفوز بالصكة +${WIN} والخسارة −${LOSS}.<br>${SERVER?'النقاط من "لعب التصنيف" أونلاين بس، وتلعب فيه مع اللي بنفس تصنيفك. اللي يطلع قبل النهاية تنحسب عليه خسارة.<br>':''}${RANKS.map(x=>x[0]+' '+x[1]).join('، ')}.<br>زر "انصحني" يطلع للمبتدئ والهاوي بس.</p>
 <h3>الشراء</h3><p>في الدورة الأولى تشتري حكم بنوع الورقة المكشوفة أو صن. في الثانية تختار أي نوع ثاني. الصن يغلب الحكم: إذا أحد اشترى حكم، كل واحد من الباقين ينسأل مرة لو يبيها صن، حتى اللي قال بس قبل. وبعدهم المشتري يختار يخلّيها حكم أو يقلبها صن.</p>
 <h3>الأشكل</h3><p>صن، لكن الورقة المكشوفة تروح لخويك. في الدورة الأولى بس، ولآخر اثنين في الدور، وما ينفع إذا كانت الورقة A.</p>
 <h3>الدبل</h3><p>في الحكم: الخصم يدبّل (32)، والمشتري يرد ثري (40)، ثم فور (44)، ثم قهوة، واللي يكسبها ياخذ الصكة كاملة. المقفول يمنع فتح اللمة بالحكم إلا إذا ما عندك غيره.<br>في الصن: دبل فقط (52)، إذا المشتري فوق 100 والخصم 100 أو أقل.<br>الكسبان ياخذ كل النقاط. السرا والخمسين تنضرب ×2 مرة وحدة في الدبل والثري والفور. المية والأربعمية والبلوت ما تنضرب.<br>الكبوت ثابت حتى مع الدبل، واللي كبّت ياخذ معه مشاريع فريقه بس بدون ضرب. وعند التعادل يخسر آخر من ضاعف.</p>
@@ -273,6 +276,7 @@ dlg.addEventListener('close',()=>{if(N.on){
     else if(!N.started&&dk==='lobby')later(()=>{if(N.on&&!N.started&&room)lobby(room)},50);
     else if((G.phase==='done'||G.phase==='over')&&!G.ok.includes(0))later(()=>{if(N.on&&['done','over'].includes(G.phase))showResult()},50);
     return}
+  if(dk==='rank')RG.close();
   if(paused){paused=false;next();return}
   if(G.phase==='done'||G.phase==='over')later(showResult,50)});
 dlg.addEventListener('change',e=>{if(e.target.id==='rcut')N.setCut(e.target.checked);
@@ -289,7 +293,7 @@ dlg.addEventListener('click',e=>{const qb=e.target.closest('[data-q],[data-k]');
   else if(x==='deal'){again();note='';tip=null;dlg.close();next()}
   else if(x==='new'){dlg.close();fresh()}else dlg.close()});
 $('rulesb').onclick=rules;
-$('newb').onclick=()=>N.on?open(`<h2>تطلع من الغرفة؟</h2><p>${N.host?'أنت صاحب الغرفة، إذا طلعت تنقفل على الكل.':'الكمبيوتر بيكمّل مكانك.'}</p><div class="row"><button data-r="leave">اطلع</button><button class="alt" data-x="close">كمّل اللعب</button></div>`):open('<h2>صكة جديدة؟</h2><p>بتروح نتيجة الصكة الحالية.</p><div class="row"><button data-x="new">ابدأ من جديد</button><button class="alt" data-x="close">كمّل الحالية</button></div>');
+$('newb').onclick=()=>N.on?open(`<h2>${N.ranked?'تطلع من الصكة؟':'تطلع من الغرفة؟'}</h2><p>${N.ranked?`تنحسب عليك خسارة (−${LOSS} نقطة)، والكمبيوتر يكمّل مكانك.`:N.host?'أنت صاحب الغرفة، إذا طلعت تنقفل على الكل.':'الكمبيوتر بيكمّل مكانك.'}</p><div class="row"><button data-r="leave">اطلع</button><button class="alt" data-x="close">كمّل اللعب</button></div>`):open('<h2>صكة جديدة؟</h2><p>بتروح نتيجة الصكة الحالية.</p><div class="row"><button data-x="new">ابدأ من جديد</button><button class="alt" data-x="close">كمّل الحالية</button></div>');
 $('hand').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;if(!b.hasAttribute('aria-disabled'))return choose(+b.dataset.c);
   const p=$('act').querySelector('p')||$('act').insertAdjacentElement('afterbegin',document.createElement('p'));
   p.textContent=!mine()?'لحظة، مو دورك للحين.':asking()?'قبل اللعب لازم تختار من الأزرار هنا.':!G.trick.length?'الدبل مقفول، ما تفتح اللمة بالحكم وعندك غيره.':allowed().every(c=>(c>>3)===G.trick[0].c>>3)?`لازم تلعب ${SN[G.trick[0].c>>3]}${G.trick[0].c>>3===G.t?'، وتكبّر إذا تقدر':''}.`:'لازم تقطع بحكم أكبر.'};
@@ -311,7 +315,7 @@ function show(v,names,away){                                   // a fresh view o
   if(holding){if(v.hold===0)held=true;if(!['play','trick','sawa'].includes(v.phase)||(held&&v.hold!==0)){holding=false;dlg.close()}}
   if(end&&v.ok.includes(0)){if(dk!=='wait'||!dlg.open)open('<h2>ننتظر الباقين…</h2><p>التوزيعة الجاية تبدأ لما الكل يجهز.</p>','wait')}
   else if(end){if(dk!=='result'||!dlg.open)showResult()}
-  else if(dlg.open&&['result','wait','lobby','join'].includes(dk))dlg.close();
+  else if(dlg.open&&['result','wait','lobby','join','rank'].includes(dk))dlg.close();
 }
 function lobby(r){
   room=r;clearTimeout(timer);const at=['3/2','2/3','1/2','2/1'],me=r.seat,n=r.seats.filter(Boolean).length;
@@ -339,6 +343,9 @@ async function goRoom(f){
 function roomClick(b){
   if(b.dataset.sit)return N.sit(+b.dataset.sit);
   const k=b.dataset.r;
+  if(k==='again'){N.leave();rankScreen('find');return RG.find()}
+  if(k.startsWith('k-'))return rankClick(k.slice(2));
+  if(k==='friends')return friends();
   if(k==='begin')return N.begin();
   if(k==='leave'){N.leave();return}
   if(k==='share'){const url=location.origin+location.pathname+'#r-'+N.code,done=t=>{if($('msg'))$('msg').textContent=t};
@@ -351,12 +358,60 @@ function roomClick(b){
   goRoom(()=>N.enter(code,name));
 }
 function left(msg){
-  NAME.splice(0,4,...BOTS);$('newb').textContent='جديدة';$('roomb').hidden=false;holding=paused=false;tip=null;note='';room=null;ls.set('arba-in',null);
+  N=FR;NAME.splice(0,4,...BOTS);$('newb').textContent='جديدة';$('roomb').hidden=false;holding=paused=false;tip=null;note='';room=null;ls.set('arba-in',null);
   G=localG;dk='';if(dlg.open)dlg.close();if(G)next();else fresh();
   if(msg)later(()=>{paused=true;clearTimeout(timer);open(`<h2>${msg}</h2><button data-x="close">تمام</button>`)},100);
 }
-const N=makeNet({show,lobby:r=>{ls.set('arba-in',r.code);if(dlg.open&&dk==='')return;lobby(r)},left,banner:t=>{$('ban').textContent=t;$('ban').hidden=!t}});
-$('roomb').onclick=()=>friends();
+const FR=makeNet({show,lobby:r=>{ls.set('arba-in',r.code);if(dlg.open&&dk==='')return;lobby(r)},left,banner});
+function banner(t){$('ban').textContent=t;$('ban').hidden=!t}
+// ---- ranked games: screens for ranked.js ----
+const RG=makeRanked({show,left,banner,screen:rankScreen,enter(){localG=G;N=RG;paused=false;clearTimeout(timer)}});
+let N=FR,signing='';
+function online(){                                             // friends' room or ranked
+  paused=true;clearTimeout(timer);
+  open(`<h2>العب أونلاين</h2><div class="row" style="flex-direction:column"><button data-r="k-open">لعب التصنيف</button><p>تلعب مع ناس من نفس تصنيفك وتجمع نقاط.</p><button data-r="friends">غرفة أصحابي</button><p>ترسل الرابط لأصحابك وتلعبون، بدون نقاط.</p><button class="alt" data-x="close">رجوع للعب ضد الكمبيوتر</button></div>`,'join');
+}
+function rankScreen(s,msg=''){
+  if(N.on||(dk!=='rank'&&!['find','sign','load'].includes(s)))return;
+  paused=true;clearTimeout(timer);const m=msg?`<p class="err" role="status">${msg}</p>`:'<p id="msg" role="status"></p>',back='<button class="alt" data-x="close">رجوع</button>';
+  if(s==='load')return open('<h2>لعب التصنيف</h2><p>لحظة…</p>','rank');
+  if(s==='sign')return open(`<h2>ادخل بحسابك</h2><p>عشان تنحفظ نقاطك وتصنيفك، وترجع لك من أي جوال.</p>${m}
+<div class="row"><button data-r="k-google">الدخول بحساب Google</button></div>
+<h3>أو بالإيميل</h3><label for="em" style="min-height:0">الإيميل</label><input class="in" id="em" type="email" dir="ltr" autocomplete="email" value="${cleanMail(signing)}">
+<label for="pw" style="min-height:0">كلمة السر (6 خانات أو أكثر)</label><input class="in" id="pw" type="password" dir="ltr" autocomplete="current-password">
+<div class="row"><button data-r="k-in">دخول</button><button class="alt" data-r="k-new">حساب جديد</button></div><div class="row" style="margin-top:8px"><button class="alt" data-r="k-reset">نسيت كلمة السر</button>${back}</div>`,'rank');
+  const i=myRank(),n=RANKS[i+1];
+  if(s==='find'){const w=RG.waiting;return open(`<h2>ندوّر لك لاعبين…</h2>${m}<p>تصنيفك <b>${RANKS[i][0]}</b>، وتبدأ الصكة أول ما يكتملون أربعة من نفس تصنيفك.</p><div class="code">${w?w.n:1} / 4</div>${w?`<p>المتصلين الحين: ${w.online}</p>`:''}<p>خل الصفحة مفتوحة.</p><div class="row"><button class="alt" data-r="k-stop">وقّف البحث</button></div>`,'rank')}
+  open(`<h2>لعب التصنيف</h2>${m}<p><b>${RANKS[i][0]}</b>، ${RG.pts} نقطة.${n?` باقي ${n[1]-RG.pts} على ${n[0]}.`:''}<br>فزت ${RG.wins||0} وخسرت ${RG.losses||0}.</p>
+<label for="nm" style="min-height:0">اسمك في اللعب</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}">
+<div class="row"><button data-r="k-find">دوّر لي صكة</button></div><div class="row" style="margin-top:8px"><button class="alt" data-r="k-out">تسجيل خروج</button>${back}</div>`,'rank');
+}
+const cleanMail=s=>s.replace(/[<>&"'`\s]/g,'');
+const AUTH={'auth/popup-blocked':'المتصفح منع نافذة الدخول، اضغط الزر مرة ثانية.','auth/popup-closed-by-user':'انقفلت النافذة قبل ما يكتمل الدخول.','auth/cancelled-popup-request':'','auth/invalid-email':'الإيميل مو صحيح.','auth/missing-password':'اكتب كلمة السر.','auth/weak-password':'كلمة السر قصيرة، خلها 6 خانات أو أكثر.','auth/email-already-in-use':'الإيميل هذا له حساب، اضغط "دخول".','auth/invalid-credential':'الإيميل أو كلمة السر غلط.','auth/invalid-login-credentials':'الإيميل أو كلمة السر غلط.','auth/wrong-password':'الإيميل أو كلمة السر غلط.','auth/user-not-found':'ما فيه حساب بهذا الإيميل.','auth/too-many-requests':'محاولات كثيرة، انتظر شوي وجرّب.','auth/network-request-failed':'تأكد من النت وجرّب مرة ثانية.','auth/operation-not-allowed':'طريقة الدخول هذي مو مفعّلة للحين.','auth/unauthorized-domain':'الدخول بقوقل مو مفعّل على هذا الرابط للحين.'};
+async function rankOpen(){
+  rankScreen('load');
+  try{await RG.auth()}catch{return rankScreen('sign','ما قدرنا نحمّل، تأكد من النت وجرّب مرة ثانية.')}
+  if(dk!=='rank'||!dlg.open)return;
+  if(RG.user)RG.connect();else rankScreen('sign');
+}
+async function rankClick(k){
+  if(k==='open')return rankOpen();
+  if(k==='find'){const n=cleanName($('nm').value);if(!n)return $('nm').focus();const same=n===ls.get('arba-name')&&n===RG.name;ls.set('arba-name',n);RG.finding=true;if(same)return RG.find();rankScreen('find');return RG.connect()}
+  if(k==='stop'){RG.stop();return rankScreen('home')}
+  if(k==='out'){await RG.out().catch(()=>{});return rankScreen('sign')}
+  const say=t=>{if($('msg'))$('msg').textContent=t;else{const p=dlg.querySelector('.err');if(p)p.textContent=t}};
+  const mail=($('em')?.value||'').trim();signing=mail;
+  if(k==='google'&&!window.firebase)return rankOpen();
+  say('لحظة…');
+  try{
+    if(k==='google')await RG.google();
+    else if(k==='reset'){await RG.reset(mail);return say('أرسلنا لك رسالة على الإيميل تغيّر منها كلمة السر. شيّك على البريد غير المرغوب.')}
+    else await RG.email(mail,$('pw').value,k==='new');
+  }catch(e){console.warn(e.code);return say(AUTH[e.code]??'ما ضبط الدخول، جرّب مرة ثانية.')}
+  rankOpen();
+}
+if(SERVER)$('roomb').textContent='أونلاين';
+$('roomb').onclick=()=>SERVER?online():friends();
 function invited(){                                            // opened from an invitation link, or reloaded inside a room
   const c=hashCode_(),name=cleanName(ls.get('arba-name'));if(!c||N.on)return;
   paused=true;clearTimeout(timer);
@@ -368,6 +423,7 @@ function start(d){
   if(s&&s.G){G=s.G;if(!G.mult)Object.assign(G,{mult:1,lock:false,ask:[],dbl:null,taker:G.buyer}); if(!G.tricks)Object.assign(G,{tricks:[],sawa:null,cut:false}); // saves made before these rules existed
     opt={...opt,...s.opt};sndIcon();note=s.note||'';next()}else fresh();
   invited();
+  if(SERVER&&!hashCode_()&&ls.get('arba-ranked')){rankScreen('load');RG.connect()}   // reloaded in the middle of a ranked game
 }
 window.claude?.hot?.snapshot(state);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});

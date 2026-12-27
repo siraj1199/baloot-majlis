@@ -3,18 +3,21 @@
 const FIREBASE={apiKey:"AIzaSyAAoIu6bCLCyRrO9O71O416uhAj8c2L6vI",authDomain:"arba-harareef.firebaseapp.com",
   databaseURL:"https://arba-harareef-default-rtdb.europe-west1.firebasedatabase.app",projectId:"arba-harareef",
   storageBucket:"arba-harareef.firebasestorage.app",messagingSenderId:"988604059605",appId:"1:988604059605:web:f0ac6863aabe9f9565375c"};
-const cleanName=s=>String(s||'').replace(/[<>&"'`\\]/g,'').trim().slice(0,12);
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.append(s)});
+let fbLoading=null;
+const fbAuth=()=>(fbLoading=fbLoading||(async()=>{            // load Firebase once, only when someone goes online
+  for(const m of ['app','auth','database'])await loadJs(`vendor/firebase-${m}-compat.js`);
+  firebase.initializeApp(FIREBASE);return firebase.auth()})().catch(e=>{fbLoading=null;throw e}));
+const fbUser=async()=>{const a=await fbAuth();return new Promise(r=>{const off=a.onAuthStateChanged(u=>{r(u);setTimeout(()=>off(),0)})})};
 
 function makeNet(ui){
   const N={on:false,code:null,seat:-1,host:false,started:false};
   let db,uid,room,meta=null,seats={},here={},T=null,acks={},gone={},timer=0,graceTimer=0,sent=0,sentAt=0,lastView=null,offs=[],online=true;
-  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.append(s)});
   async function connect(){
-    if(uid)return;
-    if(!window.firebase)for(const m of ['app','auth','database'])await load(`vendor/firebase-${m}-compat.js`);
-    if(!firebase.apps.length)firebase.initializeApp(FIREBASE);
-    uid=(await firebase.auth().signInAnonymously()).user.uid;db=firebase.database();
+    const a=await fbAuth(),u=await fbUser()||(await a.signInAnonymously()).user;
+    uid=u.uid;db=firebase.database();
   }
   const listen=(ref,ev,f)=>{ref.on(ev,f,()=>{});offs.push(()=>ref.off(ev,f))};
   const seatOf=u=>[0,1,2,3].find(s=>seats[s]&&seats[s].uid===u)??-1;

@@ -1,0 +1,10 @@
+{
+  // The ranked-games server. Deployed by Cloudflare from this repository.
+  "name": "baloot-majlis",
+  "main": "server/worker.js",
+  "compatibility_date": "2025-10-01",
+  "durable_objects": { "bindings": [{ "name": "MAJLIS", "class_name": "Majlis" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Majlis"] }],
+  "vars": { "ORIGIN": "https://siraj1199.github.io", "PROJECT": "arba-harareef" },
+  "observability": { "enabled": true }
+}

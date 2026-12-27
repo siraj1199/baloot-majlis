@@ -80,6 +80,6 @@ function pending(T){
     if(bot!==undefined&&!sawaOk(g,g.sawa.p)&&Math.random()<.85)return wrap(4000,()=>answerSawa(g,bot));
     return wrap(all(foe)?([0,1,2,3].some(p=>foe(p)&&T.hum[p])?1500:4000):25000,()=>answerSawa(g,null));
   }
-  return wrap(T.hum[g.turn]?60000:800,()=>botMove(T));
+  return wrap(T.hum[g.turn]?T.wait||60000:800,()=>botMove(T));
 }
 if(typeof module!=='undefined')module.exports={newTable,nextHand,view,act,pending,isLast};
