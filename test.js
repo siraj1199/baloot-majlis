@@ -41,6 +41,12 @@ A.equal(E.foul([0,16],[],0,0,true,0),'lock');A.equal(E.foul([9,16],H8,0,0,false,
 for(const said of [0,1]){const g=S({manual:true,baloot:0,balSaid:!!said,pts:[100,62]});A.deepEqual(g.score,[said?12:10,6])}
 A.deepEqual(S({manual:true,baloot:2,pts:[100,62]}).score,[12,6]);                       // computer partner still says his own
 A(E.sayBaloot({t:0,baloot:0,hands:[[5,9]]}));A(!E.sayBaloot({t:0,baloot:0,hands:[[9]]}));A(!E.sayBaloot({t:0,baloot:1,hands:[[5]]}));
+{const sw=(t,hands,p=1)=>E.sawaOk({t,lock:false,hands,turn:p},p);   // trump 0: 9=2 J=4 Q=5 10=3 A=7 8=1 7=0
+ A(!sw(0,[[7,8],[2,5],[16,17],[24,25]]));A(!sw(0,[[8,9],[2,5],[7,17],[24,25]]));   // 9+Q of trump against the lone ace: wrong
+ A(sw(0,[[8,9],[2,5],[16,17],[24,25]]));A(sw(0,[[8,9],[2,5],[16,17],[24,7]]));     // ace gone, or with the partner: right
+ A(sw(0,[[1,16],[4,15],[17,18],[24,25]]));                                         // J of trump draws the last small trump, then the ace
+ A(!sw(0,[[0,1],[4,15],[17,18],[24,25]]));                                         // two small trumps out: the ace gets ruffed
+ A(!sw(-1,[[11,16],[15,14],[17,18],[24,25]]));A(sw(-1,[[8,16],[15,14],[17,18],[24,25]]))}  // sun: A+K against the 10
 if(process.argv[2]==='cut'){let hands=0,f=0,caught=0,wrong=0,sawa=0,ok=0,slow=0;const t0=Date.now();
  while(Date.now()-t0<15000){const g=E.newGame();g.cut=true;let any=false,call=null;
   while(!['done','over'].includes(g.phase)){

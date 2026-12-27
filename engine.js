@@ -199,9 +199,12 @@ function findFoul(g,by){
     if(type)return {by,i,p:x.p,type}}
   return null;
 }
-// "Sawa": the leader claims every remaining trick. True if his side can force that against any legal defence.
+// "Sawa": the leader claims every remaining trick. House rule: every card he holds must already be
+// the highest left in its suit (no opponent holds a bigger one, even if it would fall under another card first),
+// and his side must be able to take all the tricks against any legal defence.
 function sawaOk(g,p=g.turn){
   const t=g.t,m=p&1,H=g.hands.map(h=>h.slice());
+  if(H[p].some(c=>[1,3].some(i=>H[(p+i)%4].some(x=>(x>>3)===(c>>3)&&ord(x,t)>ord(c,t)))))return false;
   const go=(turn,trick)=>{
     if(trick.length===4){const w=best(trick,t).p;return (w&1)===m&&(!H[w].length||go(w,[]))}
     const L=legal(H[turn],trick,t,turn,g.lock),ours=(turn&1)===m;
