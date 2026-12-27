@@ -49,16 +49,18 @@ function deal(g){
 function bidOptions(g){
   const o=[];
   if(!g.bid)for(let s=0;s<4;s++)if((s===suitOf(g.up))===(g.round===1))o.push({k:'hokum',s});
-  o.push({k:'sun'});if(g.round===1&&(g.turn-g.dealer+4)%4%3===0&&(g.up&7)!==7)o.push({k:'ashkal'});   // first round, last two seats, never on an ace
+  const own=g.bid&&g.bid.p===g.turn;                         // the buyer himself: keep Hokum (pass) or turn it into Sun
+  o.push({k:'sun'});if(!own&&g.round===1&&(g.turn-g.dealer+4)%4%3===0&&(g.up&7)!==7)o.push({k:'ashkal'});   // first round, last two seats, never on an ace
   o.push({k:'pass'});return o;
 }
 // Once someone buys Hokum, each of the other three gets one chance to take it as Sun, even those who had passed.
+// Then the buyer chooses: keep it or turn it into Sun.
 function doBid(g,o){
   const p=g.turn,bought=!!g.bid;
-  g.say[p]=o.k==='pass'?(g.round===1?'بس':'ولا'):o.k==='sun'?'صن':o.k==='ashkal'?'أشكل':'حكم';
+  g.say[p]=o.k==='pass'?bought&&g.bid.p===p?'حكم':(g.round===1?'بس':'ولا'):o.k==='sun'?'صن':o.k==='ashkal'?'أشكل':'حكم';
   const sun=o.k==='sun'||o.k==='ashkal';
   if(o.k!=='pass')g.bid={p,t:sun?-1:o.s,to:o.k==='ashkal'?(p+2)%4:p};
-  if(bought)g.left=(g.left??4-g.cnt)-1;else if(g.bid)g.left=3;
+  if(bought)g.left=(g.left??4-g.cnt)-1;else if(g.bid)g.left=4;
   g.cnt++;
   if(sun||(g.bid&&!g.left))return askDouble(g);
   g.turn=(p+1)%4;if(g.bid)return;
@@ -285,14 +287,14 @@ function rate(g,n=70){
   return L.map((c,j)=>({c,v:sum[j]/n})).sort((a,b)=>b.v-a.v);
 }
 function rateBids(g,n=90){
-  const p=g.turn,out=[{k:'pass',v:0}];
-  for(const o of bidOptions(g)){if(o.k==='pass')continue;
-    const t=o.k==='hokum'?o.s:-1,to=o.k==='ashkal'?(p+2)%4:p;let s=0;
+  const p=g.turn,own=!!g.bid&&g.bid.p===p,out=own?[]:[{k:'pass',v:0}];
+  for(const o of bidOptions(g)){if(o.k==='pass'&&!own)continue;
+    const t=o.k==='hokum'?o.s:o.k==='pass'?g.bid.t:-1,to=o.k==='ashkal'?(p+2)%4:p;let s=0;
     for(let i=0;i<n;i++){const d=shuffle([...Array(32).keys()].filter(c=>c!==g.up&&!g.hands[p].includes(c)));
       const H=[0,1,2,3].map(q=>{const h=q===p?g.hands[p].slice():[];if(q===to)h.push(g.up);return h.concat(d.splice(0,8-h.length))});
       s+=playout(H,[],(g.dealer+1)%4,t,p,[0,0],[0,0],p)}
     // Sun is worth more per point; if someone already bought Hokum, demand a stronger hand to take over.
-    out.push({...o,v:s/n*(t<0?1.4:1)-(g.bid?60:t<0?20:0)});
+    out.push({...o,v:s/n*(t<0?1.4:1)-(g.bid&&!own?60:t<0?20:0)});
   }
   return out.sort((a,b)=>b.v-a.v);
 }
