@@ -21,19 +21,19 @@ header{background:var(--night);display:flex;align-items:center;gap:8px;padding:6
 h1{font:400 26px/1 Lalezar,Tajawal,sans-serif;margin:0}
 .sc{display:flex;gap:14px;margin-inline:auto;text-align:center;line-height:1}
 .sc b{display:block;font:400 30px/1 Lalezar,sans-serif}.sc span{font-size:14px}
-#table{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,#b32a2c,var(--red) 55%,#6b1218)}
+#table{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,#f0e0c0,#e3cfa8 55%,#cdb48a);color:#2b1210}
 #table::before,#table::after{content:"";position:absolute;inset-inline:0;height:22px;background:var(--sadu) center/44px 22px repeat-x}
 #table::before{top:0}#table::after{bottom:0}
 #sndb{padding:8px;width:44px;display:grid;place-items:center}
-.brand{position:absolute;inset:0;display:grid;place-items:center;font:400 min(13vw,72px)/1 Lalezar,sans-serif;color:#8f1f23;white-space:nowrap}
+.brand{position:absolute;inset:0;display:grid;place-items:center;font:400 min(13vw,72px)/1 Lalezar,sans-serif;color:#d6bf95;white-space:nowrap}
 .seat{position:absolute;width:88px;text-align:center;z-index:2}
 .seat svg{width:62px;height:62px;display:block;margin:auto;border-radius:50%;border:3px solid #0003}
-.seat.on svg{border-color:var(--gold)}
+.seat.on svg{border-color:var(--red);box-shadow:0 0 0 3px var(--gold)}
 .seat b{display:block;font-size:14px;line-height:1.2;white-space:nowrap}
-.seat small{display:block;line-height:1.25;font-size:13px;color:var(--gold);font-weight:700;white-space:nowrap}
+.seat small{display:block;line-height:1.25;font-size:13px;color:var(--red);font-weight:700;white-space:nowrap}
 .s1{right:4px;top:42%;transform:translateY(-50%)}.s3{left:4px;top:42%;transform:translateY(-50%)}
 .s2{left:50%;top:26px;transform:translateX(-50%)}.s0{left:50%;bottom:24px;transform:translateX(-50%)}.s0 svg{display:none}
-.say{position:absolute;left:50%;top:-4px;transform:translate(-50%,-30%);background:var(--cream);color:var(--ink);font:400 19px/1 Lalezar,sans-serif;padding:7px 12px 5px;border-radius:14px;white-space:nowrap;z-index:5}
+.say{position:absolute;left:50%;top:-4px;transform:translate(-50%,-30%);background:var(--red);color:var(--cream);font:400 19px/1 Lalezar,sans-serif;padding:7px 12px 5px;border-radius:14px;white-space:nowrap;z-index:5}
 .s0{z-index:4!important}.s0 .say{top:-30px}.s2 .say{top:34px;left:112px}.s1 .say{left:auto;right:0;transform:translateY(-60%)}.s3 .say{left:0;transform:translateY(-60%)}
 .card{position:relative;display:block;width:var(--w);height:calc(var(--w)*1.42);min-height:0;padding:0;background:#fffdf8;color:#1b1517;border-radius:9px;box-shadow:0 0 0 1px #0004,0 3px 6px #0005;direction:ltr;font-family:Tajawal,Arial,sans-serif}
 .card.r{color:#c9141c}
@@ -45,13 +45,13 @@ h1{font:400 26px/1 Lalezar,Tajawal,sans-serif;margin:0}
 .tr .card{margin:calc(var(--w)*-.71) 0 0 calc(var(--w)*-.5)}
 .p0{transform:translate(0,calc(var(--w)*.62))}.p2{transform:translate(0,calc(var(--w)*-.42))}
 .p1{transform:translate(calc(var(--w)*.8),calc(var(--w)*.1)) rotate(5deg)}.p3{transform:translate(calc(var(--w)*-.8),calc(var(--w)*.1)) rotate(-5deg)}
-.new{animation:in .22s ease-out}.win .card{box-shadow:0 0 0 3px var(--gold)}
+.new{animation:in .22s ease-out}.win .card{box-shadow:0 0 0 4px var(--gold),0 0 0 5px var(--red)}
 @keyframes in{from{opacity:0;scale:.7}}
 .up{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}.up .card{margin:0 auto 6px}
 .info{position:absolute;right:10px;bottom:28px;font-size:14px;line-height:1.35;z-index:2}.info svg{width:15px;vertical-align:-2px}
-.tools{position:absolute;left:10px;bottom:28px;z-index:4;display:grid;gap:6px}.tools button{font-size:15px}.tools .q{background:var(--cream);color:var(--red)}
-.shown{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:flex;gap:4px;direction:ltr;--w:min(15vw,64px)}
-.fan{position:absolute;z-index:4;--w:42px;display:flex;flex-direction:column;align-items:center;gap:3px;animation:in .25s ease-out}.fan>div{display:flex;direction:ltr}.fan .card+.card{margin-left:-19px}.fan .card i{font-size:17px}.fan .card>svg{width:40%}.fan b{white-space:nowrap;background:var(--cream);color:var(--ink);font:400 16px/1 Lalezar,sans-serif;padding:5px 10px 3px;border-radius:10px}
+.tools{position:absolute;left:10px;bottom:28px;z-index:4;display:grid;gap:6px}.tools button{font-size:15px;background:var(--red);color:var(--cream)}.tools .q{background:var(--ink)}
+.open{position:absolute;z-index:3;display:flex;direction:ltr;--w:min(12vw,48px);animation:in .25s ease-out}.open .card+.card{margin-left:-14px}.open .card i{font-size:17px}.open .card>svg{width:40%}.open.who .card{box-shadow:0 0 0 2px var(--red),0 3px 6px #0005}.o1{right:8px;top:calc(42% + 52px)}.o3{left:8px;top:calc(42% + 52px)}.o2{left:50%;top:116px;transform:translateX(-50%)}
+.fan{position:absolute;z-index:4;--w:42px;display:flex;flex-direction:column;align-items:center;gap:3px;animation:in .25s ease-out}.fan>div{display:flex;direction:ltr}.fan .card+.card{margin-left:-19px}.fan .card i{font-size:17px}.fan .card>svg{width:40%}.fan b{white-space:nowrap;background:var(--red);color:var(--cream);font:400 16px/1 Lalezar,sans-serif;padding:5px 10px 3px;border-radius:10px}
 .f1{right:8px;top:28px}.f2,.f3{left:8px;top:28px}.f0{left:50%;bottom:26px;margin-left:-6px;transform:translateX(-50%);flex-flow:row wrap;justify-content:center;width:200px}
 .qt{--w:44px;display:flex;gap:6px;flex-wrap:wrap;direction:ltr;align-items:flex-start;margin:0 0 10px}.qt>div{flex:none;text-align:center;font-size:13px}.qt .card{margin:auto}.qt button.card:hover{box-shadow:0 0 0 2px var(--red)}.qt .sel{box-shadow:0 0 0 4px var(--red)!important}.qt .mine{opacity:.45}.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}.kinds button{background:#1d111318;color:var(--ink)}.kinds .sel{background:var(--ink);color:var(--cream)}dialog button:disabled{opacity:.4}
 #ban{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 14px;border-radius:12px;width:max-content;max-width:92vw}#ban[hidden]{display:none}
@@ -74,6 +74,7 @@ dialog button{background:var(--red);color:var(--cream)}dialog .alt{background:#1
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}.lastc{display:flex;gap:8px;direction:ltr;justify-content:center;margin:14px 0}.lastc>div{text-align:center;font-size:14px}.lastc .w .card{box-shadow:0 0 0 3px var(--gold)}
 label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;height:22px;accent-color:var(--red)}
 @media(max-width:480px){header{gap:6px;padding:6px 10px}header button{padding:8px 9px;font-size:15px}h1{display:none}.sc{margin-inline:0 auto}}
+@media(max-height:700px){.o1,.o3{top:calc(42% + 26px)}.o2{top:104px}}
 @media(max-height:560px){.seat svg{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -144,10 +145,10 @@ function draw(){
   $('table').innerHTML='<div class="brand" aria-hidden="true">أربع حراريف</div>'+[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===0?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}</div>`).join('')
    +(playing?'':`<div class="up">${card(G.up)}<b>${G.bid?`${NAME[G.bid.p]}: ${G.bid.t<0?'صن':'حكم '+SN[G.bid.t]}${G.mult>1?'، '+UPS[G.mult]:''}`:G.round===1?'الدورة الأولى':'الدورة الثانية'}</b></div>`)
    +G.trick.map((x,i)=>`<div class="tr p${x.p} ${x.p===w?'win':''}"><div class="${i===G.trick.length-1&&G.played.length!==seen?'new':''}">${card(x.c)}</div></div>`).join('')
-   +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sLight(G.t)+' '+SN[G.t]}${G.mult>1?`<br>${UPS[G.mult]}${G.lock?' مقفول':''}`:''}</b><br>اللمات ${G.won[0]} / ${G.won[1]}</div>`:'')
+   +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sv(G.t,G.t&1?'#c9141c':'#1b1517')+' '+SN[G.t]}${G.mult>1?`<br>${UPS[G.mult]}${G.lock?' مقفول':''}`:''}</b><br>اللمات ${G.won[0]} / ${G.won[1]}</div>`:'')
    +(G.open||openProj(G)).map((a,p)=>a.length?`<div class="fan f${p}"><b>${p?NAME[p]+': ':''}${a.map(x=>x.name).join(' و')}</b>${a.map(x=>`<div>${x.cards.slice().reverse().map(card).join('')}</div>`).join('')}</div>`:'').join('')
-   +(G.phase==='sawa'?`<div class="shown">${G.hands[G.sawa.p].map(card).join('')}</div>`:'')
-   +(playing?`<div class="tools">${G.turn===0&&canSawa(G)?'<button id="sawab">سوا</button>':''}${G.cut&&live()&&allTricks(G).some(T=>T.some(x=>x.p&1))?'<button class="q" id="qaidb">قيد</button>':''}${G.last?'<button id="lastb">آخر لمة</button>':''}</div>`:'');
+   +(G.phase==='sawa'?[1,2,3].map(p=>`<div class="open o${p} ${G.sawa.p===p?'who':''}">${G.hands[p].slice().sort((a,b)=>(a>>3)-(b>>3)||ord(b,G.t)-ord(a,G.t)).map(card).join('')}</div>`).join(''):'')
+   +(playing?`<div class="tools">${G.turn===0&&canSawa(G)?'<button id="sawab">سوا</button>':''}${G.cut&&live()&&allTricks(G).some(T=>T.some(x=>x.p&1))?'<button class="q" id="qaidb">قيد</button>':''}${G.last&&G.phase!=='sawa'?'<button id="lastb">آخر لمة</button>':''}</div>`:'');
   seen=G.played.length;
   if($('lastb'))$('lastb').onclick=showLast;
   if($('qaidb'))$('qaidb').onclick=()=>{if(N.on){holding=true;held=false;N.send({k:'hold',on:true})}else{paused=true;clearTimeout(timer)}pick={i:-1,p:-1,type:''};showQaid()};
@@ -169,7 +170,7 @@ function drawAct(){
     const O=opts();
     a.innerHTML=(tip?`<p>${tip.text}</p>`:G.phase==='dbl'?`<p>${G.mult===1?`${NAME[G.buyer]} اشترى ${mode()}. تدبّل؟`:`الخصم قال ${UPS[G.mult]}. ترد عليه؟`}</p>`:'')+O.map((o,i)=>`<button data-b="${i}" class="${tip&&tip.o===i?'go':''}">${bidName(o)}</button>`).join('')+(tip||!canHint()?'':'<button data-h="1">انصحني</button>');
   }else if(G.phase==='sawa'&&(G.sawa.p&1))
-    a.innerHTML=`<p>${NAME[G.sawa.p]} يقول <b>سوا</b>: كل اللمات الباقية لهم. هذي أوراقه، توافق؟</p><button class="go" data-s="ok">صح، كمّل</button><button data-s="no">قيد، السوا غلط</button>`;
+    a.innerHTML=`<p>${NAME[G.sawa.p]} يقول <b>سوا</b>: كل اللمات الباقية لهم. الأوراق مكشوفة، توافق؟</p><button class="go" data-s="ok">صح، كمّل</button><button data-s="no">قيد، السوا غلط</button>`;
   else if(G.phase==='sawa')a.innerHTML=`<p>${G.sawa.p?NAME[2]+' قال سوا.':'قلت سوا.'} ننتظر الخصم…</p>`;
   else if(lastTrick())a.innerHTML='<p>خلصت الأوراق. عندك قيد قبل الحساب؟</p><button class="go" data-s="count">احسب النتيجة</button>';
   else if(G.phase==='play'&&G.turn===0)
@@ -209,7 +210,7 @@ function next(){                                              // draw, save, the
     if(lastTrick())return;
   }
   if(G.phase==='sawa'){
-    if(!(G.sawa.p&1))later(()=>{answerSawa(G,!sawaOk(G,G.sawa.p)&&Math.random()<.85?1:null);settle()},1600);
+    if(!(G.sawa.p&1))later(()=>{answerSawa(G,!sawaOk(G,G.sawa.p)&&Math.random()<.85?1:null);settle()},4000);
     return;
   }
   if(G.phase==='redeal')later(()=>{again();next()},1500);

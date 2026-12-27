@@ -17,7 +17,7 @@ function view(g,s){
     trick:cards(g.trick),tricks:g.tricks.map(cards),played:g.played,voids:seats(g.voids),say:seats(g.say),
     pts:teams(g.pts),won:teams(g.won),score:teams(g.score),hist:[],ask:[],projTeam:-1,
     last:g.last&&{cards:cards(g.last.cards),w:r(g.last.w)},
-    hands:seats(g.hands).map((h,i)=>i&&!(g.phase==='sawa'&&r(g.sawa.p)===i)?h.map(()=>-1):h.slice()),
+    hands:seats(g.hands).map((h,i)=>i&&g.phase!=='sawa'?h.map(()=>-1):h.slice()),
     manual:byHand(g,s),proj:[g.proj?g.proj[s]:[],[],[],[]],open:seats(openProj(g)),
     baloot:g.baloot===s?0:-1,balSaid:g.baloot===s?g.balSaid:false,
     sawa:g.sawa&&{p:r(g.sawa.p)},ok:(g.ok||[]).map(r),hold:r(g.hold),result:null};
@@ -77,8 +77,8 @@ function pending(T){
   if(g.phase==='trick')return wrap(isLast(g)?(all(any)?200:20000):openProj(g).some(a=>a.length)?4000:1300,()=>endTrick(g));
   if(g.phase==='sawa'){
     const foe=p=>((p^g.sawa.p)&1)===1,bot=[0,1,2,3].find(p=>foe(p)&&!T.occ[p]);
-    if(bot!==undefined&&!sawaOk(g,g.sawa.p)&&Math.random()<.85)return wrap(1800,()=>answerSawa(g,bot));
-    return wrap(all(foe)?1500:25000,()=>answerSawa(g,null));
+    if(bot!==undefined&&!sawaOk(g,g.sawa.p)&&Math.random()<.85)return wrap(4000,()=>answerSawa(g,bot));
+    return wrap(all(foe)?([0,1,2,3].some(p=>foe(p)&&T.hum[p])?1500:4000):25000,()=>answerSawa(g,null));
   }
   return wrap(T.hum[g.turn]?60000:800,()=>botMove(T));
 }
