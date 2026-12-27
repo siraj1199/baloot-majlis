@@ -153,8 +153,10 @@ function score(g,forced){                                    // forced = team th
   const pr=[0,0],bl=[0,0];let dblPr=0;                       // when doubled: sira and fifty count x2 once, hundreds never
   if(g.projTeam>=0)g.proj.forEach((a,p)=>{if((p&1)===g.projTeam)a.forEach(x=>{pr[p&1]+=x.val;dblPr+=x.val*(x.val<100?2:1)})});
   if(balCounts(g))bl[g.baloot&1]=20;
-  const tot=[0,1].map(i=>g.pts[i]+pr[i]+bl[i]),out=[0,0];let kind;
   const k=forced>=0?-1:g.won[0]===8?0:g.won[1]===8?1:-1;
+  if(forced>=0&&bl[1-forced]){bl[forced]=20;bl[1-forced]=0}   // a challenge takes the baloot along with the hand
+  if(k>=0)bl[1-k]=0;                                         // the side that took no trick loses its baloot
+  const tot=[0,1].map(i=>g.pts[i]+pr[i]+bl[i]),out=[0,0];let kind;
   if(forced>=0){
     kind=g.mult===5?'coffee':'qaid';
     out[forced]=g.mult===5?Math.max(TARGET,g.score[1-forced]+1)-g.score[forced]

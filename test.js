@@ -38,6 +38,10 @@ A.equal(E.foul([0,16],[],0,0,true,0),'lock');A.equal(E.foul([9,16],H8,0,0,false,
   hands:[[15,14,13,7,6],[8,16,24,1,9],[2,17,25,10,18],[3,11,19,26,4]],deck:[31,23,30,12,5,28,21,22,20,27,29]});
  E.doDouble(g,{k:'pass'});A.equal(g.phase,'play');A.equal(g.proj[0].length,0);const had=g.have[0].filter(x=>x.name==='سرا').length;A(had>0);A(!E.declare(g,'أربعمية'));
  for(let i=0;i<had;i++)A(E.declare(g,'سرا'));A(!E.declare(g,'سرا'));A.equal(g.proj[0].length,had)}
+// baloot (2): lost by the side that takes no trick, kept by the side that takes them all; a challenge hands it to the winner
+for(const mult of [1,2]){A.deepEqual(S({mult,won:[8,0],pts:[162,0],baloot:1}).score,[25,0]);A.deepEqual(S({mult,won:[8,0],pts:[162,0],baloot:2}).score,[27,0]);A.deepEqual(S({mult,won:[0,8],pts:[0,162],baloot:0}).score,[0,25])}
+for(const w of [0,1])for(const h of [0,1]){const g={t:0,buyer:0,dealer:3,mult:1,won:[2,1],pts:[30,20],proj:[[],[],[],[]],projTeam:-1,baloot:h,hist:[],score:[0,0]};E.score(g,w);A.deepEqual(g.score,w?[0,18]:[18,0])}
+A.deepEqual(S({pts:[60,102],baloot:0}).score,[2,16]);                                       // an ordinary lost purchase: the holder keeps it
 for(const said of [0,1]){const g=S({manual:true,baloot:0,balSaid:!!said,pts:[100,62]});A.deepEqual(g.score,[said?12:10,6])}
 A.deepEqual(S({manual:true,baloot:2,pts:[100,62]}).score,[12,6]);                       // computer partner still says his own
 A(E.sayBaloot({t:0,baloot:0,hands:[[5,9]]}));A(!E.sayBaloot({t:0,baloot:0,hands:[[9]]}));A(!E.sayBaloot({t:0,baloot:1,hands:[[5]]}));
