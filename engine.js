@@ -117,12 +117,18 @@ function sayBaloot(g,p=0){
   if(g.t<0||g.baloot!==p||!g.hands[p].some(c=>c===g.t*8+5||c===g.t*8+6))return false;
   return g.balSaid=true;
 }
+// "Ikka": in Hokum, leading the highest card still out in a side suit when it is not the ace itself. It tells the partner not to trump.
+function isIkka(g,c){
+  if(g.t<0||g.trick.length||(c>>3)===g.t||(c&7)===7)return false;
+  for(let r=0;r<8;r++){const x=(c&24)+r;if(ord(x,g.t)>ord(c,g.t)&&!g.played.includes(x))return false}
+  return true;
+}
 function play(g,c){
-  const p=g.turn,h=g.hands[p];
+  const p=g.turn,h=g.hands[p],ikka=isIkka(g,c);
   const bad=foul(h,g.trick,g.t,p,g.lock,c);                   // only possible in a "cutting" game (g.cut)
   g.voids[p][c>>3]=0;if(g.trick.length&&(c>>3)!==(g.trick[0].c>>3))g.voids[p][g.trick[0].c>>3]=1;
   h.splice(h.indexOf(c),1);g.trick.push({p,c,bad});g.played.push(c);
-  g.say[p]='';
+  g.say[p]=ikka?'إكه!':'';
   if(h.length===7&&g.proj[p].length)g.say[p]=g.proj[p].map(x=>x.name).join(' و');
   if(g.baloot===p&&balCounts(g)&&(c>>3)===g.t&&((c&7)===5||(c&7)===6)&&!h.includes(g.t*8+5)&&!h.includes(g.t*8+6))g.say[p]='بلوت!';
   if(g.trick.length===4)g.phase='trick';else g.turn=(p+1)%4;
@@ -320,4 +326,4 @@ function why(g,c){                                            // short coaching 
   if(win)return g.trick.length===3?'أنت آخر واحد يلعب، واللمة مضمونة لك.':boss?'أكبر ورقة باقية في نوعها.':'تتقدّم على اللمة وتضغط على اللي بعدك.';
   return pt(c,t)?'أقل خسارة ممكنة في هذي اللمة.':'ما تقدر تاخذ اللمة، ارمِ ورقة ما لها قيمة.';
 }
-if(typeof module!=='undefined')module.exports={openProj,FOULS,allTricks,answerSawa,bidOptions,byHand,canSawa,cheat,claim,dblOptions,deal,declare,doBid,doDouble,endTrick,findFoul,foul,legal,newGame,play,projects,pt,qaid,rate,rateBids,rateDouble,sawaOk,sayBaloot,score,shuffle,toGame,why};
+if(typeof module!=='undefined')module.exports={isIkka,openProj,FOULS,allTricks,answerSawa,bidOptions,byHand,canSawa,cheat,claim,dblOptions,deal,declare,doBid,doDouble,endTrick,findFoul,foul,legal,newGame,play,projects,pt,qaid,rate,rateBids,rateDouble,sawaOk,sayBaloot,score,shuffle,toGame,why};

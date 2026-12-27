@@ -1,0 +1,33 @@
+// Short table sounds, generated in code so there is nothing to download.
+function playSound(ac,out,name,at=ac.currentTime){
+  const noise=(t,len,freq,q,vol)=>{                            // a card: a short burst of filtered noise
+    const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*len),ac.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;
+    const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+    s.buffer=b;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;
+    s.connect(f).connect(g).connect(out);s.start(t)};
+  const tone=(t,freq,len,vol,to=freq,type='sine')=>{
+    const o=ac.createOscillator(),g=ac.createGain();o.type=type;
+    o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    o.connect(g).connect(out);o.start(t);o.stop(t+len+.02)};
+  if(name==='card'){noise(at,.07,1900,.8,1.1);tone(at,170,.09,.5,75)}
+  else if(name==='sweep')for(let i=0;i<4;i++)noise(at+i*.035,.09,1100+i*250,.7,.4);
+  else if(name==='deal')for(let i=0;i<8;i++)noise(at+i*.07,.05,2300,.9,.6);
+  else if(name==='turn'){tone(at,660,.14,.16);tone(at+.09,880,.2,.16)}
+  else if(name==='say'){tone(at,520,.1,.22,560,'triangle');tone(at+.08,780,.18,.22,800,'triangle')}
+  else if(name==='win')[523,659,784,1047].forEach((f,i)=>tone(at+i*.12,f,.32,.22,f,'triangle'));
+  else if(name==='lose')[392,330,262].forEach((f,i)=>tone(at+i*.17,f,.36,.22,f,'triangle'));
+}
+// Which sounds belong to the change between two moments of the game ({n: cards played, tr: on the table, hand, say, turn, phase, k})
+function soundsFor(a,b){
+  if(!a)return [];
+  const o=[];
+  if(b.n>a.n)o.push('card');else if(a.tr&&!b.tr&&b.n===a.n)o.push('sweep');
+  if(b.phase!==a.phase&&(b.phase==='done'||b.phase==='over'))o.push(b.good?'win':'lose');
+  else if(b.hand>a.hand)o.push('deal');
+  else if(b.say.some((x,i)=>x&&x!==a.say[i]))o.push('say');
+  else if(b.turn&&!a.turn)o.push('turn');
+  return o;
+}
+if(typeof module!=='undefined')module.exports={playSound,soundsFor};

@@ -24,6 +24,7 @@ h1{font:400 26px/1 Lalezar,Tajawal,sans-serif;margin:0}
 #table{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,#b32a2c,var(--red) 55%,#6b1218)}
 #table::before,#table::after{content:"";position:absolute;inset-inline:0;height:22px;background:var(--sadu) center/44px 22px repeat-x}
 #table::before{top:0}#table::after{bottom:0}
+#sndb{padding:8px;width:44px;display:grid;place-items:center}
 .brand{position:absolute;inset:0;display:grid;place-items:center;font:400 min(13vw,72px)/1 Lalezar,sans-serif;color:#8f1f23;white-space:nowrap}
 .seat{position:absolute;width:88px;text-align:center;z-index:2}
 .seat svg{width:62px;height:62px;display:block;margin:auto;border-radius:50%;border:3px solid #0003}
@@ -33,7 +34,7 @@ h1{font:400 26px/1 Lalezar,Tajawal,sans-serif;margin:0}
 .s1{right:4px;top:42%;transform:translateY(-50%)}.s3{left:4px;top:42%;transform:translateY(-50%)}
 .s2{left:50%;top:26px;transform:translateX(-50%)}.s0{left:50%;bottom:24px;transform:translateX(-50%)}.s0 svg{display:none}
 .say{position:absolute;left:50%;top:-4px;transform:translate(-50%,-30%);background:var(--cream);color:var(--ink);font:400 19px/1 Lalezar,sans-serif;padding:7px 12px 5px;border-radius:14px;white-space:nowrap;z-index:5}
-.s0 .say{top:-30px}.s2 .say{top:34px;left:112px}.s1 .say{left:auto;right:0;transform:translateY(-60%)}.s3 .say{left:0;transform:translateY(-60%)}
+.s0{z-index:4!important}.s0 .say{top:-30px}.s2 .say{top:34px;left:112px}.s1 .say{left:auto;right:0;transform:translateY(-60%)}.s3 .say{left:0;transform:translateY(-60%)}
 .card{position:relative;display:block;width:var(--w);height:calc(var(--w)*1.42);min-height:0;padding:0;background:#fffdf8;color:#1b1517;border-radius:9px;box-shadow:0 0 0 1px #0004,0 3px 6px #0005;direction:ltr;font-family:Tajawal,Arial,sans-serif}
 .card.r{color:#c9141c}
 .card i{position:absolute;left:7%;top:6%;font:800 calc(var(--w)*.34)/.95 Tajawal,Arial,sans-serif;text-align:center}
@@ -76,13 +77,14 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 @media(max-height:560px){.seat svg{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><h1>أربع حراريف</h1><div class="sc" id="score"></div><button id="roomb">أصحابي</button><button id="rulesb">القوانين</button><button id="newb">جديدة</button></header>
+<header><h1>أربع حراريف</h1><div class="sc" id="score"></div><button id="sndb"></button><button id="roomb">أصحابي</button><button id="rulesb">القوانين</button><button id="newb">جديدة</button></header>
 <main id="table"></main><div id="ban" role="status" hidden></div>
 <section id="act" aria-live="polite"><p>اللعبة ما اشتغلت هنا. إذا فتحتها من ملف أو من داخل تطبيق ثاني، افتح الرابط في سفاري نفسه.</p></section>
 <script>addEventListener('error',e=>{if(e.message)document.getElementById('act').textContent='صار خطأ، صوّر هذي الرسالة: '+e.message+' ('+e.lineno+')'})</script>
 <section id="hand" aria-label="أوراقك"></section>
 <dialog id="dlg"><div id="dlgc"></div></dialog>
 <script src="engine.js"></script>
+<script src="sound.js"></script>
 <script src="table.js"></script>
 <script src="net.js"></script>
 <script>
@@ -105,9 +107,20 @@ const FACE=['',face('#ffb52e','#fff',1,'#2a1712',0),face('#f2dcc0','#fffdf8',0,'
 const RANKS=[['مبتدئ',0],['هاوي',100],['محترف',300],['خبير',600],['أسطورة',1000]],WIN=25,LOSS=15,HINT_RANKS=2;
 const rankOf_=n=>RANKS.reduce((r,x,i)=>n>=x[1]?i:r,0),myRank=()=>rankOf_(opt.pts),canHint=()=>myRank()<HINT_RANKS;
 let paused=false,pick=null;
-let G,opt={coach:true,cut:false,pts:0,gain:0},tip=null,note='',timer=0,seen=-1;
+let G,opt={coach:true,snd:true,cut:false,pts:0,gain:0},tip=null,note='',timer=0,seen=-1;
 const store=()=>{try{localStorage.setItem('majlis-baloot-1',JSON.stringify({G:N.on?localG:G,opt}))}catch{}};
 const state=()=>({G:N.on?localG:G,opt,note});
+// Sound: browsers only allow it after a touch, and iOS may suspend it again, so every touch wakes it.
+let ac=null,was=null;
+const wake=()=>{if(!opt.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
+const ring=n=>{if(opt.snd&&ac&&ac.state==='running'&&!document.hidden)try{playSound(ac,ac.destination,n)}catch{}};
+for(const e of ['pointerup','touchend','click','keydown'])addEventListener(e,wake,true);
+function sounds(){
+  const r=G.result,now={n:G.played.length,tr:G.trick.length,hand:G.hands[0].length,say:G.say.slice(),phase:G.phase,
+    turn:G.turn===0&&['bid','dbl','play'].includes(G.phase),good:!!r&&(G.phase==='over'?G.score[0]>G.score[1]:r.out[0]>r.out[1])};
+  soundsFor(was,now).forEach(ring);was=now;
+}
+const sndIcon=()=>{$('sndb').innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${opt.snd?'<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>':'<path d="m17 9.5 5 5m0-5-5 5"/>'}</svg>`;$('sndb').setAttribute('aria-label',opt.snd?'اكتم الصوت':'شغّل الصوت')};
 const later=(f,ms)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
 const mode=()=>G.t<0?'صن':'حكم '+SN[G.t];
 const mine=()=>!(N.on&&G.hold>0)&&G.turn===0&&['bid','dbl','play'].includes(G.phase);
@@ -136,8 +149,9 @@ function draw(){
   // alternate black and red suits so neighbours are easy to tell apart
   const h=G.hands[0].slice().sort((a,b)=>(a>>3)-(b>>3)||ord(b,G.t??-1)-ord(a,G.t??-1));
   $('hand').innerHTML=h.map(c=>`<div><button data-c="${c}" class="${cls(c)} ${L&&!L.includes(c)?'no':''} ${tip&&tip.c===c?'tip':''}" aria-label="${RK[c&7]} ${SN[c>>3]}" ${L&&L.includes(c)?'':'aria-disabled="true"'}>${inner(c)}</button></div>`).join('');
-  drawAct();
+  drawAct();sounds();
 }
+$('sndb').onclick=()=>{opt.snd=!opt.snd;sndIcon();store();if(opt.snd){wake();setTimeout(()=>ring('card'),80)}};sndIcon();
 const bidName=o=>o.k==='up'?UPS[G.mult+1]+(dblOptions(G).length>2?(o.lock?' مقفول':' مفتوح'):''):o.k==='ashkal'?'أشكل':o.k==='pass'?(G.phase==='dbl'||G.round===1?'بس':'ولا'):o.k==='sun'?'صن':`حكم ${sLight(o.s)} ${SN[o.s]}`;
 function drawAct(){
   const a=$('act'),said=N.on&&G.ok.includes(0);
@@ -235,7 +249,7 @@ ${N.on?'':`<label><input type="checkbox" id="cut" ${opt.cut?'checked':''}> جل�
 <h3>الدبل</h3><p>في الحكم: الخصم يدبّل (32)، والمشتري يرد ثري (40)، ثم فور (44)، ثم قهوة، واللي يكسبها ياخذ الصكة كاملة. المقفول يمنع فتح اللمة بالحكم إلا إذا ما عندك غيره.<br>في الصن: دبل فقط (52)، إذا المشتري فوق 100 والخصم 100 أو أقل.<br>الكسبان ياخذ كل النقاط. السرا والخمسين تنضرب ×2 مرة وحدة في الدبل والثري والفور. المية والأربعمية والبلوت ما تنضرب.<br>الكبوت ثابت حتى مع الدبل، واللي كبّت ياخذ معه مشاريع فريقه بس بدون ضرب. وعند التعادل يخسر آخر من ضاعف.</p>
 <h3>ترتيب الأوراق</h3><p>في الصن: A ثم 10، K، Q، J، 9، 8، 7.<br>في الحكم: J ثم 9، A، 10، K، Q، 8، 7.</p>
 <h3>اللعب</h3><p>لازم تلعب من نفس النوع. إذا ما عندك في الحكم واللمة مع الخصم، لازم تقطع بحكم أكبر إن وُجد. وإذا انلعب الحكم لازم تكبّر إذا تقدر.</p>
-<h3>المشاريع</h3><p>لازم تختار مشروعك قبل ما تلعب أول ورقة، وإذا نسيته راح عليك. والبلوت تضغط زره قبل ما تلعب الثانية من K و Q الحكم.<br>المشروع ينذكر في اللمة الأولى، وفي اللمة الثانية تنفرد أوراق الفريق صاحب المشروع الأقوى قدام الكل.<br>سرا 3 متتالية، خمسين 4، مية 5 أو أربع متشابهة من 10 وفوق، وأربعمية أربع A في الصن. البلوت: K و Q الحكم في يد وحدة.</p>
+<h3>المشاريع</h3><p>لازم تختار مشروعك قبل ما تلعب أول ورقة، وإذا نسيته راح عليك. والبلوت تضغط زره قبل ما تلعب الثانية من K و Q الحكم.<br>المشروع ينذكر في اللمة الأولى، وفي اللمة الثانية تنفرد أوراق الفريق صاحب المشروع الأقوى قدام الكل.<br>في الحكم، اللي يفتح بأكبر ورقة باقية من نوع غير الحكم (وما هي A) تطلع له "إكه"، عشان خويه ما يقطعها.<br>سرا 3 متتالية، خمسين 4، مية 5 أو أربع متشابهة من 10 وفوق، وأربعمية أربع A في الصن. البلوت: K و Q الحكم في يد وحدة.</p>
 <h3>القطع والقيد والسوا</h3><p>في جلسة القطع تقدر تلعب أي ورقة، والخصم يقدر يقطع عليك. اضغط "قيد" وحدد الورقة والمخالفة بالضبط: ${Object.values(FOULS).join('، ')}. القيد الصحيح ياخذ التوزيعة كاملة، والغلط يخسّرها.<br>السوا: إذا الدور لك تفتح وباقي ${SAWA_MAX} أوراق أو أقل، تقول كل الباقي لنا. إذا كان غلط وقيّدك الخصم تخسر، وإذا سكت يمشي.</p>
 <h3>الحساب</h3><p>الصن 26 نقطة والحكم 16. إذا جاب المشتري أقل من خصمه راحت كلها للخصم. الكبوت 44 في الصن و25 في الحكم.</p>
 <button data-x="close">تمام</button>`)}
@@ -337,7 +351,7 @@ addEventListener('hashchange',invited);
 function start(d){
   let s=d&&d.G?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('majlis-baloot-1'))}catch{}
   if(s&&s.G){G=s.G;if(!G.mult)Object.assign(G,{mult:1,lock:false,ask:[],dbl:null,taker:G.buyer}); if(!G.tricks)Object.assign(G,{tricks:[],sawa:null,cut:false}); // saves made before these rules existed
-    opt={...opt,...s.opt};note=s.note||'';next()}else fresh();
+    opt={...opt,...s.opt};sndIcon();note=s.note||'';next()}else fresh();
   invited();
 }
 window.claude?.hot?.snapshot(state);
