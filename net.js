@@ -1,4 +1,6 @@
 // Friends' rooms over Firebase. The room owner's phone runs the table (table.js) and sends each person only his own view.
+// The table is also saved in the room, readable only by whoever is its owner. If the owner leaves, closes the page or
+// goes silent, another seated player's phone becomes the owner, loads the saved table and carries on.
 // This config is public by design; access is controlled by database.rules.json.
 const FIREBASE={apiKey:"AIzaSyAAoIu6bCLCyRrO9O71O416uhAj8c2L6vI",authDomain:"arba-harareef.firebaseapp.com",
   databaseURL:"https://arba-harareef-default-rtdb.europe-west1.firebasedatabase.app",projectId:"arba-harareef",
@@ -14,12 +16,14 @@ const fbUser=async()=>{const a=await fbAuth();return new Promise(r=>{const off=a
 
 function makeNet(ui){
   const N={on:false,code:null,seat:-1,host:false,started:false};
-  let db,uid,room,meta=null,seats={},here={},T=null,acks={},gone={},timer=0,graceTimer=0,sent=0,sentAt=0,lastView=null,offs=[],online=true;
+  let db,uid,room,meta=null,seats={},here={},T=null,acks={},gone={},timer=0,graceTimer=0,tick=0,claiming=false,saves=false,beatAt=0,goneAt=0,tickAt=0,beats=0,hostOffs=[],sent=0,sentAt=0,lastView=null,offs=[],online=true;
   async function connect(){
     const a=await fbAuth(),u=await fbUser()||(await a.signInAnonymously()).user;
     uid=u.uid;db=firebase.database();
   }
   const listen=(ref,ev,f)=>{ref.on(ev,f,()=>{});offs.push(()=>ref.off(ev,f))};
+  const KICKED='خرجت من الغرفة لأن الكمبيوتر لعب بدالك 3 مرات ورا بعض. تقدر ترجع من رابط الغرفة.';
+  const others=()=>[0,1,2,3].some(s=>seats[s]&&seats[s].uid!==uid);
   const seatOf=u=>[0,1,2,3].find(s=>seats[s]&&seats[s].uid===u)??-1;
 
   async function create(name,cut){
@@ -40,28 +44,63 @@ function makeNet(ui){
       if(!ok)throw new Error('full');
     }else if(seats[seatOf(uid)].name!==name)await room.child(`seats/${seatOf(uid)}/name`).set(name).catch(()=>{});
     N.on=true;N.code=code;lastView=null;sent=0;history.replaceState(null,'','#r-'+code);
-    if(N.host){
+    if(!N.host)ls.set('arba-room',null);
+    else{
       try{const s=JSON.parse(ls.get('arba-room'));if(s&&s.code===code&&s.T){T=s.T;T.key=null;T.holdAt=Date.now();acks=s.acks||{}}}catch{}
+      if(!T&&m.on)await load();
       if(!T&&m.on)await room.child('meta/on').set(false);
     }
     listen(db.ref('.info/connected'),'value',s=>{online=!!s.val();
-      if(online){const h=room.child('here/'+uid);h.onDisconnect().remove();h.set(true)}refresh()});
-    listen(room.child('meta'),'value',s=>{if(!s.exists()){if(N.on)quit('صاحب الغرفة قفلها.');return}meta=s.val();refresh()});
+      if(online){const h=room.child('here/'+uid);h.onDisconnect().remove();h.set(true);if(T&&N.host){T.key=null;T.holdAt=Date.now();changed()}}refresh()});
+    listen(room.child('meta'),'value',s=>{if(!s.exists()){if(N.on)quit('انقفلت الغرفة.');return}meta=s.val();if(N.host&&meta.host!==uid)demote();refresh()});
+    listen(room.child('beat'),'value',()=>{beatAt=Date.now()});
     listen(room.child('seats'),'value',s=>{seats=s.val()||{};N.seat=seatOf(uid);
-      if(N.seat<0&&N.on&&!moving)return quit(N.started?'خرجت من الغرفة لأن الكمبيوتر لعب بدالك 3 مرات ورا بعض. تقدر ترجع من رابط الغرفة.':'طلعت من الغرفة.');people();refresh()});
+      if(N.seat<0&&N.on&&!moving)return quit(N.started?KICKED:'طلعت من الغرفة.');people();refresh()});
     listen(room.child('here'),'value',s=>{here=s.val()||{};
       if(online&&!here[uid]&&N.on)room.child('here/'+uid).set(true).catch(()=>{});   // my old connection closed after the new one opened
       people();refresh()});
     listen(room.child('view/'+uid),'value',s=>{if(!N.host&&s.exists()){try{lastView=JSON.parse(s.val())}catch{return}refresh()}});
-    if(N.host){const f=s=>{let a;try{a=JSON.parse(s.val())}catch{return}
-        if(!a||!(a.n>(acks[s.key]||0)))return;acks[s.key]=a.n;const seat=seatOf(s.key);if(T&&seat>=0)act(T,seat,a);changed()};
-      listen(room.child('act'),'child_added',f);listen(room.child('act'),'child_changed',f);if(T){people();changed()}}
+    if(N.host)own();tickAt=Date.now();clearInterval(tick);tick=setInterval(watch,1000);
   }
   let moving=false;
   async function sit(s){
     if(seats[s]||meta.on||moving)return;moving=true;const old=N.seat,me=seats[old];
     try{await room.child('seats/'+s).set(me);await room.child('seats/'+old).remove()}catch{}
     moving=false;refresh();
+  }
+
+  // ---- passing the table on ----
+  async function load(){                                       // the saved table, if there is one
+    try{const s=JSON.parse((await room.child('save').get()).val());if(s&&s.T){T=s.T;T.key=null;T.holdAt=Date.now();acks=s.acks||{}}}catch{}
+  }
+  const save=()=>room.child('save').set(JSON.stringify(T?{T,acks}:{})).then(()=>{saves=true;N.closes=false},()=>{});
+  function own(){                                              // from here on this phone runs the table
+    N.host=true;N.closes=!saves;beats=0;if(T)T.host=N.seat;else save();
+    const ref=room.child('act'),f=s=>{let a;try{a=JSON.parse(s.val())}catch{return}
+        if(!a||!(a.n>(acks[s.key]||0)))return;acks[s.key]=a.n;const seat=seatOf(s.key);if(T&&seat>=0)act(T,seat,a);changed()};
+    for(const ev of ['child_added','child_changed']){ref.on(ev,f,()=>{});hostOffs.push(()=>ref.off(ev,f))}
+    if(T){people();changed()}
+  }
+  function demote(){                                           // someone took over while this phone was away
+    hostOffs.forEach(f=>f());hostOffs=[];clearTimeout(timer);clearTimeout(graceTimer);
+    N.host=N.closes=false;T=null;acks={};gone={};beatAt=Date.now();ls.set('arba-room',null);
+  }
+  async function claim(){                                      // the database allows it only when the owner is really gone
+    claiming=true;const r=room;
+    try{await r.child('meta/host').set(uid);await load();if(room===r&&N.on){if(!T&&meta.on)await r.child('meta/on').set(false);own();refresh()}}
+    catch{goneAt=Date.now()+3000}
+    claiming=false;
+  }
+  function watch(){                                            // every second: the owner says "still here", the others listen for it
+    const now=Date.now(),slept=now-tickAt>4000;tickAt=now;
+    if(!N.on||!meta||!online||slept){beatAt=now;goneAt=0;return}
+    if(N.host){if(beats++%4===0)room.child('beat').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});return}
+    if(claiming||N.seat<0)return;
+    const h=meta.host,left=seatOf(h)<0&&!here[h],lost=h===uid||!here[h]||(beatAt&&now-beatAt>13000);
+    if(!lost){goneAt=0;return}
+    goneAt=goneAt||now;                                        // a reload gets a few seconds; the next seats wait their turn
+    const turn=[0,1,2,3].filter(s=>seats[s]&&seats[s].uid!==h&&here[seats[s].uid]).indexOf(N.seat);
+    if(now-goneAt>=(left||here[h]?0:5000)+Math.max(0,turn)*2500)claim();
   }
 
   // ---- owner only ----
@@ -77,15 +116,17 @@ function makeNet(ui){
   }
   function changed(){
     if(!T)return;
+    save();
     for(let s=0;s<4;s++){const u=seats[s]&&seats[s].uid;if(!u)continue;
       const v=view(T.g,s);v.ack=acks[u]||0;v.left=turnLeft(T);v.miss=T.miss[s];
       if(u===uid){lastView=v}else room.child('view/'+u).set(JSON.stringify(v)).catch(()=>{})}
     ls.set('arba-room',JSON.stringify({code:N.code,T,acks}));
     refresh();clearTimeout(timer);
-    const p=pending(T),due=p&&Date.now()+p.ms;if(!p)return;
+    const p=pending(T),due=p&&Date.now()+p.ms;if(!p||!online)return;
     timer=setTimeout(()=>{
       if(Date.now()-due>3000){T.key=null;T.holdAt=Date.now();return changed()}       // this phone was asleep: nobody's time ran out
       p.run();
+      if(kicked(T).includes(N.seat)&&saves&&others()){T.miss[N.seat]=0;return leave(KICKED)}
       for(const s of kicked(T))if(s!==N.seat&&seats[s]){T.miss[s]=0;T.occ[s]=T.hum[s]=false;room.child('seats/'+s).remove().catch(()=>{})}
       changed()},p.ms);
   }
@@ -105,7 +146,7 @@ function makeNet(ui){
     if(!N.on||N.seat<0||!meta)return;
     N.started=meta.on&&!!lastView;
     const hostHere=N.host||here[meta.host];
-    ui.banner(!online?'انقطع اتصالك، نحاول نرجّعك…':!hostHere?'صاحب الغرفة طلع، ننتظره يرجع…':'');
+    ui.banner(!online?'انقطع اتصالك، نحاول نرجّعك…':!hostHere?'صاحب الغرفة طلع، لحظة ونكمل…':'');
     if(!N.started)return ui.lobby({code:N.code,host:N.host,seat:N.seat,cut:meta.cut,waiting:meta.on,
       seats:[0,1,2,3].map(s=>seats[s]&&{name:cleanName(seats[s].name),here:!!here[seats[s].uid]})});
     // Ignore a view that was made before the owner saw my last move (unless it is taking too long).
@@ -114,16 +155,18 @@ function makeNet(ui){
     ui.show(JSON.parse(JSON.stringify(lastView)),names(),away);
   }
   function quit(msg){
-    offs.forEach(f=>f());offs=[];clearTimeout(timer);clearTimeout(graceTimer);
-    N.on=N.started=N.host=false;N.seat=-1;N.code=null;T=null;meta=null;lastView=null;seats={};here={};acks={};gone={};sent=0;
+    offs.concat(hostOffs).forEach(f=>f());offs=[];hostOffs=[];clearTimeout(timer);clearTimeout(graceTimer);clearInterval(tick);
+    N.on=N.started=N.host=N.closes=saves=claiming=false;beatAt=goneAt=0;N.seat=-1;N.code=null;T=null;meta=null;lastView=null;seats={};here={};acks={};gone={};sent=0;
     history.replaceState(null,'',location.pathname+location.search);ui.banner('');ui.left(msg);
   }
-  async function leave(){
-    const r=room,s=N.seat,h=N.host;
+  async function leave(msg=''){
+    const r=room,s=N.seat,h=N.host&&!(saves&&others());
+    if(N.host&&!h&&T){T.occ[s]=T.hum[s]=false;save()}              // the computer plays on in this seat
     offs.forEach(f=>f());offs=[];r.child('here/'+uid).onDisconnect().cancel();
-    if(h){ls.set('arba-room',null);r.remove().catch(()=>{})}
+    ls.set('arba-room',null);
+    if(h){r.remove().catch(()=>{})}
     else{r.child('here/'+uid).remove().catch(()=>{});r.child('seats/'+s).remove().catch(()=>{})}
-    quit('');
+    quit(msg);
   }
   return Object.assign(N,{create,enter,sit,begin,send,leave,setCut:v=>room.child('meta/cut').set(v)});
 }

@@ -7,13 +7,23 @@
         ".write": "auth != null && data.child('meta/host').val() === auth.uid && !newData.exists()",
         "meta": {
           ".read": "auth != null",
-          ".write": "auth != null && newData.exists() && (!data.exists() || data.child('host').val() === auth.uid) && newData.child('host').val() === auth.uid",
+          ".write": "auth != null && newData.exists() && (!data.exists() || data.child('host').val() === auth.uid || ((!root.child('rooms/' + $r + '/here/' + data.child('host').val()).exists() || now - root.child('rooms/' + $r + '/beat').val() > 12000) && (root.child('rooms/' + $r + '/seats/0/uid').val() === auth.uid || root.child('rooms/' + $r + '/seats/1/uid').val() === auth.uid || root.child('rooms/' + $r + '/seats/2/uid').val() === auth.uid || root.child('rooms/' + $r + '/seats/3/uid').val() === auth.uid))) && newData.child('host').val() === auth.uid",
           ".validate": "$r.matches(/^[A-Z2-9]{5}$/) && newData.hasChildren(['host', 'at', 'cut', 'on'])",
           "host": { ".validate": "newData.isString()" },
           "at": { ".validate": "newData.isNumber()" },
           "cut": { ".validate": "newData.isBoolean()" },
           "on": { ".validate": "newData.isBoolean()" },
           "$other": { ".validate": false }
+        },
+        "beat": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('rooms/' + $r + '/meta/host').val() === auth.uid",
+          ".validate": "newData.val() === now"
+        },
+        "save": {
+          ".read": "auth != null && root.child('rooms/' + $r + '/meta/host').val() === auth.uid",
+          ".write": "auth != null && root.child('rooms/' + $r + '/meta/host').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length < 60000"
         },
         "seats": {
           ".read": "auth != null",
