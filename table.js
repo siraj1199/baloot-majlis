@@ -1,8 +1,9 @@
 // One online table, run on the room owner's phone. No DOM and no network here, so it can be tested in Node.
-// T = {g: the real game, occ: seat taken by a person, hum: that person is connected, host: owner's seat, cut}
+// T = {g: the real game, occ: seat taken by a person, hum: that person is connected, host: owner's seat, cut,
+//      out: put out for not playing; the computer plays there and the seat stays his}
 if(typeof module!=='undefined')Object.assign(globalThis,require('./engine.js'));
 
-function newTable(occ,host,cut){const T={g:newGame(),occ:occ.slice(),hum:occ.slice(),host,cut,miss:[0,0,0,0]};setHand(T);return T}
+function newTable(occ,host,cut){const T={g:newGame(),occ:occ.slice(),hum:occ.slice(),host,cut,miss:[0,0,0,0],out:[false,false,false,false]};setHand(T);return T}
 function setHand(T){Object.assign(T.g,{cut:T.cut,manual:T.occ.slice(),ok:[],hold:null})}
 function nextHand(T){deal(T.g);setHand(T)}
 const isLast=g=>g.cut&&g.phase==='trick'&&!g.hands[0].length;
