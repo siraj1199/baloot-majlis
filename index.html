@@ -29,6 +29,7 @@ h1{font:400 26px/1 Lalezar,Tajawal,sans-serif;margin:0}
 .seat{position:absolute;width:88px;text-align:center;z-index:2}
 .seat svg{width:62px;height:62px;display:block;margin:auto;border-radius:50%;border:3px solid #0003}
 .seat.on svg{border-color:var(--red);box-shadow:0 0 0 3px var(--gold)}
+.clock{position:absolute;left:50%;top:-8px;margin-left:20px;min-width:30px;height:30px;padding:0 4px;border-radius:15px;background:var(--ink);color:var(--cream);font:700 17px/30px Tajawal,sans-serif;font-style:normal;z-index:6}.clock.low{background:#e0301e}.s0 .clock{top:-6px;margin-left:34px}
 .seat b{display:block;font-size:14px;line-height:1.2;white-space:nowrap}
 .seat small{display:block;line-height:1.25;font-size:13px;color:var(--red);font-weight:700;white-space:nowrap}
 .s1{right:4px;top:42%;transform:translateY(-50%)}.s3{left:4px;top:42%;transform:translateY(-50%)}
@@ -110,7 +111,7 @@ const FACE=['',face('#ffb52e','#fff',1,'#2a1712',0),face('#f2dcc0','#fffdf8',0,'
 const HINT_RANKS=2,points=()=>SERVER?RG.pts:opt.pts;            // with the server running, only ranked games count
 const myRank=()=>rankOf_(points()),canHint=()=>myRank()<HINT_RANKS;
 let paused=false,pick=null;
-let G,saidIkka=false,opt={coach:true,snd:true,voice:true,cut:false,pts:0,gain:0},tip=null,note='',timer=0,seen=-1;
+let G,saidIkka=false,opt={coach:true,snd:true,voice:true,cut:false,pts:0,gain:0},tip=null,note='',due=0,timer=0,seen=-1;
 const store=()=>{try{localStorage.setItem('majlis-baloot-1',JSON.stringify({G:N.on?localG:G,opt}))}catch{}};
 const state=()=>({G:N.on?localG:G,opt,note});
 // Sound: browsers only allow it after a touch, and iOS may suspend it again, so every touch wakes it.
@@ -130,6 +131,13 @@ function sounds(){
   }
   soundsFor(was,now).forEach(n=>{if(n!=='say'||!spoke)ring(n)});was=now;
 }
+// Seconds left for whoever's turn it is, in online games. The last second is kept back for the network.
+function clock(){
+  const e=document.querySelector('.clock');if(!e)return;
+  const n=Math.max(0,Math.ceil((due-Date.now()-1000)/1000)),t=String(n);if(e.textContent===t)return;
+  const mineNow=G.turn===0&&e.textContent;e.textContent=t;e.classList.toggle('low',n<=3);if(mineNow&&n<=3&&n>0)ring('turn');
+}
+setInterval(clock,200);
 const sndIcon=()=>{$('sndb').innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${opt.snd?'<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>':'<path d="m17 9.5 5 5m0-5-5 5"/>'}</svg>`;$('sndb').setAttribute('aria-label',opt.snd?'اكتم الصوت':'شغّل الصوت')};
 const later=(f,ms)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
 const mode=()=>G.t<0?'صن':'حكم '+SN[G.t];
@@ -144,14 +152,14 @@ function draw(){
   $('score').innerHTML=`<div><b>${G.score[0]}</b><span>لنا</span></div><div><b>${G.score[1]}</b><span>لهم</span></div>`;
   const playing=!asking()&&G.phase!=='redeal';
   const w=G.phase==='trick'?best(G.trick,G.t).p:-1;
-  $('table').innerHTML='<div class="brand" aria-hidden="true">أربع حراريف</div>'+[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===0&&(!SERVER||N.ranked)?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}</div>`).join('')
+  $('table').innerHTML='<div class="brand" aria-hidden="true">أربع حراريف</div>'+[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}${N.on&&due&&G.turn===p?'<i class="clock"></i>':''}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===0&&(!SERVER||N.ranked)?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}</div>`).join('')
    +(playing?'':`<div class="up">${card(G.up)}<b>${G.bid?`${NAME[G.bid.p]}: ${G.bid.t<0?'صن':'حكم '+SN[G.bid.t]}${G.mult>1?'، '+UPS[G.mult]:''}`:G.round===1?'الدورة الأولى':'الدورة الثانية'}</b></div>`)
    +G.trick.map((x,i)=>`<div class="tr p${x.p} ${x.p===w?'win':''}"><div class="${i===G.trick.length-1&&G.played.length!==seen?'new':''}">${card(x.c)}</div></div>`).join('')
    +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sv(G.t,G.t&1?'#c9141c':'#1b1517')+' '+SN[G.t]}${G.mult>1?`<br>${UPS[G.mult]}${G.lock?' مقفول':''}`:''}</b><br>اللمات ${G.won[0]} / ${G.won[1]}</div>`:'')
    +(G.open||openProj(G)).map((a,p)=>a.length?`<div class="fan f${p}"><b>${p?NAME[p]+': ':''}${a.map(x=>x.name).join(' و')}</b>${a.map(x=>`<div>${x.cards.slice().reverse().map(card).join('')}</div>`).join('')}</div>`:'').join('')
    +(G.phase==='sawa'?[1,2,3].map(p=>`<div class="open o${p} ${G.sawa.p===p?'who':''}">${G.hands[p].slice().sort((a,b)=>(a>>3)-(b>>3)||ord(b,G.t)-ord(a,G.t)).map(card).join('')}</div>`).join(''):'')
    +(playing?`<div class="tools">${G.turn===0&&canSawa(G)?'<button id="sawab">سوا</button>':''}${G.cut&&live()&&allTricks(G).some(T=>T.some(x=>x.p&1))?'<button class="q" id="qaidb">قيد</button>':''}${G.last&&G.phase!=='sawa'?'<button id="lastb">آخر لمة</button>':''}</div>`:'');
-  seen=G.played.length;
+  seen=G.played.length;clock();
   if($('lastb'))$('lastb').onclick=showLast;
   if($('qaidb'))$('qaidb').onclick=()=>{if(N.on){holding=true;held=false;N.send({k:'hold',on:true})}else{paused=true;clearTimeout(timer)}pick={i:-1,p:-1,type:''};showQaid()};
   if($('sawab'))$('sawab').onclick=()=>{tip=null;note='';if(N.on)return N.send({k:'claim'});claim(G);next()};
@@ -199,7 +207,7 @@ function choose(c){
   if(opt.coach&&!tip&&allowed().includes(c)){const r=rate(G,160),m=r.find(x=>x.c===c);
     if(r[0].v-m.v>14)note=`المدرّب: كان الأفضل ${RK[r[0].c&7]} ${SN[r[0].c>>3]}. ${why(G,r[0].c)}`}
   if(saidIkka&&!isIkka(G,c))note='ما انقالت إكه، لأن هذي مو أكبر ورقة باقية.';
-  const i=saidIkka?1:0;saidIkka=false;tip=null;play(G,c,!!i);if(N.on){draw();N.send({k:'play',c,i});return}
+  const i=saidIkka?1:0;saidIkka=false;tip=null;play(G,c,!!i);if(N.on){due=0;draw();N.send({k:'play',c,i});return}
   next();
 }
 function next(){                                              // draw, save, then schedule whatever happens next
@@ -260,6 +268,7 @@ function rules(){open(`<h2>كيف تلعب</h2>
 <label><input type="checkbox" id="voice" ${opt.voice?'checked':''}> صوت ينطق الكلام (صن، حكم، بلوت…)</label>
 ${N.on?'':`<label><input type="checkbox" id="cut" ${opt.cut?'checked':''}> جلسة القطع: قطع وقيد وسوا (من التوزيعة الجاية)</label>`}
 <h3>التصنيف</h3><p>أنت ${RANKS[myRank()][0]} وعندك ${points()} نقطة. الفوز بالصكة +${WIN} والخسارة −${LOSS}.<br>${SERVER?'النقاط من "لعب التصنيف" أونلاين بس، وتلعب فيه مع اللي بنفس تصنيفك. إذا كمّل الكمبيوتر الكراسي الفاضية تصير +${HALF[0]} و −${HALF[1]}. اللي يطلع قبل النهاية تنحسب عليه خسارة.<br>':''}${RANKS.map(x=>x[0]+' '+x[1]).join('، ')}.<br>زر "انصحني" يطلع للمبتدئ والهاوي بس.</p>
+<h3>الوقت أونلاين</h3><p>لك 10 ثواني في كل دور. إذا خلصت يلعب الكمبيوتر بدالك، وإذا لعب بدالك 3 مرات ورا بعض تخرج من اللعبة ويكمّل مكانك.</p>
 <h3>الشراء</h3><p>في الدورة الأولى تشتري حكم بنوع الورقة المكشوفة أو صن. في الثانية تختار أي نوع ثاني. الصن يغلب الحكم: إذا أحد اشترى حكم، كل واحد من الباقين ينسأل مرة لو يبيها صن، حتى اللي قال بس قبل. وبعدهم المشتري يختار يخلّيها حكم أو يقلبها صن.</p>
 <h3>الأشكل</h3><p>صن، لكن الورقة المكشوفة تروح لخويك. في الدورة الأولى بس، ولآخر اثنين في الدور، وما ينفع إذا كانت الورقة A.</p>
 <h3>الدبل</h3><p>في الحكم: الخصم يدبّل (32)، والمشتري يرد ثري (40)، ثم فور (44)، ثم قهوة، واللي يكسبها ياخذ الصكة كاملة. المقفول يمنع فتح اللمة بالحكم إلا إذا ما عندك غيره.<br>في الصن: دبل فقط (52)، إذا المشتري فوق 100 والخصم 100 أو أقل.<br>الكسبان ياخذ كل النقاط. السرا والخمسين تنضرب ×2 مرة وحدة في الدبل والثري والفور. المية والأربعمية والبلوت ما تنضرب.<br>الكبوت ثابت حتى مع الدبل، واللي كبّت ياخذ معه مشاريع فريقه بس بدون ضرب. وعند التعادل يخسر آخر من ضاعف.<br>البلوت: إذا تكبّت فريقك يروح عليكم، وفي القيد ياخذه اللي كسب القيد.</p>
@@ -310,7 +319,8 @@ const hashCode_=()=>(location.hash.match(/^#r-([A-Z2-9]{5})$/)||[])[1]||'';
 function show(v,names,away){                                   // a fresh view of the online table arrived
   const moved=!G||G.phase!==v.phase||G.turn!==v.turn||G.played.length!==v.played.length;
   if(moved)tip=null;if(note===WAIT||(moved&&v.turn===0))note='';
-  G=v;names.forEach((n,i)=>NAME[i]=n+(away[i]?' (غايب)':''));$('newb').textContent='خروج';$('roomb').hidden=true;
+  if(moved&&v.miss&&v.turn===0)note=N.host?'انتهى وقتك قبل، ولعب الكمبيوتر بدالك.':`لعب الكمبيوتر بدالك ${v.miss} من 3، وبعدها تخرج.`;
+  due=v.left?Date.now()+v.left:0;G=v;names.forEach((n,i)=>NAME[i]=n+(away[i]?' (غايب)':''));$('newb').textContent='خروج';$('roomb').hidden=true;
   draw();const end=v.phase==='done'||v.phase==='over';
   if(holding){if(v.hold===0)held=true;if(!['play','trick','sawa'].includes(v.phase)||(held&&v.hold!==0)){holding=false;dlg.close()}}
   if(end&&v.ok.includes(0)){if(dk!=='wait'||!dlg.open)open('<h2>ننتظر الباقين…</h2><p>التوزيعة الجاية تبدأ لما الكل يجهز.</p>','wait')}
@@ -358,7 +368,7 @@ function roomClick(b){
   goRoom(()=>N.enter(code,name));
 }
 function left(msg){
-  N=FR;NAME.splice(0,4,...BOTS);$('newb').textContent='جديدة';$('roomb').hidden=false;holding=paused=false;tip=null;note='';room=null;ls.set('arba-in',null);
+  due=0;N=FR;NAME.splice(0,4,...BOTS);$('newb').textContent='جديدة';$('roomb').hidden=false;holding=paused=false;tip=null;note='';room=null;ls.set('arba-in',null);
   G=localG;dk='';if(dlg.open)dlg.close();if(G)next();else fresh();
   if(msg)later(()=>{paused=true;clearTimeout(timer);open(`<h2>${msg}</h2><button data-x="close">تمام</button>`)},100);
 }

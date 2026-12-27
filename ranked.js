@@ -33,7 +33,9 @@ function makeRanked(ui){
       ls.set('arba-ranked',null);
       if(R.finding)push({k:'find'});ui.screen(R.finding?'find':'home')}
     else if(m.k==='wait'){R.waiting=m;if(R.finding)ui.screen('find')}
-    else if(m.k==='end'){R.gain=m.gain;Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses});save();if(R.on)R.ended=m;ls.set('arba-ranked',null)}
+    else if(m.k==='end'){R.gain=m.gain;Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses});save();ls.set('arba-ranked',null);
+      if(m.out&&R.on){stopAll();return ui.left(`خرجت من الصكة لأن الكمبيوتر لعب بدالك 3 مرات ورا بعض، وانحسبت عليك خسارة. نقاطك الحين ${m.pts}.`)}
+      if(R.on)R.ended=m}
     else if(m.k==='view'){
       if(!R.on){R.on=true;R.finding=false;R.ended=null;sent=0;ls.set('arba-ranked','1');ui.enter()}
       view=m;R.half=m.half;render()}

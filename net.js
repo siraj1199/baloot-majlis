@@ -41,14 +41,14 @@ function makeNet(ui){
     }else if(seats[seatOf(uid)].name!==name)await room.child(`seats/${seatOf(uid)}/name`).set(name).catch(()=>{});
     N.on=true;N.code=code;lastView=null;sent=0;history.replaceState(null,'','#r-'+code);
     if(N.host){
-      try{const s=JSON.parse(ls.get('arba-room'));if(s&&s.code===code&&s.T){T=s.T;acks=s.acks||{}}}catch{}
+      try{const s=JSON.parse(ls.get('arba-room'));if(s&&s.code===code&&s.T){T=s.T;T.key=null;acks=s.acks||{}}}catch{}
       if(!T&&m.on)await room.child('meta/on').set(false);
     }
     listen(db.ref('.info/connected'),'value',s=>{online=!!s.val();
       if(online){const h=room.child('here/'+uid);h.onDisconnect().remove();h.set(true)}refresh()});
     listen(room.child('meta'),'value',s=>{if(!s.exists()){if(N.on)quit('صاحب الغرفة قفلها.');return}meta=s.val();refresh()});
     listen(room.child('seats'),'value',s=>{seats=s.val()||{};N.seat=seatOf(uid);
-      if(N.seat<0&&N.on&&!moving)return quit('طلعت من الغرفة.');people();refresh()});
+      if(N.seat<0&&N.on&&!moving)return quit(N.started?'خرجت من الغرفة لأن الكمبيوتر لعب بدالك 3 مرات ورا بعض. تقدر ترجع من رابط الغرفة.':'طلعت من الغرفة.');people();refresh()});
     listen(room.child('here'),'value',s=>{here=s.val()||{};
       if(online&&!here[uid]&&N.on)room.child('here/'+uid).set(true).catch(()=>{});   // my old connection closed after the new one opened
       people();refresh()});
@@ -78,11 +78,16 @@ function makeNet(ui){
   function changed(){
     if(!T)return;
     for(let s=0;s<4;s++){const u=seats[s]&&seats[s].uid;if(!u)continue;
-      const v=view(T.g,s);v.ack=acks[u]||0;
+      const v=view(T.g,s);v.ack=acks[u]||0;v.left=turnLeft(T);v.miss=T.miss[s];
       if(u===uid){lastView=v}else room.child('view/'+u).set(JSON.stringify(v)).catch(()=>{})}
     ls.set('arba-room',JSON.stringify({code:N.code,T,acks}));
     refresh();clearTimeout(timer);
-    const p=pending(T);if(p)timer=setTimeout(()=>{p.run();changed()},p.ms);
+    const p=pending(T),due=p&&Date.now()+p.ms;if(!p)return;
+    timer=setTimeout(()=>{
+      if(Date.now()-due>3000){T.key=null;return changed()}       // this phone was asleep: nobody's time ran out
+      p.run();
+      for(const s of kicked(T))if(s!==N.seat&&seats[s]){T.miss[s]=0;T.occ[s]=T.hum[s]=false;room.child('seats/'+s).remove().catch(()=>{})}
+      changed()},p.ms);
   }
   async function begin(){
     T=newTable([0,1,2,3].map(s=>!!seats[s]),N.seat,meta.cut);people();

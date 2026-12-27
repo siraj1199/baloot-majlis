@@ -4,7 +4,7 @@ import {DurableObject} from 'cloudflare:workers';
 import E from '../engine.js';
 import Table from '../table.js';
 import Ranks from '../ranks.js';
-const {newTable,act,pending,view}=Table,{WIN,LOSS,HALF,rankOf_,cleanName}=Ranks;
+const {newTable,act,pending,view,turnLeft,kicked}=Table,{WIN,LOSS,HALF,rankOf_,cleanName}=Ranks;
 
 // Deal with cryptographic randomness, so the cards cannot be predicted.
 let pool=null,at=0;
@@ -45,7 +45,7 @@ export class Majlis extends DurableObject{
     this.sql.exec('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY,name TEXT,pts INTEGER DEFAULT 0,wins INTEGER DEFAULT 0,losses INTEGER DEFAULT 0)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,data TEXT)');
     for(const r of this.sql.exec('SELECT data FROM games').toArray()){   // after a restart
-      const m=JSON.parse(r.data);m.gone=[0,1,2,3].map(()=>Date.now());this.games.set(m.id,m);
+      const m=JSON.parse(r.data);m.T.key=null;m.gone=[0,1,2,3].map(()=>Date.now());this.games.set(m.id,m);
       m.uids.forEach((u,s)=>{if(!m.left[s])this.where.set(u,m.id)});this.people(m);this.changed(m)}
     if(this.games.size)ctx.waitUntil(ctx.storage.setAlarm(Date.now()+30000));
   }
@@ -113,7 +113,7 @@ export class Majlis extends DurableObject{
   match(r){
     const L=this.inRank(r).slice(0,4);if(!L.length||(L.length<4&&now()-this.since.get(L[0])<this.fill()))return this.tell(r);
     this.line=this.line.filter(u=>!L.includes(u));
-    const uids=E.shuffle([...L,null,null,null].slice(0,4)),bot=uids.map(u=>!u),T=newTable(bot.map(b=>!b),-1,false);let k=0;T.wait=40000;
+    const uids=E.shuffle([...L,null,null,null].slice(0,4)),bot=uids.map(u=>!u),T=newTable(bot.map(b=>!b),-1,false);let k=0;
     const m={id:crypto.randomUUID(),T,uids,bot,half:L.length<4,names:uids.map(u=>u?this.me(u).name:'كمبيوتر'+(k++?' '+k:'')),acks:[0,0,0,0],gone:bot.map(b=>b?1:0),left:bot.slice()};
     this.people(m);
     this.sql.exec('INSERT INTO games(id,data) VALUES(?,?)',m.id,'');
@@ -125,23 +125,23 @@ export class Majlis extends DurableObject{
   changed(m){
     clearTimeout(m.timer);const g=m.T.g;
     if(g.phase==='over'&&!m.done)this.finish(m);
-    m.uids.forEach((u,s)=>{if(m.left[s]||m.gone[s])return;const v=view(g,s);v.ack=m.acks[s];
+    m.uids.forEach((u,s)=>{if(m.left[s]||m.gone[s])return;const v=view(g,s);v.ack=m.acks[s];v.left=turnLeft(m.T);v.miss=m.T.miss[s];
       this.send(u,{k:'view',v,names:[0,1,2,3].map(i=>m.names[(i+s)%4]),away:[0,1,2,3].map(i=>i>0&&!m.bot[(i+s)%4]&&!!(m.gone[(i+s)%4]||m.left[(i+s)%4])),half:m.half})});
     if(m.done)return this.close(m);
     const {timer,...data}=m;this.sql.exec('UPDATE games SET data=? WHERE id=?',JSON.stringify(data),m.id);
-    const p=pending(m.T);if(p)m.timer=setTimeout(()=>{p.run();this.changed(m)},p.ms/(+this.env.SPEED||1));
+    const p=pending(m.T);if(p)m.timer=setTimeout(()=>{p.run();for(const s of kicked(m.T))this.quit(m,s,true);if(this.games.has(m.id))this.changed(m)},p.ms/(+this.env.SPEED||1));
   }
-  award(uid,won,half){
+  award(uid,won,half,out=false){
     const p=this.me(uid),[win,loss]=half?HALF:[WIN,LOSS],pts=Math.max(0,p.pts+(won?win:-loss));
     this.sql.exec('UPDATE players SET pts=?,wins=wins+?,losses=losses+? WHERE uid=?',pts,won?1:0,won?0:1,uid);
-    this.send(uid,{k:'end',won,gain:pts-p.pts,...this.me(uid)});
+    this.send(uid,{k:'end',won,out,gain:pts-p.pts,...this.me(uid)});
   }
   finish(m){                                                   // points, exactly once: together with removing the game
     m.done=true;const w=m.T.g.score[0]>m.T.g.score[1]?0:1;
     this.ctx.storage.transactionSync(()=>{m.uids.forEach((u,s)=>{if(!m.left[s])this.award(u,(s&1)===w,m.half)});this.sql.exec('DELETE FROM games WHERE id=?',m.id)});
   }
-  quit(m,s){                                                   // walking out is a loss; the computer plays on for the partner
-    const u=m.uids[s];m.left[s]=true;m.gone[s]=m.gone[s]||Date.now();this.where.delete(u);this.award(u,false,m.half);
+  quit(m,s,out=false){                                                   // walking out is a loss; the computer plays on for the partner
+    const u=m.uids[s];m.left[s]=true;m.gone[s]=m.gone[s]||Date.now();this.where.delete(u);m.T.occ[s]=false;this.award(u,false,m.half,out);
     if(m.left.every(Boolean))return this.close(m);
     this.people(m);this.changed(m);
   }

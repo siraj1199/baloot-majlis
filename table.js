@@ -2,7 +2,7 @@
 // T = {g: the real game, occ: seat taken by a person, hum: that person is connected, host: owner's seat, cut}
 if(typeof module!=='undefined')Object.assign(globalThis,require('./engine.js'));
 
-function newTable(occ,host,cut){const T={g:newGame(),occ:occ.slice(),hum:occ.slice(),host,cut};setHand(T);return T}
+function newTable(occ,host,cut){const T={g:newGame(),occ:occ.slice(),hum:occ.slice(),host,cut,miss:[0,0,0,0]};setHand(T);return T}
 function setHand(T){Object.assign(T.g,{cut:T.cut,manual:T.occ.slice(),ok:[],hold:null,holds:[0,0,0,0]})}
 function nextHand(T){deal(T.g);setHand(T)}
 const isLast=g=>g.cut&&g.phase==='trick'&&!g.hands[0].length;
@@ -47,6 +47,7 @@ function act(T,s,a){
   else if(a.k==='hold'&&!a.on&&g.hold===s){g.hold=null;done=true}
   else if(a.k==='qaid'&&g.cut&&live&&Object.hasOwn(FOULS,a.type)&&foe(a.p)&&allTricks(g)[a.i]?.some(x=>x.p===a.p)){g.hold=null;qaid(g,s,{i:a.i,p:a.p,type:a.type});done=true}
   if(g.phase!==ph)g.ok=[];
+  if(done&&(a.k==='bid'||a.k==='play'))T.miss[s]=0;
   return done;
 }
 
@@ -62,6 +63,16 @@ function botMove(T){
   if(!T.occ[p]&&canSawa(g)&&(sawaOk(g)?Math.random()<.7:botTeam(T,p)&&Math.random()<.05))return claim(g);
   const x=g.cut&&botTeam(T,p)?cheat(g):null;play(g,x===null?rate(g)[0].c:x);
 }
+// Each turn has a fixed end; other people's messages do not extend it. 10 seconds, plus one for the network.
+const TURN=11000,MISSES=3;
+function turnLeft(T){                                          // ms left for the person whose turn it is, 0 when nobody is on the clock
+  const g=T.g,p=g.turn;T.miss=T.miss||[0,0,0,0];
+  if(g.hold!==null||!['bid','dbl','play'].includes(g.phase)||!T.occ[p])return 0;
+  const key=[g.phase,g.round,g.cnt,g.mult,p,g.played.length,g.score,g.holds].join('|');
+  if(T.key!==key){T.key=key;T.at=Date.now()}
+  return Math.max(1,T.at+TURN-Date.now());
+}
+const kicked=T=>[0,1,2,3].filter(p=>T.occ[p]&&T.miss[p]>=MISSES);   // the computer played for them three turns in a row
 // What should happen by itself next: {ms, run}, or null to wait for a person.
 function pending(T){
   const g=T.g,all=f=>[0,1,2,3].every(p=>!T.hum[p]||!f(p)||g.ok.includes(p)),any=()=>true;
@@ -80,6 +91,7 @@ function pending(T){
     if(bot!==undefined&&!sawaOk(g,g.sawa.p)&&Math.random()<.85)return wrap(4000,()=>answerSawa(g,bot));
     return wrap(all(foe)?([0,1,2,3].some(p=>foe(p)&&T.hum[p])?1500:4000):25000,()=>answerSawa(g,null));
   }
-  return wrap(T.hum[g.turn]?T.wait||60000:800,()=>botMove(T));
+  const p=g.turn,left=turnLeft(T);
+  return left?wrap(left,()=>{T.miss[p]++;botMove(T)}):wrap(800,()=>botMove(T));
 }
-if(typeof module!=='undefined')module.exports={newTable,nextHand,view,act,pending,isLast};
+if(typeof module!=='undefined')module.exports={turnLeft,kicked,newTable,nextHand,view,act,pending,isLast};
