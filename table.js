@@ -1,0 +1,85 @@
+// One online table, run on the room owner's phone. No DOM and no network here, so it can be tested in Node.
+// T = {g: the real game, occ: seat taken by a person, hum: that person is connected, host: owner's seat, cut}
+if(typeof module!=='undefined')Object.assign(globalThis,require('./engine.js'));
+
+function newTable(occ,host,cut){const T={g:newGame(),occ:occ.slice(),hum:occ.slice(),host,cut};setHand(T);return T}
+function setHand(T){Object.assign(T.g,{cut:T.cut,manual:T.occ.slice(),ok:[],hold:null,holds:[0,0,0,0]})}
+function nextHand(T){deal(T.g);setHand(T)}
+const isLast=g=>g.cut&&g.phase==='trick'&&!g.hands[0].length;
+
+// What seat s may see, turned so that s sits at 0. Everything hidden is left out, not just undrawn.
+function view(g,s){
+  const r=p=>p===null||p===undefined||p<0?p:(p-s+4)%4;
+  const seats=a=>[0,1,2,3].map(i=>a[(i+s)%4]),teams=a=>s&1?[a[1],a[0]]:[a[0],a[1]];
+  const cards=T=>T.map(x=>({p:r(x.p),c:x.c}));
+  const v={phase:g.phase,round:g.round,cnt:g.cnt,turn:r(g.turn),dealer:r(g.dealer),t:g.t,buyer:r(g.buyer),taker:r(g.taker),dbl:r(g.dbl),
+    bid:g.bid&&{p:r(g.bid.p),t:g.bid.t,to:r(g.bid.to)},mult:g.mult,lock:g.lock,up:g.up,cut:g.cut,
+    trick:cards(g.trick),tricks:g.tricks.map(cards),played:g.played,voids:seats(g.voids),say:seats(g.say),
+    pts:teams(g.pts),won:teams(g.won),score:teams(g.score),hist:[],ask:[],projTeam:-1,
+    last:g.last&&{cards:cards(g.last.cards),w:r(g.last.w)},
+    hands:seats(g.hands).map((h,i)=>i&&!(g.phase==='sawa'&&r(g.sawa.p)===i)?h.map(()=>-1):h.slice()),
+    manual:byHand(g,s),proj:[g.proj?g.proj[s]:[],[],[],[]],
+    baloot:g.baloot===s?0:-1,balSaid:g.baloot===s?g.balSaid:false,
+    sawa:g.sawa&&{p:r(g.sawa.p)},ok:(g.ok||[]).map(r),hold:r(g.hold),result:null};
+  if(g.have&&v.manual)v.have=[g.have[s],[],[],[]];
+  if(g.result){const x=g.result,q=x.q;
+    v.result={kind:x.kind,k:x.k<0?-1:x.k^(s&1),out:teams(x.out),pr:teams(x.pr),bl:teams(x.bl),pts:teams(x.pts)};
+    if(q)v.result.q={by:r(q.by),p:r(q.p),type:q.type,right:q.right,real:q.real,card:q.card,hand:q.hand}}
+  return v;
+}
+
+// A person's request. Everything is checked here; returns false when it is not allowed.
+function act(T,s,a){
+  const g=T.g,ph=g.phase,my=g.turn===s,foe=p=>((p^s)&1)===1,live=['play','trick','sawa'].includes(ph);
+  if(!a||typeof a!=='object')return false;
+  if(g.hold!==null&&!(g.hold===s&&(a.k==='qaid'||a.k==='hold')))return false;
+  let done=false;
+  if(a.k==='bid'&&my&&(ph==='bid'||ph==='dbl')){
+    const o=(ph==='bid'?bidOptions(g):dblOptions(g))[a.i];if(o){(ph==='bid'?doBid:doDouble)(g,o);done=true}
+  }else if(a.k==='play'&&my&&ph==='play'&&g.hands[s].includes(a.c)&&(g.cut||legal(g.hands[s],g.trick,g.t,s,g.lock).includes(a.c))){play(g,a.c);done=true}
+  else if(a.k==='decl'&&my&&ph==='play'&&g.hands[s].length===8&&byHand(g,s))done=declare(g,a.n,s);
+  else if(a.k==='bal'&&my&&ph==='play')done=sayBaloot(g,s);
+  else if(a.k==='claim'&&my&&canSawa(g)){claim(g);done=true}
+  else if(a.k==='ok'&&((ph==='sawa'&&foe(g.sawa.p))||isLast(g)||ph==='done')){if(!g.ok.includes(s))g.ok.push(s);done=true}
+  else if(a.k==='ok'&&ph==='over'&&s===T.host){T.g=newGame();setHand(T);return true}
+  else if(a.k==='no'&&ph==='sawa'&&foe(g.sawa.p)){answerSawa(g,s);done=true}
+  else if(a.k==='hold'&&a.on&&g.cut&&live&&g.hold===null&&g.holds[s]<3){g.hold=s;g.holds[s]++;done=true}
+  else if(a.k==='hold'&&!a.on&&g.hold===s){g.hold=null;done=true}
+  else if(a.k==='qaid'&&g.cut&&live&&Object.hasOwn(FOULS,a.type)&&foe(a.p)&&allTricks(g)[a.i]?.some(x=>x.p===a.p)){g.hold=null;qaid(g,s,{i:a.i,p:a.p,type:a.type});done=true}
+  if(g.phase!==ph)g.ok=[];
+  return done;
+}
+
+const botTeam=(T,p)=>!T.occ[p]&&!T.occ[(p+2)%4];              // only all-computer teams cheat or hunt for cheating
+function botMove(T){
+  const g=T.g,p=g.turn;
+  if(g.phase==='bid')return doBid(g,rateBids(g)[0]);
+  if(g.phase==='dbl')return doDouble(g,rateDouble(g)[0]);
+  if(byHand(g,p)){                                             // standing in for an absent person: do not lose his points
+    if(g.hands[p].length===8)for(const x of g.have[p])declare(g,x.name,p);
+    sayBaloot(g,p);
+  }
+  if(!T.occ[p]&&canSawa(g)&&(sawaOk(g)?Math.random()<.7:botTeam(T,p)&&Math.random()<.05))return claim(g);
+  const x=g.cut&&botTeam(T,p)?cheat(g):null;play(g,x===null?rate(g)[0].c:x);
+}
+// What should happen by itself next: {ms, run}, or null to wait for a person.
+function pending(T){
+  const g=T.g,all=f=>[0,1,2,3].every(p=>!T.hum[p]||!f(p)||g.ok.includes(p)),any=()=>true;
+  const wrap=(ms,f)=>({ms,run(){const ph=g.phase;f();if(T.g===g&&g.phase!==ph)g.ok=[]}});
+  if(g.hold!==null)return wrap(T.hum[g.hold]?25000:500,()=>{g.hold=null});
+  if(g.phase==='over')return null;
+  if(g.phase==='redeal')return wrap(1500,()=>nextHand(T));
+  if(g.phase==='done')return wrap(all(any)?200:30000,()=>nextHand(T));
+  if(g.cut&&(g.phase==='play'||g.phase==='trick')){
+    const by=[0,1,2,3].filter(p=>botTeam(T,p))[0],q=by===undefined?null:findFoul(g,by);
+    if(q&&Math.random()<(isLast(g)?.9:.5))return wrap(1200,()=>qaid(g,by,q));
+  }
+  if(g.phase==='trick')return wrap(isLast(g)?(all(any)?200:20000):1300,()=>endTrick(g));
+  if(g.phase==='sawa'){
+    const foe=p=>((p^g.sawa.p)&1)===1,bot=[0,1,2,3].find(p=>foe(p)&&!T.occ[p]);
+    if(bot!==undefined&&!sawaOk(g,g.sawa.p)&&Math.random()<.85)return wrap(1800,()=>answerSawa(g,bot));
+    return wrap(all(foe)?1500:25000,()=>answerSawa(g,null));
+  }
+  return wrap(T.hum[g.turn]?60000:800,()=>botMove(T));
+}
+if(typeof module!=='undefined')module.exports={newTable,nextHand,view,act,pending,isLast};
