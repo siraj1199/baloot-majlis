@@ -36,7 +36,7 @@ function makeRanked(ui){
     else if(m.k==='end'){R.gain=m.gain;Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses});save();if(R.on)R.ended=m;ls.set('arba-ranked',null)}
     else if(m.k==='view'){
       if(!R.on){R.on=true;R.finding=false;R.ended=null;sent=0;ls.set('arba-ranked','1');ui.enter()}
-      view=m;render()}
+      view=m;R.half=m.half;render()}
   }
   function render(){                                           // skip views made before the server saw my last move
     if(!view||!R.on||(sent&&view.v.ack<sent&&Date.now()-sentAt<6000))return;

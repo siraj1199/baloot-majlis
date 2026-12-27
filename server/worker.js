@@ -4,7 +4,7 @@ import {DurableObject} from 'cloudflare:workers';
 import E from '../engine.js';
 import Table from '../table.js';
 import Ranks from '../ranks.js';
-const {newTable,act,pending,view}=Table,{WIN,LOSS,rankOf_,cleanName}=Ranks;
+const {newTable,act,pending,view}=Table,{WIN,LOSS,HALF,rankOf_,cleanName}=Ranks;
 
 // Deal with cryptographic randomness, so the cards cannot be predicted.
 let pool=null,at=0;
@@ -35,11 +35,13 @@ export default {
   }
 };
 
+const now=()=>Date.now();
+const FILL=60000;                                              // waited this long: the computer takes the empty seats
 const GRACE=15000,EMPTY=180000;                                // absent: the computer steps in; nobody left at all: the game is dropped
 export class Majlis extends DurableObject{
   constructor(ctx,env){
     super(ctx,env);this.sql=ctx.storage.sql;
-    this.socks=new Map();this.line=[];this.games=new Map();this.where=new Map();
+    this.socks=new Map();this.line=[];this.since=new Map();this.games=new Map();this.where=new Map();
     this.sql.exec('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY,name TEXT,pts INTEGER DEFAULT 0,wins INTEGER DEFAULT 0,losses INTEGER DEFAULT 0)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,data TEXT)');
     for(const r of this.sql.exec('SELECT data FROM games').toArray()){   // after a restart
@@ -93,7 +95,9 @@ export class Majlis extends DurableObject{
   }
   message(c,a){
     const uid=c.uid,m=this.games.get(this.where.get(uid));
-    if(a.k==='find'&&!m){if(!this.line.includes(uid))this.line.push(uid);this.match(rankOf_(this.me(uid).pts))}
+    if(a.k==='find'&&!m){if(!this.line.includes(uid)){
+        this.line.push(uid);this.since.set(uid,now());setTimeout(()=>{if(this.line.includes(uid))this.match(rankOf_(this.me(uid).pts))},this.fill()+50)}
+      this.match(rankOf_(this.me(uid).pts))}
     else if(a.k==='stop')this.unline(uid);
     else if(a.k==='leave'&&m)this.quit(m,m.uids.indexOf(uid));
     else if(a.k==='act'&&m){
@@ -101,17 +105,19 @@ export class Majlis extends DurableObject{
       m.acks[s]=a.n;act(m.T,s,a.a);this.changed(m)}
   }
 
+  fill(){return +this.env.FILL||FILL}
   // ---- waiting lines: only people of the same rank play together ----
   inRank(r){return this.line.filter(u=>rankOf_(this.me(u).pts)===r)}
-  tell(r){const L=this.inRank(r);for(const u of L)this.send(u,{k:'wait',n:L.length,online:this.socks.size})}
+  tell(r){const L=this.inRank(r);for(const u of L)this.send(u,{k:'wait',n:L.length,online:this.socks.size,left:Math.max(0,this.fill()-(now()-this.since.get(L[0])))})}
   unline(uid){const i=this.line.indexOf(uid);if(i<0)return;this.line.splice(i,1);this.tell(rankOf_(this.me(uid).pts))}
   match(r){
-    const L=this.inRank(r).slice(0,4);if(L.length<4)return this.tell(r);
+    const L=this.inRank(r).slice(0,4);if(!L.length||(L.length<4&&now()-this.since.get(L[0])<this.fill()))return this.tell(r);
     this.line=this.line.filter(u=>!L.includes(u));
-    const uids=E.shuffle(L),T=newTable([true,true,true,true],-1,false);T.wait=40000;
-    const m={id:crypto.randomUUID(),T,uids,names:uids.map(u=>this.me(u).name),acks:[0,0,0,0],gone:[0,0,0,0],left:[false,false,false,false]};
+    const uids=E.shuffle([...L,null,null,null].slice(0,4)),bot=uids.map(u=>!u),T=newTable(bot.map(b=>!b),-1,false);let k=0;T.wait=40000;
+    const m={id:crypto.randomUUID(),T,uids,bot,half:L.length<4,names:uids.map(u=>u?this.me(u).name:'كمبيوتر'+(k++?' '+k:'')),acks:[0,0,0,0],gone:bot.map(b=>b?1:0),left:bot.slice()};
+    this.people(m);
     this.sql.exec('INSERT INTO games(id,data) VALUES(?,?)',m.id,'');
-    this.games.set(m.id,m);uids.forEach(u=>this.where.set(u,m.id));this.changed(m);this.tell(r);
+    this.games.set(m.id,m);L.forEach(u=>this.where.set(u,m.id));this.changed(m);this.tell(r);
   }
 
   // ---- a running game ----
@@ -120,22 +126,22 @@ export class Majlis extends DurableObject{
     clearTimeout(m.timer);const g=m.T.g;
     if(g.phase==='over'&&!m.done)this.finish(m);
     m.uids.forEach((u,s)=>{if(m.left[s]||m.gone[s])return;const v=view(g,s);v.ack=m.acks[s];
-      this.send(u,{k:'view',v,names:[0,1,2,3].map(i=>m.names[(i+s)%4]),away:[0,1,2,3].map(i=>i>0&&!!(m.gone[(i+s)%4]||m.left[(i+s)%4]))})});
+      this.send(u,{k:'view',v,names:[0,1,2,3].map(i=>m.names[(i+s)%4]),away:[0,1,2,3].map(i=>i>0&&!m.bot[(i+s)%4]&&!!(m.gone[(i+s)%4]||m.left[(i+s)%4])),half:m.half})});
     if(m.done)return this.close(m);
     const {timer,...data}=m;this.sql.exec('UPDATE games SET data=? WHERE id=?',JSON.stringify(data),m.id);
     const p=pending(m.T);if(p)m.timer=setTimeout(()=>{p.run();this.changed(m)},p.ms/(+this.env.SPEED||1));
   }
-  award(uid,won){
-    const p=this.me(uid),pts=Math.max(0,p.pts+(won?WIN:-LOSS));
+  award(uid,won,half){
+    const p=this.me(uid),[win,loss]=half?HALF:[WIN,LOSS],pts=Math.max(0,p.pts+(won?win:-loss));
     this.sql.exec('UPDATE players SET pts=?,wins=wins+?,losses=losses+? WHERE uid=?',pts,won?1:0,won?0:1,uid);
     this.send(uid,{k:'end',won,gain:pts-p.pts,...this.me(uid)});
   }
   finish(m){                                                   // points, exactly once: together with removing the game
     m.done=true;const w=m.T.g.score[0]>m.T.g.score[1]?0:1;
-    this.ctx.storage.transactionSync(()=>{m.uids.forEach((u,s)=>{if(!m.left[s])this.award(u,(s&1)===w)});this.sql.exec('DELETE FROM games WHERE id=?',m.id)});
+    this.ctx.storage.transactionSync(()=>{m.uids.forEach((u,s)=>{if(!m.left[s])this.award(u,(s&1)===w,m.half)});this.sql.exec('DELETE FROM games WHERE id=?',m.id)});
   }
   quit(m,s){                                                   // walking out is a loss; the computer plays on for the partner
-    const u=m.uids[s];m.left[s]=true;m.gone[s]=m.gone[s]||Date.now();this.where.delete(u);this.award(u,false);
+    const u=m.uids[s];m.left[s]=true;m.gone[s]=m.gone[s]||Date.now();this.where.delete(u);this.award(u,false,m.half);
     if(m.left.every(Boolean))return this.close(m);
     this.people(m);this.changed(m);
   }
