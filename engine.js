@@ -100,6 +100,11 @@ function weigh(g){
   if(g.t>=0)for(let p=0;p<4;p++){const k=g.t*8+6,q=g.t*8+5,h=g.hands[p];
     if(h.includes(k)&&h.includes(q)&&!g.proj[p].some(x=>x.val>=100&&x.cards.includes(k)&&x.cards.includes(q)))g.baloot=p}
 }
+// Projects lying face up, per seat: in the second trick each player of the winning side spreads his as he plays.
+function openProj(g){
+  const on=g.proj&&g.projTeam>=0&&g.tricks.length===1&&(g.phase==='play'||g.phase==='trick');
+  return [0,1,2,3].map(p=>on&&(p&1)===g.projTeam&&g.hands[p].length===6?g.proj[p]:[]);
+}
 // Name a project before playing the first card. False if the hand does not hold (another) one.
 function declare(g,name,p=0){
   const same=(a,b)=>a.cards[0]===b.cards[0]&&a.name===b.name,had=x=>g.proj[p].some(y=>same(x,y));   // compare by value: saved games lose identity
@@ -315,4 +320,4 @@ function why(g,c){                                            // short coaching 
   if(win)return g.trick.length===3?'أنت آخر واحد يلعب، واللمة مضمونة لك.':boss?'أكبر ورقة باقية في نوعها.':'تتقدّم على اللمة وتضغط على اللي بعدك.';
   return pt(c,t)?'أقل خسارة ممكنة في هذي اللمة.':'ما تقدر تاخذ اللمة، ارمِ ورقة ما لها قيمة.';
 }
-if(typeof module!=='undefined')module.exports={FOULS,allTricks,answerSawa,bidOptions,byHand,canSawa,cheat,claim,dblOptions,deal,declare,doBid,doDouble,endTrick,findFoul,foul,legal,newGame,play,projects,pt,qaid,rate,rateBids,rateDouble,sawaOk,sayBaloot,score,shuffle,toGame,why};
+if(typeof module!=='undefined')module.exports={openProj,FOULS,allTricks,answerSawa,bidOptions,byHand,canSawa,cheat,claim,dblOptions,deal,declare,doBid,doDouble,endTrick,findFoul,foul,legal,newGame,play,projects,pt,qaid,rate,rateBids,rateDouble,sawaOk,sayBaloot,score,shuffle,toGame,why};

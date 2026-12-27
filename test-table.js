@@ -6,7 +6,8 @@ while(Date.now()-t0<14000){
       // nothing hidden may leak: other hands, the undealt deck, who cheated, other people's projects
       A(!/"bad"|"deck"/.test(txt));A.deepEqual(v.hands[0],g.hands[s]);
       for(let i=1;i<4;i++){const p=(s+i)%4;A.equal(v.hands[i].length,g.hands[p].length);if(!(g.phase==='sawa'&&g.sawa.p===p))A(v.hands[i].every(c=>c===-1))}
-      A.deepEqual(v.proj.slice(1),[[],[],[]]);A.equal(v.score[0],g.score[s&1]);
+      A.deepEqual(v.proj.slice(1),[[],[],[]]);for(let i=0;i<4;i++){const p=(s+i)%4;if(v.open[i].length){n.open=(n.open||0)+1;A(g.tricks.length===1&&g.hands[p].length===6&&(p&1)===g.projTeam);A.deepEqual(v.open[i],g.proj[p])}}
+      A.equal(v.score[0],g.score[s&1]);
       if(v.have&&v.have[0])A(v.have[0].every(x=>x.cards.every(c=>g.hands[s].includes(c)||g.played.includes(c))))}
     // garbage and out-of-turn requests must change nothing
     const before=JSON.stringify(g),s=R(4),other=(g.turn+1+R(3))%4;

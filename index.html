@@ -50,6 +50,8 @@ h1{font:400 26px/1 Lalezar,Tajawal,sans-serif;margin:0}
 .info{position:absolute;right:10px;bottom:28px;font-size:14px;line-height:1.35;z-index:2}.info svg{width:15px;vertical-align:-2px}
 .tools{position:absolute;left:10px;bottom:28px;z-index:4;display:grid;gap:6px}.tools button{font-size:15px}.tools .q{background:var(--cream);color:var(--red)}
 .shown{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:flex;gap:4px;direction:ltr;--w:min(15vw,64px)}
+.fan{position:absolute;z-index:4;--w:42px;display:flex;flex-direction:column;align-items:center;gap:3px;animation:in .25s ease-out}.fan>div{display:flex;direction:ltr}.fan .card+.card{margin-left:-19px}.fan .card i{font-size:17px}.fan .card>svg{width:40%}.fan b{white-space:nowrap;background:var(--cream);color:var(--ink);font:400 16px/1 Lalezar,sans-serif;padding:5px 10px 3px;border-radius:10px}
+.f1{right:8px;top:28px}.f2,.f3{left:8px;top:28px}.f0{left:50%;bottom:26px;margin-left:-6px;transform:translateX(-50%);flex-flow:row wrap;justify-content:center;width:200px}
 .qt{--w:44px;display:flex;gap:6px;flex-wrap:wrap;direction:ltr;align-items:flex-start;margin:0 0 10px}.qt>div{flex:none;text-align:center;font-size:13px}.qt .card{margin:auto}.qt button.card:hover{box-shadow:0 0 0 2px var(--red)}.qt .sel{box-shadow:0 0 0 4px var(--red)!important}.qt .mine{opacity:.45}.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}.kinds button{background:#1d111318;color:var(--ink)}.kinds .sel{background:var(--ink);color:var(--cream)}dialog button:disabled{opacity:.4}
 #ban{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 14px;border-radius:12px;width:max-content;max-width:92vw}#ban[hidden]{display:none}
 .room{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.room>*{grid-area:var(--a);min-height:58px;border-radius:12px;background:#1d111312;color:var(--ink);display:grid;place-items:center;text-align:center;padding:6px;font-weight:700;overflow-wrap:anywhere}.room .us{background:var(--red);color:var(--cream)}.room button{border:2px dashed #1d111355}.code{font:400 40px/1 Lalezar,sans-serif;letter-spacing:4px;direction:ltr;text-align:center;margin:6px 0 12px;user-select:all;-webkit-user-select:all}
@@ -123,6 +125,7 @@ function draw(){
    +(playing?'':`<div class="up">${card(G.up)}<b>${G.bid?`${NAME[G.bid.p]}: ${G.bid.t<0?'صن':'حكم '+SN[G.bid.t]}${G.mult>1?'، '+UPS[G.mult]:''}`:G.round===1?'الدورة الأولى':'الدورة الثانية'}</b></div>`)
    +G.trick.map((x,i)=>`<div class="tr p${x.p} ${x.p===w?'win':''}"><div class="${i===G.trick.length-1&&G.played.length!==seen?'new':''}">${card(x.c)}</div></div>`).join('')
    +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sLight(G.t)+' '+SN[G.t]}${G.mult>1?`<br>${UPS[G.mult]}${G.lock?' مقفول':''}`:''}</b><br>اللمات ${G.won[0]} / ${G.won[1]}</div>`:'')
+   +(G.open||openProj(G)).map((a,p)=>a.length?`<div class="fan f${p}"><b>${p?NAME[p]+': ':''}${a.map(x=>x.name).join(' و')}</b>${a.map(x=>`<div>${x.cards.slice().reverse().map(card).join('')}</div>`).join('')}</div>`:'').join('')
    +(G.phase==='sawa'?`<div class="shown">${G.hands[G.sawa.p].map(card).join('')}</div>`:'')
    +(playing?`<div class="tools">${G.turn===0&&canSawa(G)?'<button id="sawab">سوا</button>':''}${G.cut&&live()&&allTricks(G).some(T=>T.some(x=>x.p&1))?'<button class="q" id="qaidb">قيد</button>':''}${G.last?'<button id="lastb">آخر لمة</button>':''}</div>`:'');
   seen=G.played.length;
@@ -185,7 +188,7 @@ function next(){                                              // draw, save, the
     return;
   }
   if(G.phase==='redeal')later(()=>{again();next()},1500);
-  else if(G.phase==='trick')later(()=>{endTrick(G);settle()},1300+hold);
+  else if(G.phase==='trick')later(()=>{endTrick(G);settle()},(openProj(G).some(a=>a.length)?4000:1300)+hold);
   else if(G.phase==='done'||G.phase==='over')later(showResult,250);
   else if(G.turn!==0)later(()=>{
     if(asking())answer(G.phase==='bid'?rateBids(G)[0]:rateDouble(G)[0]);else if(canSawa(G)&&(sawaOk(G)?Math.random()<.7:G.turn!==2&&Math.random()<.05))claim(G);
@@ -232,7 +235,7 @@ ${N.on?'':`<label><input type="checkbox" id="cut" ${opt.cut?'checked':''}> جل�
 <h3>الدبل</h3><p>في الحكم: الخصم يدبّل (32)، والمشتري يرد ثري (40)، ثم فور (44)، ثم قهوة، واللي يكسبها ياخذ الصكة كاملة. المقفول يمنع فتح اللمة بالحكم إلا إذا ما عندك غيره.<br>في الصن: دبل فقط (52)، إذا المشتري فوق 100 والخصم 100 أو أقل.<br>الكسبان ياخذ كل النقاط. السرا والخمسين تنضرب ×2 مرة وحدة في الدبل والثري والفور. المية والأربعمية والبلوت ما تنضرب.<br>الكبوت ثابت حتى مع الدبل، واللي كبّت ياخذ معه مشاريع فريقه بس بدون ضرب. وعند التعادل يخسر آخر من ضاعف.</p>
 <h3>ترتيب الأوراق</h3><p>في الصن: A ثم 10، K، Q، J، 9، 8، 7.<br>في الحكم: J ثم 9، A، 10، K، Q، 8، 7.</p>
 <h3>اللعب</h3><p>لازم تلعب من نفس النوع. إذا ما عندك في الحكم واللمة مع الخصم، لازم تقطع بحكم أكبر إن وُجد. وإذا انلعب الحكم لازم تكبّر إذا تقدر.</p>
-<h3>المشاريع</h3><p>لازم تختار مشروعك قبل ما تلعب أول ورقة، وإذا نسيته راح عليك. والبلوت تضغط زره قبل ما تلعب الثانية من K و Q الحكم.<br>سرا 3 متتالية، خمسين 4، مية 5 أو أربع متشابهة من 10 وفوق، وأربعمية أربع A في الصن. البلوت: K و Q الحكم في يد وحدة.</p>
+<h3>المشاريع</h3><p>لازم تختار مشروعك قبل ما تلعب أول ورقة، وإذا نسيته راح عليك. والبلوت تضغط زره قبل ما تلعب الثانية من K و Q الحكم.<br>المشروع ينذكر في اللمة الأولى، وفي اللمة الثانية تنفرد أوراق الفريق صاحب المشروع الأقوى قدام الكل.<br>سرا 3 متتالية، خمسين 4، مية 5 أو أربع متشابهة من 10 وفوق، وأربعمية أربع A في الصن. البلوت: K و Q الحكم في يد وحدة.</p>
 <h3>القطع والقيد والسوا</h3><p>في جلسة القطع تقدر تلعب أي ورقة، والخصم يقدر يقطع عليك. اضغط "قيد" وحدد الورقة والمخالفة بالضبط: ${Object.values(FOULS).join('، ')}. القيد الصحيح ياخذ التوزيعة كاملة، والغلط يخسّرها.<br>السوا: إذا الدور لك تفتح وباقي ${SAWA_MAX} أوراق أو أقل، تقول كل الباقي لنا. إذا كان غلط وقيّدك الخصم تخسر، وإذا سكت يمشي.</p>
 <h3>الحساب</h3><p>الصن 26 نقطة والحكم 16. إذا جاب المشتري أقل من خصمه راحت كلها للخصم. الكبوت 44 في الصن و25 في الحكم.</p>
 <button data-x="close">تمام</button>`)}

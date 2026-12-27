@@ -18,7 +18,7 @@ function view(g,s){
     pts:teams(g.pts),won:teams(g.won),score:teams(g.score),hist:[],ask:[],projTeam:-1,
     last:g.last&&{cards:cards(g.last.cards),w:r(g.last.w)},
     hands:seats(g.hands).map((h,i)=>i&&!(g.phase==='sawa'&&r(g.sawa.p)===i)?h.map(()=>-1):h.slice()),
-    manual:byHand(g,s),proj:[g.proj?g.proj[s]:[],[],[],[]],
+    manual:byHand(g,s),proj:[g.proj?g.proj[s]:[],[],[],[]],open:seats(openProj(g)),
     baloot:g.baloot===s?0:-1,balSaid:g.baloot===s?g.balSaid:false,
     sawa:g.sawa&&{p:r(g.sawa.p)},ok:(g.ok||[]).map(r),hold:r(g.hold),result:null};
   if(g.have&&v.manual)v.have=[g.have[s],[],[],[]];
@@ -74,7 +74,7 @@ function pending(T){
     const by=[0,1,2,3].filter(p=>botTeam(T,p))[0],q=by===undefined?null:findFoul(g,by);
     if(q&&Math.random()<(isLast(g)?.9:.5))return wrap(1200,()=>qaid(g,by,q));
   }
-  if(g.phase==='trick')return wrap(isLast(g)?(all(any)?200:20000):1300,()=>endTrick(g));
+  if(g.phase==='trick')return wrap(isLast(g)?(all(any)?200:20000):openProj(g).some(a=>a.length)?4000:1300,()=>endTrick(g));
   if(g.phase==='sawa'){
     const foe=p=>((p^g.sawa.p)&1)===1,bot=[0,1,2,3].find(p=>foe(p)&&!T.occ[p]);
     if(bot!==undefined&&!sawaOk(g,g.sawa.p)&&Math.random()<.85)return wrap(1800,()=>answerSawa(g,bot));
