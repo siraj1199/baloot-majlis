@@ -3,7 +3,7 @@
 if(typeof module!=='undefined')Object.assign(globalThis,require('./engine.js'));
 
 function newTable(occ,host,cut){const T={g:newGame(),occ:occ.slice(),hum:occ.slice(),host,cut,miss:[0,0,0,0]};setHand(T);return T}
-function setHand(T){Object.assign(T.g,{cut:T.cut,manual:T.occ.slice(),ok:[],hold:null,holds:[0,0,0,0]})}
+function setHand(T){Object.assign(T.g,{cut:T.cut,manual:T.occ.slice(),ok:[],hold:null})}
 function nextHand(T){deal(T.g);setHand(T)}
 const isLast=g=>g.cut&&g.phase==='trick'&&!g.hands[0].length;
 
@@ -17,7 +17,7 @@ function view(g,s){
     trick:cards(g.trick),tricks:g.tricks.map(cards),played:g.played,voids:seats(g.voids),say:seats(g.say),
     pts:teams(g.pts),won:teams(g.won),score:teams(g.score),hist:[],ask:[],projTeam:-1,
     last:g.last&&{cards:cards(g.last.cards),w:r(g.last.w)},
-    hands:seats(g.hands).map((h,i)=>i&&g.phase!=='sawa'?h.map(()=>-1):h.slice()),
+    hands:seats(g.hands).map((h,i)=>i&&g.phase!=='sawa'&&g.hold!==s?h.map(()=>-1):h.slice()),
     manual:byHand(g,s),proj:[g.proj?g.proj[s]:[],[],[],[]],open:seats(openProj(g)),
     baloot:g.baloot===s?0:-1,balSaid:g.baloot===s?g.balSaid:false,
     sawa:g.sawa&&{p:r(g.sawa.p)},ok:(g.ok||[]).map(r),hold:r(g.hold),result:null};
@@ -32,7 +32,7 @@ function view(g,s){
 function act(T,s,a){
   const g=T.g,ph=g.phase,my=g.turn===s,foe=p=>((p^s)&1)===1,live=['play','trick','sawa'].includes(ph);
   if(!a||typeof a!=='object')return false;
-  if(g.hold!==null&&!(g.hold===s&&(a.k==='qaid'||a.k==='hold')))return false;
+  if(g.hold!==null&&!(g.hold===s&&a.k==='qaid'))return false;
   let done=false;
   if(a.k==='bid'&&my&&(ph==='bid'||ph==='dbl')){
     const o=(ph==='bid'?bidOptions(g):dblOptions(g))[a.i];if(o){(ph==='bid'?doBid:doDouble)(g,o);done=true}
@@ -43,9 +43,8 @@ function act(T,s,a){
   else if(a.k==='ok'&&((ph==='sawa'&&foe(g.sawa.p))||isLast(g)||ph==='done')){if(!g.ok.includes(s))g.ok.push(s);done=true}
   else if(a.k==='ok'&&ph==='over'&&s===T.host){T.g=newGame();setHand(T);return true}
   else if(a.k==='no'&&ph==='sawa'&&foe(g.sawa.p)){answerSawa(g,s);done=true}
-  else if(a.k==='hold'&&a.on&&g.cut&&live&&g.hold===null&&g.holds[s]<3){g.hold=s;g.holds[s]++;done=true}
-  else if(a.k==='hold'&&!a.on&&g.hold===s){g.hold=null;done=true}
-  else if(a.k==='qaid'&&g.cut&&live&&Object.hasOwn(FOULS,a.type)&&foe(a.p)&&allTricks(g)[a.i]?.some(x=>x.p===a.p)){g.hold=null;qaid(g,s,{i:a.i,p:a.p,type:a.type});done=true}
+  else if(a.k==='hold'&&a.on&&g.cut&&live&&allTricks(g).some(R=>R.some(x=>foe(x.p)))){g.hold=s;T.holdAt=Date.now();g.say[s]='قيد!';done=true}   // shows him every card, so there is no way back
+  else if(a.k==='qaid'&&g.hold===s&&Object.hasOwn(FOULS,a.type)&&foe(a.p)&&allTricks(g)[a.i]?.some(x=>x.p===a.p)){g.hold=null;qaid(g,s,{i:a.i,p:a.p,type:a.type});done=true}
   if(g.phase!==ph)g.ok=[];
   if(done&&(a.k==='bid'||a.k==='play'))T.miss[s]=0;
   return done;
@@ -64,11 +63,12 @@ function botMove(T){
   const x=g.cut&&botTeam(T,p)?cheat(g):null;play(g,x===null?rate(g)[0].c:x);
 }
 // Each turn has a fixed end; other people's messages do not extend it. 10 seconds, plus one for the network.
+const HOLD=60000;                                              // to name the violation after calling a challenge
 const TURN=11000,MISSES=3;
 function turnLeft(T){                                          // ms left for the person whose turn it is, 0 when nobody is on the clock
   const g=T.g,p=g.turn;T.miss=T.miss||[0,0,0,0];
   if(g.hold!==null||!['bid','dbl','play'].includes(g.phase)||!T.occ[p])return 0;
-  const key=[g.phase,g.round,g.cnt,g.mult,p,g.played.length,g.score,g.holds].join('|');
+  const key=[g.phase,g.round,g.cnt,g.mult,p,g.played.length,g.score].join('|');
   if(T.key!==key){T.key=key;T.at=Date.now()}
   return Math.max(1,T.at+TURN-Date.now());
 }
@@ -77,7 +77,7 @@ const kicked=T=>[0,1,2,3].filter(p=>T.occ[p]&&T.miss[p]>=MISSES);   // the compu
 function pending(T){
   const g=T.g,all=f=>[0,1,2,3].every(p=>!T.hum[p]||!f(p)||g.ok.includes(p)),any=()=>true;
   const wrap=(ms,f)=>({ms,run(){const ph=g.phase;f();if(T.g===g&&g.phase!==ph)g.ok=[]}});
-  if(g.hold!==null)return wrap(T.hum[g.hold]?25000:500,()=>{g.hold=null});
+  if(g.hold!==null)return wrap(Math.max(0,(T.holdAt||Date.now())+HOLD-Date.now()),()=>{const s=g.hold;g.hold=null;giveUp(g,s)});
   if(g.phase==='over')return null;
   if(g.phase==='redeal')return wrap(1500,()=>nextHand(T));
   if(g.phase==='done')return wrap(all(any)?200:30000,()=>nextHand(T));

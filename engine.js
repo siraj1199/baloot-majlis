@@ -193,6 +193,8 @@ function qaid(g,by,{i,p,type}){
   g.result.q={by,p,type,right,real:x.bad||null,card:x.c,hand,trick};
 }
 // What a computer seat can prove from played cards alone: someone later showed a card that he was hiding.
+// Called a challenge, saw all the cards, and named nothing: it counts as a wrong one.
+function giveUp(g,by){score(g,1-(by&1));g.result.q={by,p:-1,type:'none',right:false,real:null,card:-1,hand:[]}}
 function findFoul(g,by){
   const A=allTricks(g);
   for(let i=0;i<A.length;i++)for(let n=0;n<A[i].length;n++){const x=A[i][n];
@@ -336,4 +338,4 @@ function why(g,c){                                            // short coaching 
   if(win)return g.trick.length===3?'أنت آخر واحد يلعب، واللمة مضمونة لك.':boss?'أكبر ورقة باقية في نوعها.':'تتقدّم على اللمة وتضغط على اللي بعدك.';
   return pt(c,t)?'أقل خسارة ممكنة في هذي اللمة.':'ما تقدر تاخذ اللمة، ارمِ ورقة ما لها قيمة.';
 }
-if(typeof module!=='undefined')module.exports={isIkka,openProj,FOULS,allTricks,answerSawa,bidOptions,byHand,canSawa,cheat,claim,dblOptions,deal,declare,doBid,doDouble,endTrick,findFoul,foul,legal,newGame,play,projects,pt,qaid,rate,rateBids,rateDouble,sawaOk,sayBaloot,score,shuffle,toGame,why};
+if(typeof module!=='undefined')module.exports={giveUp,isIkka,openProj,FOULS,allTricks,answerSawa,bidOptions,byHand,canSawa,cheat,claim,dblOptions,deal,declare,doBid,doDouble,endTrick,findFoul,foul,legal,newGame,play,projects,pt,qaid,rate,rateBids,rateDouble,sawaOk,sayBaloot,score,shuffle,toGame,why};

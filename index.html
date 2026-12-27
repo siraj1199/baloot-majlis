@@ -54,7 +54,8 @@ h1{font:400 26px/1 Lalezar,Tajawal,sans-serif;margin:0}
 .open{position:absolute;z-index:3;display:flex;direction:ltr;--w:min(12vw,48px);animation:in .25s ease-out}.open .card+.card{margin-left:-14px}.open .card i{font-size:17px}.open .card>svg{width:40%}.open.who .card{box-shadow:0 0 0 2px var(--red),0 3px 6px #0005}.o1{right:8px;top:calc(42% + 52px)}.o3{left:8px;top:calc(42% + 52px)}.o2{left:50%;top:116px;transform:translateX(-50%)}
 .fan{position:absolute;z-index:4;--w:42px;display:flex;flex-direction:column;align-items:center;gap:3px;animation:in .25s ease-out}.fan>div{display:flex;direction:ltr}.fan .card+.card{margin-left:-19px}.fan .card i{font-size:17px}.fan .card>svg{width:40%}.fan b{white-space:nowrap;background:var(--red);color:var(--cream);font:400 16px/1 Lalezar,sans-serif;padding:5px 10px 3px;border-radius:10px}
 .f1{right:8px;top:28px}.f2,.f3{left:8px;top:28px}.f0{left:50%;bottom:26px;margin-left:-6px;transform:translateX(-50%);flex-flow:row wrap;justify-content:center;width:200px}
-.qt{--w:44px;display:flex;gap:6px;flex-wrap:wrap;direction:ltr;align-items:flex-start;margin:0 0 10px}.qt>div{flex:none;text-align:center;font-size:13px}.qt .card{margin:auto}.qt button.card:hover{box-shadow:0 0 0 2px var(--red)}.qt .sel{box-shadow:0 0 0 4px var(--red)!important}.qt .mine{opacity:.45}.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}.kinds button{background:#1d111318;color:var(--ink)}.kinds .sel{background:var(--ink);color:var(--cream)}dialog button:disabled{opacity:.4}
+.left{margin:0 0 12px;font-size:14px}.fan2{--w:44px;display:flex;direction:ltr;margin-bottom:3px}.fan2 .card+.card{margin-left:-9px}
+.qt{--w:44px;display:flex;gap:6px;flex-wrap:wrap;direction:ltr;align-items:flex-start;margin:0 0 10px}.qt>div{flex:1 1 0;max-width:86px;text-align:center;font-size:13px;line-height:1.25;overflow-wrap:anywhere}.qt .card{margin:auto}.qt button.card:hover{box-shadow:0 0 0 2px var(--red)}.qt .sel{box-shadow:0 0 0 4px var(--red)!important}.qt .mine{opacity:.45}.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}.kinds button{background:#1d111318;color:var(--ink)}.kinds .sel{background:var(--ink);color:var(--cream)}dialog button:disabled{opacity:.4}
 #ban{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 14px;border-radius:12px;width:max-content;max-width:92vw}#ban[hidden]{display:none}
 .room{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.room>*{grid-area:var(--a);min-height:58px;border-radius:12px;background:#1d111312;color:var(--ink);display:grid;place-items:center;text-align:center;padding:6px;font-weight:700;overflow-wrap:anywhere}.room .us{background:var(--red);color:var(--cream)}.room button{border:2px dashed #1d111355}.code{font:400 40px/1 Lalezar,sans-serif;letter-spacing:4px;direction:ltr;text-align:center;margin:6px 0 12px;user-select:all;-webkit-user-select:all}
 #nm,#cd,.in{width:100%;height:48px;font:700 18px Tajawal,sans-serif;border:2px solid #1d111344;border-radius:12px;padding:0 12px;background:#fff;color:var(--ink);margin:4px 0 12px}.err{color:var(--red);font-weight:700}
@@ -94,7 +95,7 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 <script>
 {
 const $=i=>document.getElementById(i),BOTS=['أنت','سعود','أبو فهد','تركي'],NAME=BOTS.slice(),WAIT='لحظة…';
-let dk='',holding=false,held=false,localG=null;
+let dk='',localG=null;
 const sadu=`<svg xmlns="http://www.w3.org/2000/svg" width="44" height="22"><rect width="44" height="22" fill="#1d1113"/><path d="M0 19L11 3 22 19zM22 19L33 3 44 19z" fill="#fff6e6"/><path d="M5 19L11 10 17 19zM27 19L33 10 39 19z" fill="#c9242a"/><path d="M18 3h8l-4 6zM-4 3h8l-4 6zM40 3h8l-4 6z" fill="#ffb52e"/></svg>`;
 document.documentElement.style.setProperty('--sadu',`url("data:image/svg+xml,${encodeURIComponent(sadu)}")`);
 const SP=['M12 1C9 6 2 9 2 15a5 5 0 0 0 8.500 3.500L9 23h6l-1.500-4.500A5 5 0 0 0 22 15C22 9 15 6 12 1z','M12 22C5 16 1 12 1 7.500A5.500 5.500 0 0 1 12 5a5.500 5.500 0 0 1 11 2.500C23 12 19 16 12 22z','M12 1a5 5 0 0 0-4.300 7.600A5 5 0 1 0 10.600 17L9 23h6l-1.600-6a5 5 0 1 0 2.900-8.400A5 5 0 0 0 12 1z','M12 1l9 11-9 11-9-11z'];
@@ -161,7 +162,7 @@ function draw(){
    +(playing?`<div class="tools">${G.turn===0&&canSawa(G)?'<button id="sawab">سوا</button>':''}${G.cut&&live()&&allTricks(G).some(T=>T.some(x=>x.p&1))?'<button class="q" id="qaidb">قيد</button>':''}${G.last&&G.phase!=='sawa'?'<button id="lastb">آخر لمة</button>':''}</div>`:'');
   seen=G.played.length;clock();
   if($('lastb'))$('lastb').onclick=showLast;
-  if($('qaidb'))$('qaidb').onclick=()=>{if(N.on){holding=true;held=false;N.send({k:'hold',on:true})}else{paused=true;clearTimeout(timer)}pick={i:-1,p:-1,type:''};showQaid()};
+  if($('qaidb'))$('qaidb').onclick=()=>{if(!N.on){paused=true;clearTimeout(timer)}askQaid()};
   if($('sawab'))$('sawab').onclick=()=>{tip=null;note='';if(N.on)return N.send({k:'claim'});claim(G);next()};
   const L=G.phase==='play'&&G.turn===0?(G.cut?G.hands[0]:allowed()):null;
   // alternate black and red suits so neighbours are easy to tell apart
@@ -174,7 +175,7 @@ const bidName=o=>o.k==='up'?UPS[G.mult+1]+(dblOptions(G).length>2?(o.lock?' مق
 function drawAct(){
   if(!mine()||G.phase!=='play')saidIkka=false;
   const a=$('act'),said=N.on&&G.ok.includes(0);
-  if(N.on&&G.hold>0)a.innerHTML=`<p>${NAME[G.hold]} يراجع الأوراق عشان يقيّد…</p>`;
+  if(N.on&&G.hold>0)a.innerHTML=`<p>${NAME[G.hold]} قيّد، وانكشفت له الأوراق. ننتظره يحدد المخالفة…</p>`;
   else if(said&&(G.phase==='sawa'||lastTrick()))a.innerHTML='<p>ننتظر الباقين…</p>';
   else if(asking()&&G.turn===0){
     const O=opts();
@@ -250,15 +251,20 @@ function showResult(){
   open(`<h2>${head}</h2><p>المشتري ${NAME[G.buyer]}، ${mode()}${G.mult>1?`، ${UPS[G.mult]}`:''}.</p>${r.q?qaidLine(r.q):''}<table><tr><th></th><th>لنا</th><th>لهم</th></tr>${line('أبناط الورق',r.pts)}${line('أبناط المشاريع',r.pr)}${line('بلوت',r.bl)}<tr class="t"><td>النقاط</td><td>${r.out[0]}</td><td>${r.out[1]}</td></tr><tr><td>المجموع من ${TARGET}</td><td>${G.score[0]}</td><td>${G.score[1]}</td></tr></table>${over&&(N.ranked?RG.ended:!N.on&&!SERVER)?rankLine():''}${N.ranked&&over?'<div class="row"><button data-r="again">صكة تصنيف ثانية</button><button class="alt" data-r="leave">خروج</button></div>':N.on&&over&&!N.host?'<p><b>ننتظر صاحب الغرفة يبدأ صكة جديدة…</b></p>':`<div class="row"><button data-x="${over?'new':'deal'}">${over?'صكة جديدة':'التوزيعة الجاية'}</button></div>`}`,'result');
 }
 const qTrick=(T,fn)=>`<div class="qt">${T.map(fn).join('')}</div>`;
-function showQaid(){                                            // tap the offending card, then name the exact kind
-  const A=allTricks(G),y=dlg.scrollTop,led=A.map((T,i)=>`<b>اللمة ${i+1}</b>`+qTrick(T,x=>`<div>${x.p&1?`<button class="${cls(x.c)} ${pick.i===i&&pick.p===x.p?'sel':''}" data-q="${i},${x.p}" aria-label="${RK[x.c&7]} ${SN[x.c>>3]}">${inner(x.c)}</button>`:`<div class="mine">${card(x.c)}</div>`}</div>`)).reverse().join('');
-  open(`<h2>قيد</h2><p>${G.t<0?'صن':mode()}. اضغط الورقة المخالفة، ثم اختر القيد بالضبط. لو غلطت في أي واحد منهم تخسر التوزيعة.</p>
+const SIDE=['','يمينك','قدامك (خويك)','يسارك'],WHERE=p=>p?`${NAME[p]}<br>${SIDE[p]}`:'أنت';
+const askQaid=()=>open(`<h2>تقيّد؟</h2><p>بتنكشف لك أوراق الكل، ولازم تحدد الورقة المخالفة ونوع القيد. <b>ما فيه تراجع بعدها</b>، ولو غلطت تخسر التوزيعة.</p><div class="row"><button data-x="reveal">قيد، اكشف الأوراق</button><button class="alt" data-x="close">رجوع</button></div>`,'askqaid');
+function showQaid(){                                            // every card is open now: tap the offending one, then name the exact kind
+  const y=dlg.scrollTop,led=allTricks(G).map((T,i)=>`<b>اللمة ${i+1}</b>`+qTrick(T,x=>`<div>${x.p&1?`<button class="${cls(x.c)} ${pick.i===i&&pick.p===x.p?'sel':''}" data-q="${i},${x.p}" aria-label="${RK[x.c&7]} ${SN[x.c>>3]}، ${NAME[x.p]}">${inner(x.c)}</button>`:`<div class="mine">${card(x.c)}</div>`}${WHERE(x.p)}</div>`)).reverse().join('');
+  const left=[1,2,3,0].filter(p=>G.hands[p].length).map(p=>`<div class="left"><div class="fan2">${G.hands[p].slice().sort((a,b)=>(a>>3)-(b>>3)||ord(b,G.t)-ord(a,G.t)).map(card).join('')}</div>${p?`${NAME[p]}، ${SIDE[p]}`:'أنت'}</div>`).join('');
+  open(`<h2>قيد</h2><p>${G.t<0?'صن':mode()}. اضغط الورقة المخالفة من اللمات، ثم اختر القيد بالضبط.${N.on?' معك دقيقة.':''}</p>
 <div class="kinds">${Object.keys(FOULS).filter(k=>G.t>=0||k==='suit').map(k=>`<button data-k="${k}" class="${pick.type===k?'sel':''}">${FOULS[k]}</button>`).join('')}</div>
-<div class="row" style="margin-bottom:14px"><button data-x="qaid" ${pick.i<0||!pick.type?'disabled':''}>قيّد</button><button class="alt" data-x="close">تراجع</button></div>${led}`,'qaid');
+<div class="row" style="margin-bottom:14px"><button data-x="qaid" ${pick.i<0||!pick.type?'disabled':''}>قيّد</button></div><h3>اللمات</h3>${led}${left?`<h3>الباقي في اليد</h3>${left}`:''}`,'qaid');
   dlg.scrollTop=y;
 }
+const speakQaid=()=>{if(opt.snd&&opt.voice)speak('قيد',0)};
 function qaidLine(q){
   const who=NAME[q.by],did=q.by?'قيّد':'قيّدت',him=NAME[q.p],mineHand=`<p>الأوراق اللي كانت في يد ${him}:</p>`+qTrick(q.hand,c=>`<div>${card(c)}</div>`);
+  if(q.type==='none')return `<p>${who} ${did} وما ${q.by?'حدد':'حددت'} المخالفة، فانحسب القيد غلط.</p>`;
   if(q.type==='sawa')return `<p>${who} ${did} السوا، والسوا طلع <b>${q.right?'غلط':'صحيح'}</b>.</p>`+mineHand;
   return `<p>${who} ${did} ${him}: <b>${FOULS[q.type]}</b> بورقة ${RK[q.card&7]} ${SN[q.card>>3]}. ${q.right?'القيد صحيح.':q.real?`القيد غلط، المخالفة كانت: ${FOULS[q.real]}.`:'القيد غلط، اللعب كان نظامي.'}</p>`+mineHand;
 }
@@ -275,16 +281,17 @@ ${N.on?'':`<label><input type="checkbox" id="cut" ${opt.cut?'checked':''}> جل�
 <h3>ترتيب الأوراق</h3><p>في الصن: A ثم 10، K، Q، J، 9، 8، 7.<br>في الحكم: J ثم 9، A، 10، K، Q، 8، 7.</p>
 <h3>اللعب</h3><p>لازم تلعب من نفس النوع. إذا ما عندك في الحكم واللمة مع الخصم، لازم تقطع بحكم أكبر إن وُجد. وإذا انلعب الحكم لازم تكبّر إذا تقدر.</p>
 <h3>المشاريع</h3><p>لازم تختار مشروعك قبل ما تلعب أول ورقة، وإذا نسيته راح عليك. والبلوت تضغط زره قبل ما تلعب الثانية من K و Q الحكم.<br>المشروع ينذكر في اللمة الأولى، وفي اللمة الثانية تنفرد أوراق الفريق صاحب المشروع الأقوى قدام الكل.<br>في الحكم، اللي يفتح بأكبر ورقة باقية من نوع غير الحكم (وما هي A) يضغط زر "إكه" قبل ما يلعبها، عشان خويه ما يقطعها.<br>سرا 3 متتالية، خمسين 4، مية 5 أو أربع متشابهة من 10 وفوق، وأربعمية أربع A في الصن. البلوت: K و Q الحكم في يد وحدة.</p>
-<h3>القطع والقيد والسوا</h3><p>في جلسة القطع تقدر تلعب أي ورقة، والخصم يقدر يقطع عليك. اضغط "قيد" وحدد الورقة والمخالفة بالضبط: ${Object.values(FOULS).join('، ')}. القيد الصحيح ياخذ التوزيعة كاملة، والغلط يخسّرها.<br>السوا: إذا الدور لك تفتح وباقي ${SAWA_MAX} أوراق أو أقل، تقول كل الباقي لنا. لازم كل ورقة في يدك تكون الأكبر في نوعها، وتاكل بنفسها. فلو مع أي لاعب ورقة أكبر من وحدة منها، حتى خويك، فالسوا غلط ولو كانت بتطيح. إذا كان غلط وقيّدك الخصم تخسر، وإذا سكت يمشي.</p>
+<h3>القطع والقيد والسوا</h3><p>في جلسة القطع تقدر تلعب أي ورقة، والخصم يقدر يقطع عليك. اضغط "قيد" وتنكشف لك أوراق الكل بدون تراجع، ثم حدد الورقة والمخالفة بالضبط: ${Object.values(FOULS).join('، ')}. القيد الصحيح ياخذ التوزيعة كاملة، والغلط يخسّرها.<br>السوا: إذا الدور لك تفتح وباقي ${SAWA_MAX} أوراق أو أقل، تقول كل الباقي لنا. لازم كل ورقة في يدك تكون الأكبر في نوعها، وتاكل بنفسها. فلو مع أي لاعب ورقة أكبر من وحدة منها، حتى خويك، فالسوا غلط ولو كانت بتطيح. إذا كان غلط وقيّدك الخصم تخسر، وإذا سكت يمشي.</p>
 <h3>الحساب</h3><p>الصن 26 نقطة والحكم 16. إذا جاب المشتري أقل من خصمه راحت كلها للخصم. الكبوت 44 في الصن و25 في الحكم.</p>
 <button data-x="close">تمام</button>`)}
 function fresh(){G=newGame();G.cut=!!opt.cut;G.manual=true;paused=false;tip=null;note='';seen=-1;next()}
 // Closing a result with Esc must not strand the game: bring it straight back.
 dlg.addEventListener('close',()=>{if(N.on){
-    if(holding&&dk==='qaid'){holding=false;N.send({k:'hold',on:false})}
+    if(dk==='qaid'&&G.hold===0)showQaid();
     else if(!N.started&&dk==='lobby')later(()=>{if(N.on&&!N.started&&room)lobby(room)},50);
     else if((G.phase==='done'||G.phase==='over')&&!G.ok.includes(0))later(()=>{if(N.on&&['done','over'].includes(G.phase))showResult()},50);
     return}
+  if(dk==='qaid'&&live())return showQaid();
   if(dk==='rank')RG.close();
   if(paused){paused=false;next();return}
   if(G.phase==='done'||G.phase==='over')later(showResult,50)});
@@ -296,7 +303,9 @@ dlg.addEventListener('click',e=>{const qb=e.target.closest('[data-q],[data-k]');
   if(qb){if(qb.dataset.k)pick.type=qb.dataset.k;else [pick.i,pick.p]=qb.dataset.q.split(',').map(Number);return showQaid()}
   const b=e.target.closest('[data-sit],[data-r]');if(b)return roomClick(b);
   const x=e.target.dataset.x;if(!x)return;
-  if(N.on&&x==='qaid'){holding=false;N.send({k:'qaid',...pick});dlg.close();return}
+  if(x==='reveal'){pick={i:-1,p:-1,type:''};if(!N.on){speakQaid();return showQaid()}N.send({k:'hold',on:true});if(G.hold!==0)open('<h2>لحظة…</h2>','hold');return}
+  if(x==='qaid')dk='';
+  if(N.on&&x==='qaid'){G.hold=null;N.send({k:'qaid',...pick});dlg.close();return}
   if(N.on&&(x==='deal'||x==='new')){N.send({k:'ok'});if(['done','over'].includes(G.phase))open('<h2>ننتظر الباقين…</h2><p>التوزيعة الجاية تبدأ لما الكل يجهز.</p>','wait');return}
   if(x==='qaid'){paused=false;note='';tip=null;qaid(G,0,pick);dlg.close();settle()}
   else if(x==='deal'){again();note='';tip=null;dlg.close();next()}
@@ -322,10 +331,11 @@ function show(v,names,away){                                   // a fresh view o
   if(moved&&v.miss&&v.turn===0)note=N.host?'انتهى وقتك قبل، ولعب الكمبيوتر بدالك.':`لعب الكمبيوتر بدالك ${v.miss} من 3، وبعدها تخرج.`;
   due=v.left?Date.now()+v.left:0;G=v;names.forEach((n,i)=>NAME[i]=n+(away[i]?' (غايب)':''));$('newb').textContent='خروج';$('roomb').hidden=true;
   draw();const end=v.phase==='done'||v.phase==='over';
-  if(holding){if(v.hold===0)held=true;if(!['play','trick','sawa'].includes(v.phase)||(held&&v.hold!==0)){holding=false;dlg.close()}}
+  if(v.hold===0){if(dk!=='qaid'||!dlg.open){pick={i:-1,p:-1,type:''};showQaid()}return}
+  if(dlg.open&&(dk==='qaid'||(dk==='askqaid'&&!live()))){dk='';dlg.close()}
   if(end&&v.ok.includes(0)){if(dk!=='wait'||!dlg.open)open('<h2>ننتظر الباقين…</h2><p>التوزيعة الجاية تبدأ لما الكل يجهز.</p>','wait')}
   else if(end){if(dk!=='result'||!dlg.open)showResult()}
-  else if(dlg.open&&['result','wait','lobby','join','rank'].includes(dk))dlg.close();
+  else if(dlg.open&&['result','wait','lobby','join','rank','hold'].includes(dk))dlg.close();
 }
 function lobby(r){
   room=r;clearTimeout(timer);const at=['3/2','2/3','1/2','2/1'],me=r.seat,n=r.seats.filter(Boolean).length;
@@ -368,7 +378,7 @@ function roomClick(b){
   goRoom(()=>N.enter(code,name));
 }
 function left(msg){
-  due=0;N=FR;NAME.splice(0,4,...BOTS);$('newb').textContent='جديدة';$('roomb').hidden=false;holding=paused=false;tip=null;note='';room=null;ls.set('arba-in',null);
+  due=0;N=FR;NAME.splice(0,4,...BOTS);$('newb').textContent='جديدة';$('roomb').hidden=false;paused=false;tip=null;note='';room=null;ls.set('arba-in',null);
   G=localG;dk='';if(dlg.open)dlg.close();if(G)next();else fresh();
   if(msg)later(()=>{paused=true;clearTimeout(timer);open(`<h2>${msg}</h2><button data-x="close">تمام</button>`)},100);
 }

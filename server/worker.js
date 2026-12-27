@@ -45,7 +45,7 @@ export class Majlis extends DurableObject{
     this.sql.exec('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY,name TEXT,pts INTEGER DEFAULT 0,wins INTEGER DEFAULT 0,losses INTEGER DEFAULT 0)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,data TEXT)');
     for(const r of this.sql.exec('SELECT data FROM games').toArray()){   // after a restart
-      const m=JSON.parse(r.data);m.T.key=null;m.gone=[0,1,2,3].map(()=>Date.now());this.games.set(m.id,m);
+      const m=JSON.parse(r.data);m.T.key=null;m.T.holdAt=Date.now();m.gone=[0,1,2,3].map(()=>Date.now());this.games.set(m.id,m);
       m.uids.forEach((u,s)=>{if(!m.left[s])this.where.set(u,m.id)});this.people(m);this.changed(m)}
     if(this.games.size)ctx.waitUntil(ctx.storage.setAlarm(Date.now()+30000));
   }

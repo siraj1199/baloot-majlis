@@ -41,7 +41,7 @@ function makeNet(ui){
     }else if(seats[seatOf(uid)].name!==name)await room.child(`seats/${seatOf(uid)}/name`).set(name).catch(()=>{});
     N.on=true;N.code=code;lastView=null;sent=0;history.replaceState(null,'','#r-'+code);
     if(N.host){
-      try{const s=JSON.parse(ls.get('arba-room'));if(s&&s.code===code&&s.T){T=s.T;T.key=null;acks=s.acks||{}}}catch{}
+      try{const s=JSON.parse(ls.get('arba-room'));if(s&&s.code===code&&s.T){T=s.T;T.key=null;T.holdAt=Date.now();acks=s.acks||{}}}catch{}
       if(!T&&m.on)await room.child('meta/on').set(false);
     }
     listen(db.ref('.info/connected'),'value',s=>{online=!!s.val();
@@ -84,7 +84,7 @@ function makeNet(ui){
     refresh();clearTimeout(timer);
     const p=pending(T),due=p&&Date.now()+p.ms;if(!p)return;
     timer=setTimeout(()=>{
-      if(Date.now()-due>3000){T.key=null;return changed()}       // this phone was asleep: nobody's time ran out
+      if(Date.now()-due>3000){T.key=null;T.holdAt=Date.now();return changed()}       // this phone was asleep: nobody's time ran out
       p.run();
       for(const s of kicked(T))if(s!==N.seat&&seats[s]){T.miss[s]=0;T.occ[s]=T.hum[s]=false;room.child('seats/'+s).remove().catch(()=>{})}
       changed()},p.ms);
