@@ -240,7 +240,7 @@ function showResult(){
 }
 const qTrick=(T,fn)=>`<div class="qt">${T.map(fn).join('')}</div>`;
 function showQaid(){                                            // tap the offending card, then name the exact kind
-  const A=allTricks(G),y=dlg.scrollTop,led=A.map((T,i)=>`<b>اللمة ${i+1}</b>`+qTrick(T,x=>`<div>${x.p&1?`<button class="${cls(x.c)} ${pick.i===i&&pick.p===x.p?'sel':''}" data-q="${i},${x.p}" aria-label="${NAME[x.p]} ${RK[x.c&7]} ${SN[x.c>>3]}">${inner(x.c)}</button>`:`<div class="mine">${card(x.c)}</div>`}${NAME[x.p]}</div>`)).reverse().join('');
+  const A=allTricks(G),y=dlg.scrollTop,led=A.map((T,i)=>`<b>اللمة ${i+1}</b>`+qTrick(T,x=>`<div>${x.p&1?`<button class="${cls(x.c)} ${pick.i===i&&pick.p===x.p?'sel':''}" data-q="${i},${x.p}" aria-label="${RK[x.c&7]} ${SN[x.c>>3]}">${inner(x.c)}</button>`:`<div class="mine">${card(x.c)}</div>`}</div>`)).reverse().join('');
   open(`<h2>قيد</h2><p>${G.t<0?'صن':mode()}. اضغط الورقة المخالفة، ثم اختر القيد بالضبط. لو غلطت في أي واحد منهم تخسر التوزيعة.</p>
 <div class="kinds">${Object.keys(FOULS).filter(k=>G.t>=0||k==='suit').map(k=>`<button data-k="${k}" class="${pick.type===k?'sel':''}">${FOULS[k]}</button>`).join('')}</div>
 <div class="row" style="margin-bottom:14px"><button data-x="qaid" ${pick.i<0||!pick.type?'disabled':''}>قيّد</button><button class="alt" data-x="close">تراجع</button></div>${led}`,'qaid');
