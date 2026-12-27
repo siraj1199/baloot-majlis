@@ -107,18 +107,25 @@ const FACE=['',face('#ffb52e','#fff',1,'#2a1712',0),face('#f2dcc0','#fffdf8',0,'
 const RANKS=[['مبتدئ',0],['هاوي',100],['محترف',300],['خبير',600],['أسطورة',1000]],WIN=25,LOSS=15,HINT_RANKS=2;
 const rankOf_=n=>RANKS.reduce((r,x,i)=>n>=x[1]?i:r,0),myRank=()=>rankOf_(opt.pts),canHint=()=>myRank()<HINT_RANKS;
 let paused=false,pick=null;
-let G,opt={coach:true,snd:true,cut:false,pts:0,gain:0},tip=null,note='',timer=0,seen=-1;
+let G,saidIkka=false,opt={coach:true,snd:true,voice:true,cut:false,pts:0,gain:0},tip=null,note='',timer=0,seen=-1;
 const store=()=>{try{localStorage.setItem('majlis-baloot-1',JSON.stringify({G:N.on?localG:G,opt}))}catch{}};
 const state=()=>({G:N.on?localG:G,opt,note});
 // Sound: browsers only allow it after a touch, and iOS may suspend it again, so every touch wakes it.
-let ac=null,was=null;
-const wake=()=>{if(!opt.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
+let ac=null,was=null,primed=false;
+const wake=e=>{if(!opt.snd)return;
+  if(!primed&&e&&e.type!=='pointerup'&&'speechSynthesis' in window){primed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}   // iOS: the first speech must come from a touch
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
 const ring=n=>{if(opt.snd&&ac&&ac.state==='running'&&!document.hidden)try{playSound(ac,ac.destination,n)}catch{}};
 for(const e of ['pointerup','touchend','click','keydown'])addEventListener(e,wake,true);
 function sounds(){
   const r=G.result,now={n:G.played.length,tr:G.trick.length,hand:G.hands[0].length,say:G.say.slice(),phase:G.phase,
     turn:G.turn===0&&['bid','dbl','play'].includes(G.phase),good:!!r&&(G.phase==='over'?G.score[0]>G.score[1]:r.out[0]>r.out[1])};
-  soundsFor(was,now).forEach(ring);was=now;
+  let spoke=false;
+  if(was&&opt.snd&&opt.voice&&!document.hidden){
+    const q=now.phase!==was.phase&&r&&r.q&&was.say[r.q.by]!=='قيد!'&&['done','over'].includes(now.phase);
+    if(q)spoke=speak('قيد',r.q.by);else now.say.forEach((x,i)=>{if(x&&x!==was.say[i])spoke=speak(x,i)||spoke});
+  }
+  soundsFor(was,now).forEach(n=>{if(n!=='say'||!spoke)ring(n)});was=now;
 }
 const sndIcon=()=>{$('sndb').innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${opt.snd?'<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>':'<path d="m17 9.5 5 5m0-5-5 5"/>'}</svg>`;$('sndb').setAttribute('aria-label',opt.snd?'اكتم الصوت':'شغّل الصوت')};
 const later=(f,ms)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
@@ -151,9 +158,10 @@ function draw(){
   $('hand').innerHTML=h.map(c=>`<div><button data-c="${c}" class="${cls(c)} ${L&&!L.includes(c)?'no':''} ${tip&&tip.c===c?'tip':''}" aria-label="${RK[c&7]} ${SN[c>>3]}" ${L&&L.includes(c)?'':'aria-disabled="true"'}>${inner(c)}</button></div>`).join('');
   drawAct();sounds();
 }
-$('sndb').onclick=()=>{opt.snd=!opt.snd;sndIcon();store();if(opt.snd){wake();setTimeout(()=>ring('card'),80)}};sndIcon();
+$('sndb').onclick=()=>{opt.snd=!opt.snd;if(!opt.snd&&'speechSynthesis' in window)speechSynthesis.cancel();sndIcon();store();if(opt.snd){wake();setTimeout(()=>ring('card'),80)}};sndIcon();
 const bidName=o=>o.k==='up'?UPS[G.mult+1]+(dblOptions(G).length>2?(o.lock?' مقفول':' مفتوح'):''):o.k==='ashkal'?'أشكل':o.k==='pass'?(G.phase==='dbl'||G.round===1?'بس':'ولا'):o.k==='sun'?'صن':`حكم ${sLight(o.s)} ${SN[o.s]}`;
 function drawAct(){
+  if(!mine()||G.phase!=='play')saidIkka=false;
   const a=$('act'),said=N.on&&G.ok.includes(0);
   if(N.on&&G.hold>0)a.innerHTML=`<p>${NAME[G.hold]} يراجع الأوراق عشان يقيّد…</p>`;
   else if(said&&(G.phase==='sawa'||lastTrick()))a.innerHTML='<p>ننتظر الباقين…</p>';
@@ -167,6 +175,7 @@ function drawAct(){
   else if(G.phase==='play'&&G.turn===0)
     a.innerHTML=`<p${tip||note?'':' class="s"'}>${tip?tip.text:(note?note+' ':'')+'<b>دورك، اختر ورقة.</b>'}</p>`+(tip||!canHint()?'':'<button class="go" data-h="1">انصحني</button>')
       +(G.manual&&G.t>=0&&!G.balSaid?'<button data-p="بلوت">بلوت</button>':'')
+      +(G.t>=0&&G.tricks.length&&!G.trick.length&&!saidIkka?'<button data-p="إكه">إكه</button>':'')
       +(canDeclare()?`<div class="proj"><span>مشروعك:</span>${['سرا','خمسين','مية',...(G.t<0?['أربعمية']:[])].map(n=>`<button data-p="${n}" class="${G.proj[0].some(x=>x.name===n)?'on':''}">${n}</button>`).join('')}</div>`:'');
   else a.innerHTML=`<p>${note||(G.phase==='redeal'?'محد اشترى، نوزّع من جديد.':G.phase==='trick'?`اللمة ${best(G.trick,G.t).p===0?'لك':'لـ '+NAME[best(G.trick,G.t).p]}.`:['done','over'].includes(G.phase)?'انتهت التوزيعة.':`${NAME[G.turn]} يفكّر…`)}</p>`;
 }
@@ -177,7 +186,8 @@ function advice(){
     tip={o,text:dbl?(r.k==='pass'?'فرصتك ما تكفي للمضاعفة، خلّها تمشي.':`فرصتكم قوية، قل ${UPS[G.mult+1]}${r.lock?' مقفول عشان ما يسحبون حكمك':''}.`):r.k==='ashkal'?'يدك تناسب الصن، والورقة أنفع لخويك.':r.k==='pass'?'يدك ما تشجّع على الشراء، الأفضل تعدّيها.':r.k==='sun'?'أوراقك الكبيرة تكفي للصن.':`يدك قوية في ${SN[r.s]}، اشترِ حكم.`};
   }else{const r=rate(G,160)[0];tip={c:r.c,text:`العب ${RK[r.c&7]} ${SN[r.c>>3]}. ${why(G,r.c)}`};
     const left=canDeclare()?G.have[0].filter(x=>!G.proj[0].includes(x)):[];if(left.length)tip.text+=` ولا تنسى تختار مشروعك: ${left.map(x=>x.name).join(' و')}.`;
-    if(G.manual&&G.baloot===0&&!G.balSaid&&(r.c===G.t*8+5||r.c===G.t*8+6))tip.text+=' وقل بلوت قبلها.'}
+    if(G.manual&&G.baloot===0&&!G.balSaid&&(r.c===G.t*8+5||r.c===G.t*8+6))tip.text+=' وقل بلوت قبلها.';
+    if(isIkka(G,r.c)&&!saidIkka)tip.text+=' وقل إكه قبلها.'}
   draw();
 }
 function choose(c){
@@ -185,7 +195,8 @@ function choose(c){
   note='';
   if(opt.coach&&!tip&&allowed().includes(c)){const r=rate(G,160),m=r.find(x=>x.c===c);
     if(r[0].v-m.v>14)note=`المدرّب: كان الأفضل ${RK[r[0].c&7]} ${SN[r[0].c>>3]}. ${why(G,r[0].c)}`}
-  tip=null;play(G,c);if(N.on){draw();N.send({k:'play',c});return}
+  if(saidIkka&&!isIkka(G,c))note='ما انقالت إكه، لأن هذي مو أكبر ورقة باقية.';
+  const i=saidIkka?1:0;saidIkka=false;tip=null;play(G,c,!!i);if(N.on){draw();N.send({k:'play',c,i});return}
   next();
 }
 function next(){                                              // draw, save, then schedule whatever happens next
@@ -242,6 +253,7 @@ function qaidLine(q){
 function rules(){open(`<h2>كيف تلعب</h2>
 <p>أنت و${NAME[2]} ضد ${NAME[1]} و${NAME[3]}. أول فريق يوصل ${TARGET} يفوز.</p>
 <label><input type="checkbox" id="coach" ${opt.coach?'checked':''}> المدرّب ينبّهني إذا لعبت ورقة ضعيفة</label>
+<label><input type="checkbox" id="voice" ${opt.voice?'checked':''}> صوت ينطق الكلام (صن، حكم، بلوت…)</label>
 ${N.on?'':`<label><input type="checkbox" id="cut" ${opt.cut?'checked':''}> جلسة القطع: قطع وقيد وسوا (من التوزيعة الجاية)</label>`}
 <h3>التصنيف</h3><p>أنت ${RANKS[myRank()][0]} وعندك ${opt.pts} نقطة. الفوز بالصكة +${WIN} والخسارة −${LOSS}.<br>${RANKS.map(x=>x[0]+' '+x[1]).join('، ')}.<br>زر "انصحني" يطلع للمبتدئ والهاوي بس.</p>
 <h3>الشراء</h3><p>في الدورة الأولى تشتري حكم بنوع الورقة المكشوفة أو صن. في الثانية تختار أي نوع ثاني. الصن يغلب الحكم.</p>
@@ -249,7 +261,7 @@ ${N.on?'':`<label><input type="checkbox" id="cut" ${opt.cut?'checked':''}> جل�
 <h3>الدبل</h3><p>في الحكم: الخصم يدبّل (32)، والمشتري يرد ثري (40)، ثم فور (44)، ثم قهوة، واللي يكسبها ياخذ الصكة كاملة. المقفول يمنع فتح اللمة بالحكم إلا إذا ما عندك غيره.<br>في الصن: دبل فقط (52)، إذا المشتري فوق 100 والخصم 100 أو أقل.<br>الكسبان ياخذ كل النقاط. السرا والخمسين تنضرب ×2 مرة وحدة في الدبل والثري والفور. المية والأربعمية والبلوت ما تنضرب.<br>الكبوت ثابت حتى مع الدبل، واللي كبّت ياخذ معه مشاريع فريقه بس بدون ضرب. وعند التعادل يخسر آخر من ضاعف.</p>
 <h3>ترتيب الأوراق</h3><p>في الصن: A ثم 10، K، Q، J، 9، 8، 7.<br>في الحكم: J ثم 9، A، 10، K، Q، 8، 7.</p>
 <h3>اللعب</h3><p>لازم تلعب من نفس النوع. إذا ما عندك في الحكم واللمة مع الخصم، لازم تقطع بحكم أكبر إن وُجد. وإذا انلعب الحكم لازم تكبّر إذا تقدر.</p>
-<h3>المشاريع</h3><p>لازم تختار مشروعك قبل ما تلعب أول ورقة، وإذا نسيته راح عليك. والبلوت تضغط زره قبل ما تلعب الثانية من K و Q الحكم.<br>المشروع ينذكر في اللمة الأولى، وفي اللمة الثانية تنفرد أوراق الفريق صاحب المشروع الأقوى قدام الكل.<br>في الحكم، اللي يفتح بأكبر ورقة باقية من نوع غير الحكم (وما هي A) تطلع له "إكه"، عشان خويه ما يقطعها.<br>سرا 3 متتالية، خمسين 4، مية 5 أو أربع متشابهة من 10 وفوق، وأربعمية أربع A في الصن. البلوت: K و Q الحكم في يد وحدة.</p>
+<h3>المشاريع</h3><p>لازم تختار مشروعك قبل ما تلعب أول ورقة، وإذا نسيته راح عليك. والبلوت تضغط زره قبل ما تلعب الثانية من K و Q الحكم.<br>المشروع ينذكر في اللمة الأولى، وفي اللمة الثانية تنفرد أوراق الفريق صاحب المشروع الأقوى قدام الكل.<br>في الحكم، اللي يفتح بأكبر ورقة باقية من نوع غير الحكم (وما هي A) يضغط زر "إكه" قبل ما يلعبها، عشان خويه ما يقطعها.<br>سرا 3 متتالية، خمسين 4، مية 5 أو أربع متشابهة من 10 وفوق، وأربعمية أربع A في الصن. البلوت: K و Q الحكم في يد وحدة.</p>
 <h3>القطع والقيد والسوا</h3><p>في جلسة القطع تقدر تلعب أي ورقة، والخصم يقدر يقطع عليك. اضغط "قيد" وحدد الورقة والمخالفة بالضبط: ${Object.values(FOULS).join('، ')}. القيد الصحيح ياخذ التوزيعة كاملة، والغلط يخسّرها.<br>السوا: إذا الدور لك تفتح وباقي ${SAWA_MAX} أوراق أو أقل، تقول كل الباقي لنا. إذا كان غلط وقيّدك الخصم تخسر، وإذا سكت يمشي.</p>
 <h3>الحساب</h3><p>الصن 26 نقطة والحكم 16. إذا جاب المشتري أقل من خصمه راحت كلها للخصم. الكبوت 44 في الصن و25 في الحكم.</p>
 <button data-x="close">تمام</button>`)}
@@ -264,6 +276,7 @@ dlg.addEventListener('close',()=>{if(N.on){
   if(G.phase==='done'||G.phase==='over')later(showResult,50)});
 dlg.addEventListener('change',e=>{if(e.target.id==='rcut')N.setCut(e.target.checked);
   if(e.target.id==='cut'){opt.cut=e.target.checked;store()}
+  if(e.target.id==='voice'){opt.voice=e.target.checked;store();if(opt.voice&&opt.snd)speak('بلوت',0)}
   if(e.target.id==='coach'){opt.coach=e.target.checked;store()}});
 dlg.addEventListener('click',e=>{const qb=e.target.closest('[data-q],[data-k]');
   if(qb){if(qb.dataset.k)pick.type=qb.dataset.k;else [pick.i,pick.p]=qb.dataset.q.split(',').map(Number);return showQaid()}
@@ -283,6 +296,7 @@ $('act').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   const s=b.dataset.s;if(s&&N.on){note='';return N.send({k:s==='no'?'no':'ok'})}
   if(s){if(s==='count')endTrick(G);else answerSawa(G,s==='no'?0:null);note='';return settle()}
   if(!mine())return;
+  if(b.dataset.p==='إكه'){tip=null;saidIkka=G.hands[0].some(c=>isIkka(G,c));note=saidIkka?'بتقول إكه، العب ورقتها.':'ما عندك إكه.';draw();return}
   if(b.dataset.p){const n=b.dataset.p;tip=null;note=(n==='بلوت'?sayBaloot(G):declare(G,n))?`اخترت ${n}.`:G.proj[0].some(x=>x.name===n)?`اخترت ${n} من قبل.`:`ما عندك ${n}.`;if(N.on&&note===`اخترت ${n}.`)N.send(n==='بلوت'?{k:'bal'}:{k:'decl',n});draw();store();return}
   if(b.dataset.h)advice();else if(b.dataset.b){const o=opts()[+b.dataset.b];tip=null;note='';if(N.on){const i=+b.dataset.b;G.turn=-1;note=WAIT;draw();return N.send({k:'bid',i})}answer(o);next()}};
 // ---- friends' rooms: screens for net.js ----

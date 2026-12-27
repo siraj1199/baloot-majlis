@@ -123,8 +123,9 @@ function isIkka(g,c){
   for(let r=0;r<8;r++){const x=(c&24)+r;if(ord(x,g.t)>ord(c,g.t)&&!g.played.includes(x))return false}
   return true;
 }
-function play(g,c){
-  const p=g.turn,h=g.hands[p],ikka=isIkka(g,c);
+// call: people must press the ikka button before the card; computer players always say it
+function play(g,c,call=true){
+  const p=g.turn,h=g.hands[p],ikka=call&&isIkka(g,c);
   const bad=foul(h,g.trick,g.t,p,g.lock,c);                   // only possible in a "cutting" game (g.cut)
   g.voids[p][c>>3]=0;if(g.trick.length&&(c>>3)!==(g.trick[0].c>>3))g.voids[p][g.trick[0].c>>3]=1;
   h.splice(h.indexOf(c),1);g.trick.push({p,c,bad});g.played.push(c);

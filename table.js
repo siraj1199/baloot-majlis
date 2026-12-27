@@ -36,7 +36,7 @@ function act(T,s,a){
   let done=false;
   if(a.k==='bid'&&my&&(ph==='bid'||ph==='dbl')){
     const o=(ph==='bid'?bidOptions(g):dblOptions(g))[a.i];if(o){(ph==='bid'?doBid:doDouble)(g,o);done=true}
-  }else if(a.k==='play'&&my&&ph==='play'&&g.hands[s].includes(a.c)&&(g.cut||legal(g.hands[s],g.trick,g.t,s,g.lock).includes(a.c))){play(g,a.c);done=true}
+  }else if(a.k==='play'&&my&&ph==='play'&&g.hands[s].includes(a.c)&&(g.cut||legal(g.hands[s],g.trick,g.t,s,g.lock).includes(a.c))){play(g,a.c,!!a.i);done=true}
   else if(a.k==='decl'&&my&&ph==='play'&&g.hands[s].length===8&&byHand(g,s))done=declare(g,a.n,s);
   else if(a.k==='bal'&&my&&ph==='play')done=sayBaloot(g,s);
   else if(a.k==='claim'&&my&&canSawa(g)){claim(g);done=true}

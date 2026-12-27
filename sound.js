@@ -30,4 +30,15 @@ function soundsFor(a,b){
   else if(b.turn&&!a.turn)o.push('turn');
   return o;
 }
+// The calls, read aloud by the phone's own Arabic voice. Vowel marks help it say them the way players do.
+const SPOKEN={'بس':'بَسّ','ولا':'وَلا','صن':'صَنّ','حكم':'حُكُم','أشكل':'أَشْكَل','دبل':'دَبَلْ','ثري':'ثْري','فور':'فور','قهوة':'قَهْوَة','سرا':'سِرا','خمسين':'خَمْسين','مية':'مِيَّة','أربعمية':'أَرْبَعْ مِيَّة','بلوت':'بَلوت','إكه':'إِكَّه','سوا':'سَوا','قيد':'قَيْد'};
+const spokenText=s=>s.replace(/!/g,'').split(' و').map(w=>SPOKEN[w]||w).join(' وْ ');
+const arabicVoice=()=>{const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));return v.find(x=>/^ar[-_](SA|001)/i.test(x.lang))||v[0]||null};
+function speak(text,seat){                                     // false when this device has no Arabic voice
+  if(!('speechSynthesis' in window))return false;
+  const v=arabicVoice();if(!v)return false;
+  if(speechSynthesis.pending)speechSynthesis.cancel();         // never fall behind the game
+  const u=new SpeechSynthesisUtterance(spokenText(text));u.voice=v;u.lang=v.lang;u.rate=1.1;u.pitch=[1,1.2,.75,.9][seat];
+  speechSynthesis.speak(u);return true;
+}
 if(typeof module!=='undefined')module.exports={playSound,soundsFor};
