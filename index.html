@@ -21,17 +21,31 @@ header{background:var(--night);display:flex;align-items:center;gap:8px;padding:6
 h1{font:400 26px/1 Lalezar,Tajawal,sans-serif;margin:0}
 .sc{display:flex;gap:14px;margin-inline:auto;text-align:center;line-height:1}
 .sc b{display:block;font:400 30px/1 Lalezar,sans-serif}.sc span{font-size:14px}
-#table{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,#f0e0c0,#e3cfa8 55%,#cdb48a);color:#2b1210}
+body,[data-table=beige]{--t1:#f0e0c0;--t2:#e3cfa8;--t3:#cdb48a;--tink:#2b1210;--tred:#8e1b20;--tname:#d6bf95}
+[data-table=red]{--t1:#a3262c;--t2:#7d181e;--t3:#560d14;--tink:#fff6e6;--tred:#ffcf7a;--tname:#b8474c}
+[data-table=green]{--t1:#2c7a55;--t2:#1d5a3e;--t3:#113b28;--tink:#fff6e6;--tred:#ffcf7a;--tname:#478f6c}
+[data-table=night]{--t1:#2b4a6d;--t2:#1a314c;--t3:#0d1c2e;--tink:#fff6e6;--tred:#ffcf7a;--tname:#44658c}
+#table,.tb{background:radial-gradient(circle at 50% 45%,var(--t1),var(--t2) 55%,var(--t3))}
+#table{position:relative;overflow:hidden;color:var(--tink)}body[data-table=red] .tools button{background:var(--ink)}
+[data-deck=four] .u2{color:#0a7a3a}[data-deck=four] .u3{color:#1a5fc4}
+[data-deck=dark] .card{background:#2a2124;color:#fff6e6;box-shadow:0 0 0 1px #fff6e666,0 3px 6px #0005}[data-deck=dark] .card.r{color:#ff7a7f}
+#hand div.hi{margin-top:-9px}#hand.mark{box-shadow:inset 0 3px var(--gold)}#hand.mark>div{transform:translateY(-4px)}
+dialog.full{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;background:#e3cfa8}dialog.full>div{max-width:520px;margin:auto;padding:0 14px max(24px,env(safe-area-inset-bottom))}dialog.full::before{position:relative;z-index:1}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:#e3cfa8;padding:12px 2px 8px}.bar h2{margin:0!important}.full section{background:var(--cream);border-radius:18px;padding:12px 14px;margin-bottom:12px}.full h3{font:400 24px/1.1 Lalezar,sans-serif;color:var(--red);margin:0 0 8px}.full h4{margin:10px 0 6px;font-size:16px}
+.sw{justify-content:space-between;padding:8px 0;border-top:1px solid #1d111318;min-height:52px;cursor:pointer}h3+.sw{border:0}.sw b{display:block;font-size:17px;line-height:1.25}.sw small{display:block;font-size:14px;line-height:1.3}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:54px;height:32px;margin:0;border-radius:16px;background:#1d111344;position:relative;transition:background .15s;cursor:pointer}.sw input::after{content:"";position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:right .15s}.sw input:checked{background:var(--red)}.sw input:checked::after{right:25px}.sw input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.pick button{background:#1d11130f;color:var(--ink);padding:8px 4px;font-size:15px}.pick button[aria-pressed=true]{box-shadow:0 0 0 3px var(--red)}.pick i{font-style:normal;pointer-events:none}.tb{display:block;height:52px;border-radius:8px;margin:0 2px 6px}.dk{display:flex;direction:ltr;justify-content:center;--w:32px;margin-bottom:8px}.dk .card+.card{margin-left:-12px}
+.col{display:grid;gap:8px}.col button{background:#1d11130f;color:var(--ink)}.col .del{color:var(--red)}
 #table::before,#table::after{content:"";position:absolute;inset-inline:0;height:22px;background:var(--sadu) center/44px 22px repeat-x}
 #table::before{top:0}#table::after{bottom:0}
 #sndb{padding:8px;width:44px;display:grid;place-items:center}
-.brand{position:absolute;inset:0;display:grid;place-items:center;font:400 min(13vw,72px)/1 Lalezar,sans-serif;color:#d6bf95;white-space:nowrap}
+.brand{position:absolute;inset:0;display:grid;place-items:center;font:400 min(13vw,72px)/1 Lalezar,sans-serif;color:var(--tname);white-space:nowrap}
 .seat{position:absolute;width:88px;text-align:center;z-index:2}
 .seat svg{width:62px;height:62px;display:block;margin:auto;border-radius:50%;border:3px solid #0003}
 .seat.on svg{border-color:var(--red);box-shadow:0 0 0 3px var(--gold)}
 .clock{position:absolute;left:50%;top:-8px;margin-left:20px;min-width:30px;height:30px;padding:0 4px;border-radius:15px;background:var(--ink);color:var(--cream);font:700 17px/30px Tajawal,sans-serif;font-style:normal;z-index:6}.clock.low{background:#e0301e}.s0 .clock{top:-6px;margin-left:34px}
 .seat b{display:block;font-size:14px;line-height:1.2;white-space:nowrap}
-.seat small{display:block;line-height:1.25;font-size:13px;color:var(--red);font-weight:700;white-space:nowrap}
+.seat small{display:block;line-height:1.25;font-size:13px;color:var(--tred);font-weight:700;white-space:nowrap}
 .s1{right:4px;top:42%;transform:translateY(-50%)}.s3{left:4px;top:42%;transform:translateY(-50%)}
 .s2{left:50%;top:26px;transform:translateX(-50%)}.s0{left:50%;bottom:24px;transform:translateX(-50%)}.s0 svg{display:none}
 .say{position:absolute;left:50%;top:-4px;transform:translate(-50%,-30%);background:var(--red);color:var(--cream);font:400 19px/1 Lalezar,sans-serif;padding:7px 12px 5px;border-radius:14px;white-space:nowrap;z-index:5}
@@ -118,7 +132,7 @@ const SP=['M12 1C9 6 2 9 2 15a5 5 0 0 0 8.500 3.500L9 23h6l-1.500-4.500A5 5 0 0 
 const SN=['سبيت','هاص','شريا','ديمن'],RK=['7','8','9','10','J','Q','K','A'],SUITC=['#1b1517','#c9141c','#1b1517','#c9141c'];
 const sv=(s,col='currentColor')=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="${col}" d="${SP[s]}"/></svg>`;
 const sLight=s=>sv(s,s&1?'#ff8a80':'#fff6e6');
-const inner=c=>`<i>${RK[c&7]}${sv(c>>3)}</i>${sv(c>>3)}`,cls=c=>`card ${(c>>3)&1?'r':''} ${(c&7)>3&&(c&7)<7?'f':''}`;
+const inner=c=>`<i>${RK[c&7]}${sv(c>>3)}</i>${sv(c>>3)}`,cls=c=>`card u${c>>3} ${(c>>3)&1?'r':''} ${(c&7)>3&&(c&7)<7?'f':''}`;
 const card=c=>`<div class="${cls(c)}" role="img" aria-label="${RK[c&7]} ${SN[c>>3]}">${inner(c)}</div>`;
 // faces: ghutra colour, beard colour, ground
 const face=(bg,cloth,check,beard,glasses)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><defs><pattern id="k${check}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${cloth}"/>${check?'<path d="M0 0h3v3H0zM3 3h3v3H3z" fill="#c9242a"/>':''}</pattern></defs><rect width="64" height="64" fill="${bg}"/><path d="M8 66q2-14 24-14t24 14z" fill="#fff"/><path d="M12 58Q8 10 32 8t20 50q-8 2-12-4H24q-4 6-12 4z" fill="url(#k${check})"/><path d="M20 27q12-6 24 0v11q0 14-12 15-12-1-12-15z" fill="#d99a6c"/><path d="M38 25q4 1 6 2v11q0 14-12 15 8-6 6-28z" fill="#c07f52"/><path d="M20 37q3 3 6 2 6-4 12 0 3 1 6-2v3q-1 13-12 14-11-1-12-14z" fill="${beard}"/><path d="M28 44q4 3 8 0" stroke="#e9b08a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23 29q3-2 6 0M35 29q3-2 6 0" stroke="${beard}" stroke-width="2" fill="none"/><circle cx="26" cy="33" r="1.800" fill="#1d1113"/><circle cx="38" cy="33" r="1.800" fill="#1d1113"/>${glasses?'<g fill="none" stroke="#1d1113" stroke-width="1.500"><circle cx="26" cy="33" r="5"/><circle cx="38" cy="33" r="5"/><path d="M31 33h2"/></g>':''}<path d="M14 22q18-10 36 0M15 26q17-10 34 0" stroke="#1d1113" stroke-width="3" fill="none"/></svg>`;
@@ -128,7 +142,8 @@ const FACE=['',face('#ffb52e','#fff',1,'#2a1712',0),face('#f2dcc0','#fffdf8',0,'
 const HINT_RANKS=2,points=()=>SERVER?RG.pts:opt.pts;            // with the server running, only ranked games count
 const myRank=()=>rankOf_(points()),canHint=()=>myRank()<HINT_RANKS;
 let paused=false,pick=null,home=false;
-let G,saidIkka=false,opt={coach:true,snd:true,voice:true,cut:false,pts:0,gain:0,w:0,l:0},tip=null,note='',due=0,timer=0,seen=-1;
+const OPT={coach:true,snd:true,fx:true,voice:true,each:true,tone:'1',cut:false,shade:true,steps:false,mark:true,pre:false,sure:false,table:'beige',deck:'plain',pts:0,gain:0,w:0,l:0};
+let G,saidIkka=false,early=null,opt={...OPT},tip=null,note='',due=0,timer=0,seen=-1;
 const store=()=>{try{localStorage.setItem('majlis-baloot-1',JSON.stringify({G:N.on?localG:G,opt}))}catch{}};
 const state=()=>({G:N.on?localG:G,opt,note});
 // Sound: browsers only allow it after a touch, and iOS may suspend it again, so every touch wakes it.
@@ -136,7 +151,7 @@ let ac=null,was=null,primed=false;
 const wake=e=>{if(!opt.snd)return;
   if(!primed&&e&&e.type!=='pointerup'&&'speechSynthesis' in window){primed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}   // iOS: the first speech must come from a touch
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
-const ring=n=>{if(opt.snd&&ac&&ac.state==='running'&&!document.hidden)try{playSound(ac,ac.destination,n)}catch{}};
+const ring=n=>{if(opt.snd&&opt.fx&&ac&&ac.state==='running'&&!document.hidden)try{playSound(ac,ac.destination,n)}catch{}};
 for(const e of ['pointerup','touchend','click','keydown'])addEventListener(e,wake,true);
 function sounds(){
   const r=G.result,now={n:G.played.length,tr:G.trick.length,hand:G.hands[0].length,say:G.say.slice(),phase:G.phase,
@@ -172,22 +187,32 @@ function draw(){
   $('table').innerHTML='<div class="brand" aria-hidden="true">أربع حراريف</div>'+[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}${N.on&&due&&G.turn===p?'<i class="clock"></i>':''}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===0&&(!SERVER||N.ranked)?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}</div>`).join('')
    +(playing?'':`<div class="up">${card(G.up)}<b>${G.bid?`${NAME[G.bid.p]}: ${G.bid.t<0?'صن':'حكم '+SN[G.bid.t]}${G.mult>1?'، '+UPS[G.mult]:''}`:G.round===1?'الدورة الأولى':'الدورة الثانية'}</b></div>`)
    +G.trick.map((x,i)=>`<div class="tr p${x.p} ${x.p===w?'win':''}"><div class="${i===G.trick.length-1&&G.played.length!==seen?'new':''}">${card(x.c)}</div></div>`).join('')
-   +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sv(G.t,G.t&1?'#c9141c':'#1b1517')+' '+SN[G.t]}${G.mult>1?`<br>${UPS[G.mult]}${G.lock?' مقفول':''}`:''}</b><br>اللمات ${G.won[0]} / ${G.won[1]}</div>`:'')
+   +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sv(G.t,G.t&1?'var(--tred)':'currentColor')+' '+SN[G.t]}${G.mult>1?`<br>${UPS[G.mult]}${G.lock?' مقفول':''}`:''}</b><br>اللمات ${G.won[0]} / ${G.won[1]}</div>`:'')
    +(G.open||openProj(G)).map((a,p)=>a.length?`<div class="fan f${p}"><b>${p?NAME[p]+': ':''}${a.map(x=>x.name).join(' و')}</b>${a.map(x=>`<div>${x.cards.slice().reverse().map(card).join('')}</div>`).join('')}</div>`:'').join('')
    +(G.phase==='sawa'?[1,2,3].map(p=>`<div class="open o${p} ${G.sawa.p===p?'who':''}">${G.hands[p].slice().sort((a,b)=>(a>>3)-(b>>3)||ord(b,G.t)-ord(a,G.t)).map(card).join('')}</div>`).join(''):'')
    +(playing?`<div class="tools">${G.turn===0&&canSawa(G)?'<button id="sawab">سوا</button>':''}${G.cut&&live()&&allTricks(G).some(T=>T.some(x=>x.p&1))?'<button class="q" id="qaidb">قيد</button>':''}</div>`:'');
   seen=G.played.length;clock();
   if($('qaidb'))$('qaidb').onclick=()=>{pick={i:-1,p:-1,type:''};if(!N.on){paused=true;clearTimeout(timer);speakQaid();return showQaid()}
     N.send({k:'hold',on:true});if(G.hold!==0)open('<h2>لحظة…</h2>','hold')};
-  if($('sawab'))$('sawab').onclick=()=>{tip=null;note='';if(N.on)return N.send({k:'claim'});claim(G);next()};
+  if($('sawab'))$('sawab').onclick=()=>opt.sure?open('<h2>تساوي؟</h2><p>بتنكشف الأوراق، ولو طلع السوا غلط وقيّدك الخصم تخسر التوزيعة.</p><div class="row"><button data-x="sawa">سوا</button><button class="alt" data-x="close">رجوع</button></div>','sure'):sawaNow();
   const L=G.phase==='play'&&G.turn===0?(G.cut?G.hands[0]:allowed()):null;
   // alternate black and red suits so neighbours are easy to tell apart
   const h=G.hands[0].slice().sort((a,b)=>(a>>3)-(b>>3)||ord(b,G.t??-1)-ord(a,G.t??-1));
-  $('hand').innerHTML=h.map(c=>`<div><button data-c="${c}" class="${cls(c)} ${L&&!L.includes(c)?'no':''} ${tip&&tip.c===c?'tip':''}" aria-label="${RK[c&7]} ${SN[c>>3]}" ${L&&L.includes(c)?'':'aria-disabled="true"'}>${inner(c)}</button></div>`).join('');
+  const suits=[...new Set(h.map(c=>c>>3))];$('hand').classList.toggle('mark',opt.mark&&mine()&&G.phase==='play');
+  $('hand').innerHTML=h.map(c=>`<div class="${opt.steps&&suits.indexOf(c>>3)%2?'hi':''}"><button data-c="${c}" class="${cls(c)} ${opt.shade&&L&&!L.includes(c)?'no':''} ${tip&&tip.c===c?'tip':''}" aria-label="${RK[c&7]} ${SN[c>>3]}" ${L&&L.includes(c)?'':'aria-disabled="true"'}>${inner(c)}</button></div>`).join('');
   drawAct();sounds();
 }
 $('sndb').onclick=()=>{opt.snd=!opt.snd;if(!opt.snd&&'speechSynthesis' in window)speechSynthesis.cancel();sndIcon();store();if(opt.snd){wake();setTimeout(()=>ring('card'),80)}};sndIcon();
 const bidName=o=>o.k==='up'?UPS[G.mult+1]+(dblOptions(G).length>2?(o.lock?' مقفول':' مفتوح'):''):o.k==='ashkal'?'أشكل':o.k==='pass'?(G.phase==='bid'&&G.bid&&G.bid.p===0?'خلّها حكم':G.phase==='dbl'||G.round===1?'بس':'ولا'):o.k==='sun'?(G.bid&&G.bid.p===0?'اقلبها صن':'صن'):`حكم ${sLight(o.s)} ${SN[o.s]}`;
+const sawaNow=()=>{tip=null;note='';if(!mine()||!canSawa(G))return;if(N.on)return N.send({k:'claim'});claim(G);next()};
+// Choosing a bid before your turn. It is used once, and a Hokum choice is dropped if someone buys first.
+const canEarly=()=>opt.pre&&G.phase==='bid'&&!G.bid&&G.turn!==0&&(7-G.dealer)%4>G.cnt,earlyOpts=()=>bidOptions({...G,turn:0});
+function takeEarly(){
+  const e=early;if(!e)return -1;
+  if(G.phase!=='bid'||e.up!==G.up||e.round!==G.round){early=null;return -1}
+  if(G.turn!==0)return -1;
+  early=null;return G.bid&&(e.k==='hokum'||G.bid.p===0)?-1:opts().findIndex(o=>o.k===e.k&&o.s===e.s);
+}
 function drawAct(){
   if(!mine()||G.phase!=='play')saidIkka=false;
   const a=$('act'),said=N.on&&G.ok.includes(0);
@@ -205,7 +230,7 @@ function drawAct(){
       +(G.manual&&G.t>=0&&!G.balSaid?'<button data-p="بلوت">بلوت</button>':'')
       +(G.t>=0&&G.tricks.length&&!G.trick.length&&!saidIkka?'<button data-p="إكه">إكه</button>':'')
       +(canDeclare()?`<div class="proj"><span>مشروعك:</span>${['سرا','خمسين','مية',...(G.t<0?['أربعمية']:[])].map(n=>`<button data-p="${n}" class="${G.proj[0].some(x=>x.name===n)?'on':''}">${n}</button>`).join('')}</div>`:'');
-  else a.innerHTML=`<p>${note||(G.phase==='redeal'?'محد اشترى، نوزّع من جديد.':G.phase==='trick'?`اللمة ${best(G.trick,G.t).p===0?'لك':'لـ '+NAME[best(G.trick,G.t).p]}.`:['done','over'].includes(G.phase)?'انتهت التوزيعة.':`${NAME[G.turn]} يفكّر…`)}</p>`;
+  else a.innerHTML=`<p>${note||(G.phase==='redeal'?'محد اشترى، نوزّع من جديد.':G.phase==='trick'?`اللمة ${best(G.trick,G.t).p===0?'لك':'لـ '+NAME[best(G.trick,G.t).p]}.`:['done','over'].includes(G.phase)?'انتهت التوزيعة.':`${NAME[G.turn]} يفكّر…`)}</p>`+(canEarly()?earlyOpts().map((o,i)=>`<button data-e="${i}" aria-pressed="${!!early&&early.k===o.k&&early.s===o.s}" class="${early&&early.k===o.k&&early.s===o.s?'go':''}">${bidName(o)}</button>`).join(''):'');
 }
 function advice(){
   if(!canHint())return;
@@ -243,7 +268,8 @@ function next(){                                              // draw, save, the
   if(G.phase==='redeal')later(()=>{again();next()},1500);
   else if(G.phase==='trick')later(()=>{endTrick(G);settle()},(openProj(G).some(a=>a.length)?4000:1300)+hold);
   else if(G.phase==='done'||G.phase==='over')later(showResult,250);
-  else if(G.turn!==0)later(()=>{
+  else if(G.turn===0){const i=takeEarly();if(i>=0)later(()=>{answer(opts()[i]);next()},350)}
+  else later(()=>{
     if(asking())answer(G.phase==='bid'?rateBids(G)[0]:rateDouble(G)[0]);else if(canSawa(G)&&(sawaOk(G)?Math.random()<.7:G.turn!==2&&Math.random()<.05))claim(G);
     else{const x=G.cut&&(G.turn&1)?cheat(G):null;play(G,x===null?rate(G)[0].c:x)}
     next()},G.phase==='dbl'?950:750);
@@ -258,7 +284,7 @@ function rankLine(){
   return `<p><b>${i>was?'ترقّيت! ':i<was?'نزل تصنيفك. ':''}تصنيفك: ${RANKS[i][0]}</b>، ${pts} نقطة (${gain>0?'زادت '+gain:gain<0?'نقصت '+-gain:'بدون تغيير'}).${n?` باقي ${n[1]-pts} على ${n[0]}.`:''}</p>`;
 }
 const dlg=$('dlg');
-function open(html,kind=''){dk=kind;$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function open(html,kind=''){dk=kind;dlg.className=kind==='set'?'full':'';$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function showResult(){
   const r=G.result,we=G.buyer%2===0,over=G.phase==='over',won=G.score[0]>G.score[1];
   const head=r.q&&!over?(r.out[0]>r.out[1]?'القيد لنا!':'القيد علينا'):r.kind==='coffee'?(won?'شربناها قهوة! فزنا بالصكة':'قهوة علينا، راحت الصكة'):over?(won?'مبروك، فزتم بالصكة!':'راحت عليكم الصكة'):r.kind==='kaboot'?(r.k===0?'كبوت لنا!':'كبوت علينا'):r.kind==='lost'?(we?'خسرنا الشراية':'خسّرناهم!'):(we?'نجحت شرايتنا':'نجحت شرايتهم');
@@ -282,12 +308,35 @@ function qaidLine(q){
   if(q.type==='sawa')return `<p>${who} ${did} السوا، والسوا طلع <b>${q.right?'غلط':'صحيح'}</b>.</p>`+mineHand;
   return `<p>${who} ${did} ${him}: <b>${FOULS[q.type]}</b> بورقة ${RK[q.card&7]} ${SN[q.card>>3]}. ${q.right?'القيد صحيح.':q.real?`القيد غلط، المخالفة كانت: ${FOULS[q.real]}.`:'القيد غلط، اللعب كان نظامي.'}</p>`+mineHand;
 }
-const settings=()=>`<label><input type="checkbox" id="coach" ${opt.coach?'checked':''}> المدرّب ينبّهني إذا لعبت ورقة ضعيفة</label>
-<label><input type="checkbox" id="voice" ${opt.voice?'checked':''}> صوت ينطق الكلام (صن، حكم، بلوت…)</label>
-${N.on?'':`<label><input type="checkbox" id="cut" ${opt.cut?'checked':''}> جلسة القطع: قطع وقيد وسوا (من التوزيعة الجاية)</label>`}`;
+// ---- settings ----
+const TABLES=[['beige','بيج'],['red','أحمر'],['green','أخضر'],['night','ليلي']],DECKS=[['plain','كلاسيك'],['four','أربع ألوان'],['dark','ليلي']],TONES=[['.65','غليظ'],['1','عادي'],['1.35','رفيع']];
+function look(){                                              // table, cards and voice follow the settings
+  document.body.dataset.table=opt.table;document.body.dataset.deck=opt.deck;VOICE.base=+opt.tone;VOICE.each=opt.each;
+}
+function settings(top=0){
+  const sw=(k,t,d='')=>`<label class="sw"><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><input type="checkbox" role="switch" id="${k}" data-o="${k}" ${opt[k]?'checked':''}></label>`;
+  const pick=(k,L,pre=()=>'')=>`<div class="pick">${L.map(([v,t])=>`<button data-set="${k}:${v}" aria-pressed="${opt[k]===v}">${pre(v)}${t}</button>`).join('')}</div>`;
+  open(`<div class="bar"><h2>الإعدادات</h2><button data-x="close">رجوع</button></div>
+<section><h3>لون الجلسة</h3>${pick('table',TABLES,v=>`<i class="tb" data-table="${v}"></i>`)}</section>
+<section><h3>شكل الورق</h3>${pick('deck',DECKS,v=>`<i class="dk" data-deck="${v}">${[15,23,31].map(card).join('')}</i>`)}</section>
+<section><h3>اللعب</h3>${sw('shade','تظليل الأوراق','تغمّق الورقة اللي ما تقدر تلعبها')}${sw('steps','رفع الأوراق حسب النوع','كل نوع بارتفاع عشان تفرّق بينهم')}${sw('mark','توضيح دورك','ترتفع أوراقك إذا وصلك الدور')}${sw('pre','تحديد الشراء مسبقًا','تختار بس أو صن أو حكم قبل ما يوصلك الدور')}${sw('sure','تأكيد السوا','يسألك قبل ما ينحسب السوا')}${sw('coach','المدرّب','ينبّهك إذا لعبت ورقة ضعيفة ضد الكمبيوتر')}${N.on?'':sw('cut','جلسة القطع','قطع وقيد وسوا، من التوزيعة الجاية')}</section>
+<section><h3>الصوت</h3>${sw('snd','كل الأصوات')}${sw('fx','المؤثرات','صوت الورق والتنبيهات')}${sw('voice','نطق الكلام','صن، حكم، بلوت…')}${sw('each','صوت مختلف لكل لاعب')}<h4>نبرة الصوت</h4>${pick('tone',TONES)}</section>
+<section><h3>حسابك</h3><div class="col"><button data-x="name">اسمك وبطاقتك</button><button data-x="rules">القوانين</button><button data-x="privacy">الخصوصية</button>${N.on?'':'<button class="del" data-x="wipe">امسح بياناتي</button>'}</div></section>`,'set');
+  dlg.scrollTop=top;
+}
+const privacy=()=>open(`<h2>الخصوصية</h2>
+<h3>اللي ينحفظ في جوالك</h3><p>اسمك، نقاطك، إعداداتك، وصكتك ضد الكمبيوتر. ما توصلنا.</p>
+<h3>إذا لعبت مع أصحابك</h3><p>الاسم اللي كتبته وأوراق الجلسة ولعبها تمر على سيرفر Firebase التابع لـ Google برقم عشوائي، بدون إيميل ولا رقم جوال. تنمسح الجلسة إذا آخر لاعب ضغط خروج، ولو انقفلت الصفحة فجأة ممكن تبقى بياناتها على السيرفر.</p>
+<h3>خدمات ثانية</h3><p>صفحة اللعبة على GitHub وخطوطها من Google، فيوصلهم عنوان الإنترنت حقك مثل أي موقع. اللعبة نفسها ما فيها إعلانات ولا تتبّع.</p>
+<button data-x="set">رجوع للإعدادات</button>`);
+const cardOf=()=>open(`<h2>بطاقتك</h2><p>${RANKS[myRank()][0]}، ${points()||0} نقطة. فزت ${SERVER?RG.wins||0:opt.w} وخسرت ${SERVER?RG.losses||0:opt.l}.</p><label for="nm" style="min-height:0">اسمك، يشوفه أصحابك في الجلسات</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}"><div class="row"><button data-r="name">احفظ</button><button class="alt" data-x="close">رجوع</button></div>`);
+function wipe(){
+  for(const k of ['majlis-baloot-1','arba-name','arba-room','arba-in'])ls.set(k,null);
+  opt={...OPT};look();sndIcon();dlg.close();setHome(true);fresh();drawHome();
+}
 function rules(){open(`<h2>كيف تلعب</h2>
 <p>أنت و${NAME[2]} ضد ${NAME[1]} و${NAME[3]}. أول فريق يوصل ${TARGET} يفوز.</p>
-${settings()}
+<button data-x="set">الإعدادات</button>
 <h3>التصنيف</h3><p>أنت ${RANKS[myRank()][0]} وعندك ${points()} نقطة. الفوز بالصكة +${WIN} والخسارة −${LOSS}.<br>${SERVER?'النقاط من "لعب التصنيف" أونلاين بس، وتلعب فيه مع اللي بنفس تصنيفك. إذا كمّل الكمبيوتر الكراسي الفاضية تصير +${HALF[0]} و −${HALF[1]}. اللي يطلع قبل النهاية تنحسب عليه خسارة.<br>':''}${RANKS.map(x=>x[0]+' '+x[1]).join('، ')}.<br>زر "انصحني" يطلع للمبتدئ والهاوي بس.</p>
 <h3>الوقت أونلاين</h3><p>لك 10 ثواني في كل دور. إذا خلصت يلعب الكمبيوتر بدالك، وإذا لعب بدالك 3 مرات ورا بعض تخرج من اللعبة ويكمّل الكمبيوتر مكانك، وما يدخل لاعب ثاني بدالك.</p>
 <h3>الشراء</h3><p>في الدورة الأولى تشتري حكم بنوع الورقة المكشوفة أو صن. في الثانية تختار أي نوع ثاني. الصن يغلب الحكم: إذا أحد اشترى حكم، كل واحد من الباقين ينسأل مرة لو يبيها صن، حتى اللي قال بس قبل. وبعدهم المشتري يختار يخلّيها حكم أو يقلبها صن.</p>
@@ -312,15 +361,20 @@ dlg.addEventListener('close',()=>{if(N.on){
   if(paused){paused=false;next();return}
   if(G.phase==='done'||G.phase==='over')later(showResult,50)});
 dlg.addEventListener('change',e=>{if(e.target.id==='rcut')N.setCut(e.target.checked);
-  if(e.target.id==='cut'){opt.cut=e.target.checked;store()}
-  if(e.target.id==='snd')$('sndb').click();
-  if(home)drawHome();
-  if(e.target.id==='voice'){opt.voice=e.target.checked;store();if(opt.voice&&opt.snd)speak('بلوت',0)}
-  if(e.target.id==='coach'){opt.coach=e.target.checked;store()}});
+  const o=e.target.dataset.o;if(!o)return;
+  opt[o]=e.target.checked;look();sndIcon();store();if(!home)draw();
+  if(o==='snd'){if(opt.snd){wake();setTimeout(()=>ring('card'),80)}else if('speechSynthesis' in window)speechSynthesis.cancel()}
+  if(o==='fx'&&opt.fx)ring('card');if(o==='voice'&&opt.voice&&opt.snd)speak('بلوت',0)});
 dlg.addEventListener('click',e=>{const qb=e.target.closest('[data-q],[data-k]');
   if(qb){if(qb.dataset.k)pick.type=qb.dataset.k;else [pick.i,pick.p]=qb.dataset.q.split(',').map(Number);return showQaid()}
   const b=e.target.closest('[data-sit],[data-r]');if(b)return roomClick(b);
+  const st=e.target.closest('[data-set]');
+  if(st){const [k,v]=st.dataset.set.split(':');opt[k]=v;look();store();if(!home)draw();settings(dlg.scrollTop);dlg.querySelector(`[data-set="${k}:${v}"]`).focus({preventScroll:true});if(k==='tone'&&opt.snd&&opt.voice)speak('حكم',0);return}
   const x=e.target.dataset.x;if(!x)return;
+  if(x==='set')return settings();if(x==='rules')return rules();if(x==='privacy')return privacy();if(x==='name')return cardOf();
+  if(x==='wipe')return open('<h2>تمسح بياناتك؟</h2><p>بيروح اسمك ونقاطك وإعداداتك وصكتك من هذا الجوال، وما ترجع.</p><div class="row"><button data-x="wipe2">امسح</button><button class="alt" data-x="set">رجوع</button></div>');
+  if(x==='wipe2')return wipe();
+  if(x==='sawa'){dlg.close();return sawaNow()}
   if(x==='qaid')dk='';
   if(N.on&&x==='qaid'){G.hold=null;N.send({k:'qaid',...pick});dlg.close();return}
   if(N.on&&(x==='deal'||x==='new')){N.send({k:'ok'});if(['done','over'].includes(G.phase))open('<h2>ننتظر الباقين…</h2><p>التوزيعة الجاية تبدأ لما الكل يجهز.</p>','wait');return}
@@ -335,6 +389,7 @@ $('hand').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;if(!b.ha
 $('act').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   const s=b.dataset.s;if(s&&N.on){note='';return N.send({k:s==='no'?'no':'ok'})}
   if(s){if(s==='count')endTrick(G);else answerSawa(G,s==='no'?0:null);note='';return settle()}
+  if(b.dataset.e){const o=earlyOpts()[+b.dataset.e];early=early&&early.k===o.k&&early.s===o.s?null:{...o,up:G.up,round:G.round};drawAct();return}
   if(!mine())return;
   if(b.dataset.p==='إكه'){tip=null;saidIkka=G.hands[0].some(c=>isIkka(G,c));note=saidIkka?'بتقول إكه، العب ورقتها.':'ما عندك إكه.';draw();return}
   if(b.dataset.p){const n=b.dataset.p;tip=null;note=(n==='بلوت'?sayBaloot(G):declare(G,n))?`اخترت ${n}.`:G.proj[0].some(x=>x.name===n)?`اخترت ${n} من قبل.`:`ما عندك ${n}.`;if(N.on&&note===`اخترت ${n}.`)N.send(n==='بلوت'?{k:'bal'}:{k:'decl',n});draw();store();return}
@@ -347,6 +402,7 @@ function show(v,names,away){                                   // a fresh view o
   if(moved)tip=null;if(note===WAIT||(moved&&v.turn===0))note='';
   if(moved&&v.miss&&v.turn===0)note=N.closes?'انتهى وقتك قبل، ولعب الكمبيوتر بدالك.':`لعب الكمبيوتر بدالك ${v.miss} من 3، وبعدها تخرج.`;
   due=v.left?Date.now()+v.left:0;G=v;names.forEach((n,i)=>NAME[i]=n+(away[i]?' (غايب)':''));$('newb').textContent='خروج';$('homeb').hidden=true;if(home)setHome(false);
+  const ei=takeEarly();if(ei>=0){G.turn=-1;note=WAIT;setTimeout(()=>{if(N.on)N.send({k:'bid',i:ei})},0)}
   draw();const end=v.phase==='done'||v.phase==='over';
   if(v.hold===0){if(dk!=='qaid'||!dlg.open){pick={i:-1,p:-1,type:''};showQaid()}return}
   if(dlg.open&&dk==='qaid'){dk='';dlg.close()}
@@ -467,8 +523,8 @@ $('home').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const k=
   else if(k==='rank'){if(SERVER)rankOpen();else open('<h2>لعب التصنيف قريب</h2><p>بتلعب أونلاين مع ناس من نفس تصنيفك وتجمع نقاط. الحين تقدر تلعب ضد الكمبيوتر، أو تسوي جلسة مع أصحابك.</p><button data-x="close">تمام</button>')}
   else if(k==='rules')rules();
   else if(k==='ranks')open(`<h2>التصنيفات</h2><table>${RANKS.map((r,i)=>`<tr><td>${i===myRank()?`<b>${r[0]} (أنت)</b>`:r[0]}</td><td>${r[1]} نقطة</td></tr>`).join('')}</table><p>عندك ${points()} نقطة. الفوز بالصكة +${WIN} والخسارة −${LOSS}.</p><button data-x="close">تمام</button>`);
-  else if(k==='set')open(`<h2>الإعدادات</h2><label><input type="checkbox" id="snd" ${opt.snd?'checked':''}> أصوات اللعبة</label>${settings()}<button data-x="close">تمام</button>`);
-  else if(k==='name')open(`<h2>بطاقتك</h2><p>${RANKS[myRank()][0]}، ${points()||0} نقطة. فزت ${SERVER?RG.wins||0:opt.w} وخسرت ${SERVER?RG.losses||0:opt.l}.</p><label for="nm" style="min-height:0">اسمك، يشوفه أصحابك في الجلسات</label><input id="nm" maxlength="12" autocomplete="nickname" value="${name}"><div class="row"><button data-r="name">احفظ</button><button class="alt" data-x="close">رجوع</button></div>`);
+  else if(k==='set')settings();
+  else if(k==='name')cardOf();
   else if(k==='share'){const url=location.origin+location.pathname,ok=()=>open(`<h2>انتسخ الرابط</h2><p>الصقه لأصحابك:</p><p dir="ltr" style="user-select:all;-webkit-user-select:all">${url}</p><button data-x="close">تمام</button>`);
     if(navigator.share)navigator.share({title:'أربع حراريف',text:'تعال نلعب بلوت',url}).catch(()=>{});else navigator.clipboard?navigator.clipboard.writeText(url).then(ok,ok):ok()}
 };
@@ -479,10 +535,11 @@ function invited(){                                            // opened from an
 }
 addEventListener('hashchange',invited);
 function start(d){
+  look();
   home=true;
   let s=d&&d.G?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('majlis-baloot-1'))}catch{}
   if(s&&s.G){G=s.G;if(!G.mult)Object.assign(G,{mult:1,lock:false,ask:[],dbl:null,taker:G.buyer}); if(!G.tricks)Object.assign(G,{tricks:[],sawa:null,cut:false}); // saves made before these rules existed
-    opt={...opt,...s.opt};sndIcon();note=s.note||'';next()}else fresh();
+    opt={...opt,...s.opt};look();sndIcon();note=s.note||'';next()}else fresh();
   if(!N.on)setHome(true);invited();
   if(SERVER&&!hashCode_()&&ls.get('arba-ranked')){rankScreen('load');RG.connect()}   // reloaded in the middle of a ranked game
 }

@@ -34,11 +34,12 @@ function soundsFor(a,b){
 const SPOKEN={'بس':'بَسّ','ولا':'وَلا','صن':'صَنّ','حكم':'حُكُم','أشكل':'أَشْكَل','دبل':'دَبَلْ','ثري':'ثْري','فور':'فور','قهوة':'قَهْوَة','سرا':'سِرا','خمسين':'خَمْسين','مية':'مِيَّة','أربعمية':'أَرْبَعْ مِيَّة','بلوت':'بَلوت','إكه':'إِكَّه','سوا':'سَوا','قيد':'قَيْد'};
 const spokenText=s=>s.replace(/!/g,'').split(' و').map(w=>SPOKEN[w]||w).join(' وْ ');
 const arabicVoice=()=>{const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));return v.find(x=>/^ar[-_](SA|001)/i.test(x.lang))||v[0]||null};
+const VOICE={base:1,each:true};                                // pitch, and whether every seat sounds different
 function speak(text,seat){                                     // false when this device has no Arabic voice
   if(!('speechSynthesis' in window))return false;
   const v=arabicVoice();if(!v)return false;
   if(speechSynthesis.pending)speechSynthesis.cancel();         // never fall behind the game
-  const u=new SpeechSynthesisUtterance(spokenText(text));u.voice=v;u.lang=v.lang;u.rate=1.1;u.pitch=[1,1.2,.75,.9][seat];
+  const u=new SpeechSynthesisUtterance(spokenText(text));u.voice=v;u.lang=v.lang;u.rate=1.1;u.pitch=VOICE.base*(VOICE.each?[1,1.2,.75,.9][seat]:1);
   speechSynthesis.speak(u);return true;
 }
 if(typeof module!=='undefined')module.exports={playSound,soundsFor};
