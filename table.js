@@ -86,7 +86,7 @@ function pending(T){
   const g=T.g,all=f=>[0,1,2,3].every(p=>!T.hum[p]||!f(p)||g.ok.includes(p)),any=()=>true;
   const wrap=(ms,f)=>({ms,run(){const ph=g.phase;f();if(T.g===g&&g.phase!==ph)g.ok=[]}});
   if(g.hold!==null)return wrap(Math.max(0,(T.holdAt||Date.now())+HOLD-Date.now()),()=>{const s=g.hold;g.hold=null;giveUp(g,s)});
-  if(g.phase==='over')return null;
+  if(g.phase==='over'||(T.one&&g.phase==='done'))return null;   // a single round ends here
   if(g.phase==='redeal')return wrap(1500,()=>nextHand(T));
   if(g.phase==='done')return wrap(all(any)?200:30000,()=>nextHand(T));
   if(g.cut&&(g.phase==='play'||g.phase==='trick')){
