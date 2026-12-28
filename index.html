@@ -845,10 +845,10 @@ function diwNews(m){
   if(m.k==='dtalk'){if(!diw.d||!diw.d.st)return;const T=diw.d.talk=diw.d.talk||[];
     if(m.gone)diw.d.talk=T.filter(t=>t.id!==m.gone);else{T.push(m.m);if(T.length>60)T.shift();if(!m.m.me&&!(dlg.open&&dk==='diw'))dUn++}
     drawTalk();if($('db')){$('db').textContent=dUn;$('db').hidden=!dUn}return}
-  const old=diw.d;if(m.d&&m.d.st&&!m.d.talk&&old&&old.code===m.d.code)m.d.talk=old.talk;
+  const fresh=!!(m.d&&m.d.talk),old=diw.d;if(m.d&&m.d.st&&!m.d.talk&&old&&old.code===m.d.code)m.d.talk=old.talk;
   if(!m.d)dUn=0;diw.d=m.d;if(m.top)diw.top=m.top;
   if(m.d&&m.d.st&&!m.d.talk&&dk==='diw'&&dlg.open)RG.pal('diw',undefined,{do:'see'});   // just let in: fetch the chat
-  drawDiw();say2('dm',m.why==='out'?'طلّعك صاحب الديوانية.':m.why==='no'?'ما انقبل طلبك.':'');
+  drawDiw();if(fresh)drawTalk();say2('dm',m.why==='out'?'طلّعك صاحب الديوانية.':m.why==='no'?'ما انقبل طلبك.':'');
 }
 function diwClick(k,b){
   const go=(o,code)=>RG.linked()?RG.pal('diw',code,o):say2('dm','انقطع الاتصال، جرّب بعد شوي.');say2('dm','');
