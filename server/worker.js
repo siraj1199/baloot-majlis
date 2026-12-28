@@ -9,6 +9,7 @@ import Backs from '../backs.js';
 import Scenes from '../scenes.js';
 import Diwaniya from './diwaniya.js';
 import Tours from './tours.js';
+import Guard from './guard.js';
 const {newTable,act,pending,view,turnLeft,kicked}=Table,{WIN,LOSS,HALF,rankOf_,cleanName}=Ranks;
 
 // Deal with cryptographic randomness, so the cards cannot be predicted.
@@ -19,11 +20,11 @@ Math.random=()=>{if(!pool||at===pool.length){pool=crypto.getRandomValues(new Uin
 const KEYS='https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 let keys=null,keysUntil=0;
 const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-async function whoIs(token,env){
+async function whoIs(token,env,guests=false){
   const [h,p,s]=String(token).split('.');if(!s)return null;
   const head=JSON.parse(new TextDecoder().decode(bytes(h))),d=JSON.parse(new TextDecoder().decode(bytes(p))),now=Date.now()/1000;
   if(head.alg!=='RS256'||d.aud!==env.PROJECT||d.iss!=='https://securetoken.google.com/'+env.PROJECT||!d.sub||!(d.exp>now)||!(d.iat<now+300))return null;
-  if(!d.firebase||d.firebase.sign_in_provider==='anonymous')return null;
+  if(!d.firebase||(!guests&&d.firebase.sign_in_provider==='anonymous'))return null;
   if(!keys||Date.now()>keysUntil||!keys.some(k=>k.kid===head.kid)){
     const r=await fetch(env.KEYS_URL||KEYS);if(!r.ok)throw new Error('keys '+r.status);
     keys=(await r.json()).keys;keysUntil=Date.now()+3600e3}
@@ -33,7 +34,13 @@ async function whoIs(token,env){
 }
 
 export default {
-  fetch(req,env){
+  async fetch(req,env){
+    if(req.method==='POST'&&new URL(req.url).pathname==='/report'){
+      if(req.headers.get('Origin')!==env.ORIGIN)return new Response('no',{status:403});
+      const say=(r,status=200)=>new Response(r,{status,headers:{'Access-Control-Allow-Origin':env.ORIGIN}});
+      let a,uid=null;try{const t=await req.text();if(t.length>6000)return say('bad',400);a=JSON.parse(t);uid=await whoIs(a.token,env,true)}catch{return say('bad',400)}
+      if(!uid)return say('who',401);
+      return say(await env.MAJLIS.get(env.MAJLIS.idFromName('main')).report(uid,req.headers.get('CF-Connecting-IP')||'',a))}
     if(req.headers.get('Upgrade')!=='websocket')return new Response('arba-harareef ok');
     if(req.headers.get('Origin')!==env.ORIGIN)return new Response('no',{status:403});
     return env.MAJLIS.get(env.MAJLIS.idFromName('main')).fetch(req);
@@ -61,7 +68,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     this.sql.exec('CREATE TABLE IF NOT EXISTS gifts(id INTEGER PRIMARY KEY,uid TEXT,name TEXT,n INTEGER)');   // not told to the receiver yet
     this.sql.exec('CREATE TABLE IF NOT EXISTS owned(uid TEXT,item TEXT,until INTEGER,PRIMARY KEY(uid,item))');
     this.sql.exec('CREATE INDEX IF NOT EXISTS best ON players(pts DESC,wins DESC)');
-    this.diwInit();this.tourInit();
+    this.diwInit();this.tourInit();this.guardInit();
     this.sql.exec('CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,data TEXT)');
     for(const r of this.sql.exec('SELECT data FROM games').toArray()){   // after a restart
       const m=JSON.parse(r.data);m.T.key=null;m.T.holdAt=Date.now();m.gone=[0,1,2,3].map(()=>Date.now());this.games.set(m.id,m);
@@ -99,6 +106,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     let uid=null;try{uid=await whoIs(a.token,this.env)}catch(e){if(String(e.message).startsWith('keys'))throw e}
     if(!uid)return c.ws.close(4003,'sign in');
     if(a.bg&&this.where.has(uid))return c.ws.close(4006,'playing');   // a page open in the background must not take over a running game
+    if(this.sql.exec('SELECT 1 FROM players WHERE uid=? AND ban>0',uid).toArray().length)return c.ws.close(4007,'banned');
     const old=this.socks.get(uid);if(old)this.drop(old,4001,'other device');
     c.uid=uid;this.socks.set(uid,c);
     const name=cleanName(a.name)||'لاعب',p=this.me(uid);
@@ -107,7 +115,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     if(!this.me(uid).code){let code;do code=this.newCode();while(this.byCode(code));
       this.sql.exec('UPDATE players SET code=? WHERE uid=?',code,uid)}
     const m=this.games.get(this.where.get(uid));
-    this.send(uid,{k:'me',...this.me(uid),playing:!!m,shop:this.env.SHOP==='on'});if(!m)this.presents(uid);
+    this.send(uid,{k:'me',...this.me(uid),playing:!!m,shop:this.env.SHOP==='on',boss:uid===this.boss?this.waiting():undefined});if(!m)this.presents(uid);
     if(m){m.gone[m.uids.indexOf(uid)]=0;this.people(m);this.changed(m)}
     if(await this.ctx.storage.getAlarm()===null)await this.ctx.storage.setAlarm(Date.now()+30000);
   }
@@ -130,6 +138,8 @@ export class Majlis extends DurableObject{                     // coins are adde
     else if(a.k==='diw')this.diw(uid,a);
     else if(a.k==='tour')this.tour(uid,a);
     else if(['add','yes','nope','unfriend','ask','no'].includes(a.k)&&typeof a.code==='string')this.pal(uid,a);
+    else if(a.k==='block'||a.k==='unblock')this.block(uid,a);
+    else if(['boss','reports','judge'].includes(a.k))this.ruled(uid,a);
     else if(['rent','open','gift'].includes(a.k))this.buy(uid,a);
     else if(a.k==='leave'&&m)this.quit(m,m.uids.indexOf(uid));
     else if(a.k==='act'&&m){
@@ -139,8 +149,8 @@ export class Majlis extends DurableObject{                     // coins are adde
 
   // ---- the best players: names and points only, never ids ----
   top(uid){
-    const mine=this.me(uid),above=n=>this.sql.exec('SELECT COUNT(*) n FROM players WHERE pts>?',n).one().n;let at=0,last=-1;
-    const list=this.sql.exec('SELECT uid,name,pts FROM players WHERE pts>0 ORDER BY pts DESC,wins DESC LIMIT 20').toArray().map((p,i)=>{
+    const mine=this.me(uid),above=n=>this.sql.exec('SELECT COUNT(*) n FROM players WHERE pts>? AND ban=0',n).one().n;let at=0,last=-1;
+    const list=this.sql.exec('SELECT uid,name,pts FROM players WHERE pts>0 AND ban=0 ORDER BY pts DESC,wins DESC LIMIT 20').toArray().map((p,i)=>{
       if(p.pts!==last){at=i+1;last=p.pts}return {at,name:p.name,pts:p.pts,me:p.uid===uid}});
     return {list,at:mine.pts?above(mine.pts)+1:0,pts:mine.pts};
   }
@@ -195,13 +205,14 @@ export class Majlis extends DurableObject{                     // coins are adde
     if(!this.socks.has(uid))return;
     const mine=this.sql.exec('SELECT p.uid,p.name,p.pts,p.code,f.st FROM friends f JOIN players p ON p.uid=f.b WHERE f.a=? AND f.st<3 ORDER BY p.name',uid).toArray();
     const ask=this.sql.exec('SELECT p.name,p.pts,p.code FROM friends f JOIN players p ON p.uid=f.a WHERE f.b=? AND f.st=0',uid).toArray(),out=({name,pts,code})=>({name,pts,code});
-    this.send(uid,{k:'friends',ask,list:mine.filter(p=>p.st===1).map(p=>({...out(p),on:this.where.has(p.uid)?2:this.socks.has(p.uid)?1:0})),sent:mine.filter(p=>p.st!==1).map(out)});
+    this.send(uid,{k:'friends',ask,list:mine.filter(p=>p.st===1).map(p=>({...out(p),on:this.where.has(p.uid)?2:this.socks.has(p.uid)?1:0})),sent:mine.filter(p=>p.st!==1).map(out),blocked:this.blocked(uid)});
   }
   pal(uid,a){
     const him=this.byCode(a.code),re=r=>this.send(uid,{k:'pal',r,name:him?him.name:''}),to=him&&him.uid;
     if(a.k==='add'){
       const t=now();let q=this.adds.get(uid);if(!q||t-q.t>3600e3)this.adds.set(uid,q={t,n:0});if(++q.n>30)return re('slow');
       if(!him)return re('none');if(to===uid)return re('self');
+      if(this.blocks(uid,to))return re('blocked');if(this.blocks(to,uid))return re('sent');   // he is not told
       const mine=this.rel(uid,to),his=this.rel(to,uid);
       if(mine===1)return re('already');
       if(his<0){                                               // he never asked me: ask him. A refusal is not told
@@ -216,7 +227,7 @@ export class Majlis extends DurableObject{                     // coins are adde
       else if(r===0)this.sql.exec('DELETE FROM friends WHERE a=? AND b=?',uid,to);
       else if(r===2)this.tie(uid,to,3)}
     else{                                                      // 'ask' him to my room, or 'no' to his invitation
-      if(this.rel(uid,to)!==1&&!this.sameDiw(uid,to))return;
+      if(this.rel(uid,to)!==1&&!this.sameDiw(uid,to))return;if(this.blocks(uid,to)||this.blocks(to,uid))return re('off');
       if(a.k==='no')return this.send(to,{k:'pal',r:a.busy?'busy':'no',name:this.me(uid).name});
       if(!/^[A-Z2-9]{5}$/.test(a.room))return;
       if(!this.socks.has(to))return re('off');if(this.where.has(to))return re('busy');
@@ -234,7 +245,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     const uid=c.uid,now=this.games.get(this.where.get(uid));this.unline(uid);
     if(now)this.quit(now,now.uids.indexOf(uid));
     for(const m of [...this.games.values()]){const s=m.uids.indexOf(uid);if(s<0)continue;m.uids[s]=null;m.names[s]='لاعب';this.changed(m)}
-    this.tourErase(uid);this.diwLeave(uid);this.sql.exec('DELETE FROM talk WHERE uid=?',uid);
+    this.guardErase(uid);this.tourErase(uid);this.diwLeave(uid);this.sql.exec('DELETE FROM talk WHERE uid=?',uid);
     for(const t of ['coins','owned','gifts'])this.sql.exec(`DELETE FROM ${t} WHERE uid=?`,uid);
     this.sql.exec('DELETE FROM friends WHERE a=? OR b=?',uid,uid);this.sql.exec('DELETE FROM players WHERE uid=?',uid);
     this.send(uid,{k:'erased'});this.drop(c,1000,'erased');
@@ -287,4 +298,4 @@ export class Majlis extends DurableObject{                     // coins are adde
     m.uids.forEach(u=>{if(this.where.get(u)===m.id)this.where.delete(u)});if(m.tour)this.tourDone(m);
   }
 }
-Object.assign(Majlis.prototype,Diwaniya,Tours);
+Object.assign(Majlis.prototype,Diwaniya,Tours,Guard);

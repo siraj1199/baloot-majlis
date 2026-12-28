@@ -1,7 +1,7 @@
 // Diwaniyas: a named group with an owner who lets people in, a member list and a chat. One per player.
 import Ranks from '../ranks.js';
-const {cleanName}=Ranks,MAX=50,TALK=60;
-const cleanTalk=t=>typeof t==='string'?t.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2060-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,100):'';
+const {cleanName,decent}=Ranks,MAX=50,TALK=60;
+const cleanTalk=t=>typeof t==='string'?decent(t.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2060-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,100)):'';
 
 export default {
   diwInit(){
@@ -21,7 +21,7 @@ export default {
     const boss=d.owner===uid,on=u=>this.where.has(u)?2:this.socks.has(u)?1:0,out=({name,pts,code})=>({name,pts,code});
     this.send(uid,{k:'diw',d:{code:d.code,name:d.name,st:1,boss,list:this.diwIn(d.code).map(p=>({...out(p),on:on(p.uid),me:p.uid===uid,boss:p.uid===d.owner})),
       ask:boss?this.diwIn(d.code,0).map(out):[],
-      talk:full?this.sql.exec('SELECT t.id,t.uid,t.text,t.at,p.name FROM talk t JOIN players p ON p.uid=t.uid WHERE t.diw=? ORDER BY t.id DESC LIMIT ?',d.code,TALK).toArray().reverse().map(t=>this.line1(t,uid,boss)):undefined},
+      talk:full?this.sql.exec('SELECT t.id,t.uid,t.text,t.at,p.name FROM talk t JOIN players p ON p.uid=t.uid WHERE t.diw=? AND t.uid NOT IN (SELECT b FROM blocks WHERE a=?) ORDER BY t.id DESC LIMIT ?',d.code,uid,TALK).toArray().reverse().map(t=>this.line1(t,uid,boss)):undefined},
       top:this.diwTop()});
   },
   line1:(t,uid,boss)=>({id:t.id,name:t.name,text:t.text,at:t.at,me:t.uid===uid,del:boss||t.uid===uid}),
@@ -38,21 +38,21 @@ export default {
       if(d)return no('in');
       const t=Date.now();let q=this.adds.get('d'+uid);if(!q||t-q.t>36e5)this.adds.set('d'+uid,q={t,n:0});if(++q.n>30)return no('slow');
       if(a.do==='new'){
-        const name=cleanName(a.name,18);if(name.length<2)return no('name');
+        const name=cleanName(a.name,18);if(name.length<2||name.includes('***'))return no('name');
         if(this.sql.exec('SELECT 1 FROM diws WHERE name=?',name).toArray().length)return no('taken');
         let code;do code=this.newCode();while(this.sql.exec('SELECT 1 FROM diws WHERE code=?',code).toArray().length);
         this.sql.exec('INSERT INTO diws(code,name,owner,at) VALUES(?,?,?,?)',code,name,uid,t);this.sql.exec('INSERT INTO members(uid,diw,st,at) VALUES(?,?,1,?)',uid,code,t);this.topAt=0;return this.diwSee(uid)}
-      const x=this.sql.exec('SELECT code,owner FROM diws WHERE code=?',String(a.code)).toArray()[0];if(!x)return no('none');
+      const x=this.sql.exec('SELECT code,owner FROM diws WHERE code=?',String(a.code)).toArray()[0];if(!x||this.blocks(x.owner,uid))return no('none');
       if(this.diwIn(x.code,0).length>=30)return no('full');
       this.sql.exec('INSERT INTO members(uid,diw,st,at) VALUES(?,?,0,?)',uid,x.code,t);this.diwSee(uid);return this.diwSee(x.owner,false)}
     if(!d)return this.diwSee(uid);
     if(a.do==='leave')return this.diwLeave(uid);
     if(d.st!==1)return;
     if(a.do==='say'){
-      const text=cleanTalk(a.text),t=Date.now();if(!text)return;if(t-(this.spoke.get(uid)||0)<1000)return no('fast');this.spoke.set(uid,t);
+      const text=cleanTalk(a.text),t=Date.now();if(!text)return;if(this.sql.exec('SELECT 1 FROM players WHERE uid=? AND mute>?',uid,t).toArray().length)return no('mute');if(t-(this.spoke.get(uid)||0)<1000)return no('fast');this.spoke.set(uid,t);
       const id=this.sql.exec('INSERT INTO talk(diw,uid,text,at) VALUES(?,?,?,?) RETURNING id',d.code,uid,text,t).one().id;
       this.sql.exec('DELETE FROM talk WHERE diw=? AND id<=(SELECT id FROM talk WHERE diw=? ORDER BY id DESC LIMIT 1 OFFSET ?)',d.code,d.code,TALK);
-      const m={id,uid,text,at:t,name:this.me(uid).name};for(const p of this.diwIn(d.code))this.send(p.uid,{k:'dtalk',m:this.line1(m,p.uid,d.owner===p.uid)});return}
+      const m={id,uid,text,at:t,name:this.me(uid).name};for(const p of this.diwIn(d.code))if(!this.blocks(p.uid,uid))this.send(p.uid,{k:'dtalk',m:this.line1(m,p.uid,d.owner===p.uid)});return}
     if(a.do==='del'){
       if(!Number.isInteger(a.id))return;const t=this.sql.exec('SELECT uid FROM talk WHERE id=? AND diw=?',a.id,d.code).toArray()[0];
       if(!t||(t.uid!==uid&&!boss))return;this.sql.exec('DELETE FROM talk WHERE id=?',a.id);for(const p of this.diwIn(d.code))this.send(p.uid,{k:'dtalk',gone:a.id});return}

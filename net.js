@@ -14,7 +14,7 @@ const fbAuth=()=>(fbLoading=fbLoading||(async()=>{            // load Firebase o
   firebase.initializeApp(FIREBASE);return firebase.auth()})().catch(e=>{fbLoading=null;throw e}));
 const fbUser=async()=>{const a=await fbAuth();return new Promise(r=>{const off=a.onAuthStateChanged(u=>{r(u);setTimeout(()=>off(),0)})})};
 
-const cleanTalk=t=>typeof t==='string'?t.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,100):'';
+const cleanTalk=t=>typeof t==='string'?decent(t.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,100)):'';
 const QUICK=['كفو 👏','يا سلام عليك','العب يا رجال','حظكم اليوم','معليش يا خوي','لحظة بس','😂😂','🔥'];   // in public rooms only these can be sent
 function makeNet(ui){
   const N={on:false,code:null,seat:-1,host:false,started:false,watching:false,open:false,one:false,back:'sadu',scene:''};
@@ -206,7 +206,7 @@ function makeNet(ui){
     for(let s=0;s<4;s++){const u=seats[s]&&seats[s].uid;if(!u)continue;
       const v=view(T.g,s);v.ack=acks[u]||0;v.left=turnLeft(T);v.miss=T.miss[s];v.outs=T.out;
       v.backs=backsFor(s);v.scene=T.scene||'';
-      v.chat=(T.chat||[]).map(m=>({i:m.i,p:(m.p-s+4)%4,n:m.n,t:m.t,me:m.u===u}));
+      v.chat=(T.chat||[]).map(m=>({i:m.i,p:(m.p-s+4)%4,n:m.n,t:m.t,me:m.u===u,u:m.u}));
       if(u===uid){lastView=v}else room.child('view/'+u).set(JSON.stringify(v)).catch(()=>{})}
     if(meta.open){const v=spectate(T.g);v.backs=backsFor(0);v.scene=T.scene||'';v.left=turnLeft(T);room.child('watch').set(JSON.stringify(v)).catch(()=>{})}
     ls.set('arba-room',JSON.stringify({code:N.code,T,acks}));

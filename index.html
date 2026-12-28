@@ -134,6 +134,7 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 .team{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #1d111318}.team>b{font:400 22px/1 Lalezar,sans-serif;color:var(--red);min-width:22px;text-align:center}.team>span,.team>button{min-height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px;font-weight:700;overflow-wrap:anywhere;text-align:center;line-height:1.2}.team>span{background:#1d111312}.team>.meh{background:var(--red);color:var(--cream)}.team>button{background:none;color:var(--ink);border:2px dashed #1d111355}.team span button{min-height:36px;padding:2px 10px;background:none;color:var(--red);font-size:18px}
 .mt{border-top:1px solid #1d111318;padding:8px 0}h3+.mt,h3+.team{border:0}.mt div{display:flex;justify-content:space-between;gap:10px;padding:3px 10px;border-radius:9px;overflow-wrap:anywhere}.mt .up1{background:#ffb52e55;font-weight:800}.mt .dn{opacity:.55}.mt small{display:block;padding:2px 10px 0;font-size:14px;color:var(--red);font-weight:700}.champ{text-align:center;background:var(--ink)!important;color:var(--gold)}.champ b{display:block;font:400 32px/1.2 Lalezar,sans-serif}.champ svg{width:64px;height:64px;fill:none;stroke:var(--gold);stroke-width:1.600;stroke-linejoin:round}
 .trio3{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px}.trio3 .one{padding:6px 4px;gap:2px;position:relative}.trio3 .one b{flex:0 1 auto;min-width:0;white-space:normal;text-align:center;font-size:21px;line-height:1.05;padding-top:3px}.trio3 .sd{background:#0004;color:var(--cream);flex-direction:column;box-shadow:none}.trio3 .sd b{font:700 16px/1.2 Tajawal,sans-serif;padding:0}.trio3 svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.trio3 i{position:absolute;top:-6px;left:-2px;min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:var(--ink);font:700 14px/23px Tajawal,sans-serif}
+.fr .dots{background:none;color:inherit;padding:6px 8px;min-width:40px;font-weight:800}#chatl button{display:inline-block;min-height:32px;padding:2px 8px;margin:0 2px -4px;font:700 13px Tajawal,sans-serif;background:none;color:var(--red)}.said{background:#1d111312;border-radius:12px;padding:8px 12px;overflow-wrap:anywhere}dialog textarea{width:100%;box-sizing:border-box;min-height:130px;font:500 17px/1.6 Tajawal,sans-serif;border:2px solid #1d111344;border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink);resize:vertical}.agree{font-size:15px;margin-top:10px}.agree button{display:inline;min-height:0;padding:0 2px;background:none;color:var(--red);text-decoration:underline;font:inherit;font-weight:700}
 dialog .quiet{display:block;margin:10px auto 0;background:none;color:var(--red);font-size:15px}
 .foot{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.foot button{position:relative;display:flex;flex-direction:column;gap:2px;padding:7px 2px 5px;font-size:15px;line-height:1.2;align-items:center;justify-content:center;background:#0004;color:var(--cream)}.foot svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:600px){.four{min-height:236px}.one{padding:3px 14px}.one b{font-size:24px}.foot button{min-height:44px;padding:4px 8px;font-size:15px}.way{padding:2px 0;min-height:0}.hm header p{font-size:15px}.hm{gap:6px;padding-top:8px;padding-bottom:8px}.hm h2{font-size:44px}.you svg{width:62px;height:62px}.you b{font-size:17px;padding:5px 11px 2px}.trio3 .one b{font-size:18px}.trio3 .sd b{font-size:15px}.ace{padding:9px 12px}.ace b{margin-top:0;font-size:25px}.a2 i,.a3 i{margin-top:6px}.ace span{font-size:14px}}
@@ -154,6 +155,7 @@ dialog .quiet{display:block;margin:10px auto 0;background:none;color:var(--red);
 <script src="prices.js"></script>
 <script src="backs.js"></script>
 <script src="scenes.js"></script>
+<script src="legal.js"></script>
 <script src="net.js"></script>
 <script src="ranked.js"></script>
 <script>
@@ -327,7 +329,7 @@ function rankLine(){
 const dlg=$('dlg');
 let stopList=null;
 function open(html,kind=''){if(stopList&&kind!=='rooms'){stopList();stopList=null}
-  dk=kind;dlg.className=['set','rooms','newroom','shop','pals','diw','tour'].includes(kind)?'full':'';$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+  dk=kind;dlg.className=['set','rooms','newroom','shop','pals','diw','tour','boss'].includes(kind)?'full':'';$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 const pointRows=r=>{const line=(n,a)=>a[0]||a[1]?`<tr><td>${n}</td><td>${a[0]}</td><td>${a[1]}</td></tr>`:'';
   return `<tr><th></th><th>لنا</th><th>لهم</th></tr>${line('أبناط الورق',r.pts)}${line('أبناط المشاريع',r.pr)}${line('بلوت',r.bl)}<tr class="t"><td>النقاط</td><td>${r.out[0]}</td><td>${r.out[1]}</td></tr>`};
 function oneResult(){                                          // the single round: whoever scored more has won it
@@ -376,15 +378,10 @@ function settings(top=0){
 <section><h3>اللعب</h3>${sw('shade','تظليل الأوراق','تغمّق الورقة اللي ما تقدر تلعبها')}${sw('steps','رفع الأوراق حسب النوع','كل نوع بارتفاع عشان تفرّق بينهم')}${sw('mark','توضيح دورك','ترتفع أوراقك إذا وصلك الدور')}${sw('pre','تحديد الشراء مسبقًا','تختار بس أو صن أو حكم قبل ما يوصلك الدور')}${sw('sure','تأكيد السوا','يسألك قبل ما ينحسب السوا')}${sw('coach','المدرّب','ينبّهك إذا لعبت ورقة ضعيفة ضد الكمبيوتر')}${N.on?'':sw('cut','جلسة القطع','قطع وقيد وسوا، من التوزيعة الجاية')}</section>
 <section><h3>الدردشة</h3>${sw('chat','رسائل الجلسة','تكتب لأصحابك وتشوف رسايلهم وأنتم تلعبون')}</section>
 <section><h3>الصوت</h3>${sw('snd','كل الأصوات')}${sw('fx','المؤثرات','صوت الورق والتنبيهات')}${sw('voice','نطق الكلام','صن، حكم، بلوت…')}${sw('each','صوت مختلف لكل لاعب')}<h4>نبرة الصوت</h4>${pick('tone',TONES)}</section>
-<section><h3>حسابك</h3><div class="col"><button data-x="name">اسمك وبطاقتك</button><button data-x="rules">القوانين</button><button data-x="privacy">الخصوصية</button>${N.on?'':'<button class="del" data-x="wipe">امسح بياناتي</button>'}</div></section>`,'set');
+<section><h3>حسابك</h3><div class="col"><button data-x="name">اسمك وبطاقتك</button><button data-x="rules">القوانين</button><button data-x="letter">راسلنا</button><button data-x="blocked">المحظورين</button><button data-x="terms">شروط الاستخدام</button><button data-x="privacy">الخصوصية</button>${RG.boss!==undefined&&!N.on?`<button data-x="cases">البلاغات (${RG.boss})</button>`:''}${N.on?'':'<button class="del" data-x="wipe">امسح بياناتي</button>'}</div></section>`,'set');
   dlg.scrollTop=top;
 }
-const privacy=()=>open(`<h2>الخصوصية</h2>
-<h3>اللي ينحفظ في جوالك</h3><p>اسمك، نقاطك، إعداداتك، وصكتك ضد الكمبيوتر. ما توصلنا.</p>
-<h3>إذا لعبت مع أصحابك</h3><p>الاسم اللي كتبته ورسائل الدردشة وأوراق الجلسة ولعبها تمر على سيرفر Firebase التابع لـ Google برقم عشوائي، بدون إيميل ولا رقم جوال. تنمسح الجلسة إذا آخر لاعب ضغط خروج، ولو انقفلت الصفحة فجأة ممكن تبقى بياناتها على السيرفر.<br>الجلسة العامة يشوف أسماءها ولعبها أي أحد يفتح قائمة الجلسات. الورق المخفي ما يطلع للمتفرجين.</p>
-<h3>إذا لعبت التصنيف</h3><p>إيميلك وكلمة السر ينحفظون في Firebase التابع لـ Google، وكلمة السر مشفّرة ما نشوفها. اسمك في اللعب ونقاطك وأصحابك ورصيد عملاتك وصكتك تنحفظ على سيرفرنا في Cloudflare. اسمك ونقاطك تطلع في لوحة الصدارة لكل اللي عندهم حساب، وإيميلك ما يشوفه أحد من اللاعبين. أصحابك اللي وافقت عليهم يشوفون اسمك ونقاطك وإذا أنت متصل، ومثلهم أعضاء ديوانيتك. رسائل الديوانية تنحفظ على سيرفرنا (آخر 60 رسالة) ويشوفها الأعضاء بس. وفي البطولات اسمك يشوفه كل اللي فيها.<br>تبي تحذف حسابك؟ من التصنيف اضغط "حذف حسابي"، ويروح إيميلك واسمك ونقاطك وعملاتك وأصحابك.</p>
-<h3>خدمات ثانية</h3><p>صفحة اللعبة على GitHub وخطوطها من Google، فيوصلهم عنوان الإنترنت حقك مثل أي موقع. اللعبة نفسها ما فيها إعلانات ولا تتبّع.</p>
-<button data-x="set">رجوع للإعدادات</button>`);
+const lawPage=k=>open(`<h2>${LEGAL[k][0]}</h2>${LEGAL[k][1]}<button data-x="set">الإعدادات</button>`);
 const cardOf=()=>open(`<h2>بطاقتك</h2><p>${RANKS[myRank()][0]}، ${points()||0} نقطة. فزت ${SERVER?RG.wins||0:opt.w} وخسرت ${SERVER?RG.losses||0:opt.l}.${RG.cups?`<br><b>كؤوس البطولات: ${RG.cups}</b>`:''}</p><label for="nm" style="min-height:0">اسمك، يشوفه أصحابك في الجلسات</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}"><div class="row"><button data-r="name">احفظ</button><button class="alt" data-x="close">رجوع</button></div>`);
 function wipe(){
   for(const k of ['majlis-baloot-1','arba-name','arba-room','arba-in'])ls.set(k,null);
@@ -436,7 +433,7 @@ dlg.addEventListener('click',e=>{const qb=e.target.closest('[data-q],[data-k]');
   const us=e.target.closest('[data-use]');if(us){const [k,v]=us.dataset.use.split(':');opt[k]=v;look();store();if(!home)draw();return shop(shopTab,dlg.scrollTop)}
   if(st){const [k,v]=st.dataset.set.split(':');opt[k]=v;if(k==='table')opt.scene='';look();store();if(!home)draw();settings(dlg.scrollTop);dlg.querySelector(`[data-set="${k}:${v}"]`).focus({preventScroll:true});if(k==='tone'&&opt.snd&&opt.voice)speak('حكم',0);return}
   const x=e.target.dataset.x;if(!x)return;
-  if(x==='set')return settings();if(x==='shop')return shop(shopTab,shopTop);if(x==='rules')return rules();if(x==='privacy')return privacy();if(x==='name')return cardOf();
+  if(x==='set')return settings();if(x==='shop')return shop(shopTab,shopTop);if(x==='rules')return rules();if(x==='privacy'||x==='terms')return lawPage(x);if(x==='letter')return letter();if(x==='blocked')return blockScreen();if(x==='cases')return openOnline('boss');if(x==='name')return cardOf();
   if(x==='wipe')return open('<h2>تمسح بياناتك؟</h2><p>بيروح اسمك ونقاطك وإعداداتك وصكتك من هذا الجوال، وما ترجع.</p><div class="row"><button data-x="wipe2">امسح</button><button class="alt" data-x="set">رجوع</button></div>');
   if(x==='wipe2')return wipe();
   if(x==='sawa'){dlg.close();return sawaNow()}
@@ -462,7 +459,7 @@ $('act').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 // ---- table talk (friends' rooms) ----
 let lastTalk=null,unread=0,talkL=[];
 function drawChat(){
-  $('chatl').innerHTML=talkL.length?talkL.map(m=>`<div class="${m.me?'me':''}"><small>${m.me?'أنت':esc(m.n)}</small><span dir="auto">${esc(m.t)}</span></div>`).join(''):`<p>ما فيه رسائل للحين. ${N.open?'في الجلسات العامة ترسل العبارات الجاهزة بس.':'اللي تكتبه يطلع لكل اللي في الجلسة.'}</p>`;
+  $('chatl').innerHTML=talkL.length?talkL.map(m=>`<div class="${m.me?'me':''}"><small>${m.me?'أنت':esc(m.n)}</small><span dir="auto">${esc(decent(m.t))}</span>${m.me?'':` <button type="button" data-i="${+m.i}" aria-label="إبلاغ عن الرسالة أو حظر صاحبها">إبلاغ</button>`}</div>`).join(''):`<p>ما فيه رسائل للحين. ${N.open?'في الجلسات العامة ترسل العبارات الجاهزة بس.':'اللي تكتبه يطلع لكل اللي في الجلسة.'}</p>`;
   $('chatl').scrollTop=1e6;
 }
 function chatBtn(){
@@ -471,7 +468,8 @@ function chatBtn(){
 }
 function chatOpen(on){$('talk').hidden=!on;$('chatb').setAttribute('aria-expanded',on);if(on){unread=0;drawChat()}else $('chati').blur();chatBtn()}
 function heard(L){                                             // messages that came with a view of the table
-  const first=lastTalk===null,now=L.filter(m=>m.i>(lastTalk||0));lastTalk=L.length?L[L.length-1].i:0;
+  const first=lastTalk===null;let now=L.filter(m=>m.i>(lastTalk||0));lastTalk=L.length?L[L.length-1].i:0;
+  const no=blk().map(x=>x.u),ok=m=>m.me||!m.u||!no.includes(m.u);L=L.filter(ok);now=now.filter(ok);
   if(now.length||first){talkL=L;if(!$('talk').hidden)drawChat()}
   if(!first&&opt.chat&&now.length){
     for(const m of now){talk[m.p]={t:m.t,till:Date.now()+5000};if(!m.me&&$('talk').hidden)unread++}
@@ -479,6 +477,7 @@ function heard(L){                                             // messages that 
   }
   chatBtn();
 }
+$('chatl').onclick=e=>{const b=e.target.closest('[data-i]'),m=b&&talkL.find(m=>m.i===+b.dataset.i);if(m){rep={kind:'room',uid:m.u,name:cleanName(m.n),text:m.t};repScreen()}};
 $('chatb').onclick=()=>chatOpen($('talk').hidden);
 $('quick').innerHTML=QUICK.map(t=>`<button type="button">${t}</button>`).join('');
 $('quick').onclick=e=>{const b=e.target.closest('button');if(b)N.chat(b.textContent)};
@@ -588,6 +587,7 @@ function roomClick(b){
   if(k==='again'){N.leave();rankScreen('find');return RG.find()}
   if(k.startsWith('k-'))return rankClick(k.slice(2));
   if(k.startsWith('p-'))return palClick(k.slice(2),b);
+  if(k.startsWith('r-'))return repClick(k.slice(2),b);
   if(k.startsWith('d-'))return diwClick(k.slice(2),b);
   if(k.startsWith('t-'))return tourClick(k.slice(2),b);
   if(k==='friends')return friends();
@@ -618,20 +618,20 @@ function left(msg){
 const FR=makeNet({show,lobby:r=>{ls.set('arba-in',r.code);if(dlg.open&&dk==='')return;lobby(r)},left,banner,hop(code){const name=cleanName(ls.get('arba-name'));N.leave();goRoom(()=>N.enter(code,name),oneRound)}});
 function banner(t){$('ban').textContent=t;$('ban').hidden=!t}
 // ---- ranked games: screens for ranked.js ----
-const RG=makeRanked({show,left,banner,screen:rankScreen,pals:()=>drawPals(),coins:m=>{drawCoins();if(m)m.k==='gifted'?gifted(m):giftDone(m)},pal:palNews,invite,diw:m=>diwNews(m),tour:m=>tourNews(m),
+const RG=makeRanked({show,left,banner,screen:rankScreen,pals:()=>drawPals(),coins:m=>{drawCoins();if(m)m.k==='gifted'?gifted(m):giftDone(m)},pal:palNews,invite,diw:m=>diwNews(m),tour:m=>tourNews(m),boss:m=>bossNews(m),banned:()=>banned(),
   enter(){                                                     // a tournament match may start while he is doing something else
     if(FR.on)FR.leave();if(N!==RG)localG=G;N=RG;paused=false;clearTimeout(timer);if(dlg.open&&dk!=='rank'){dk='';dlg.close()}}});
 let N=FR,signing='';
 function rankScreen(s,msg=''){
   if(N.on||(!(['rank',...ONLINE].includes(dk)&&dlg.open)&&!['find','sign','load'].includes(s)))return;
   paused=true;clearTimeout(timer);const m=msg?`<p class="err" role="status">${msg}</p>`:'<p id="msg" role="status"></p>',back='<button class="alt" data-x="close">رجوع</button>';
-  if(ONLINE.includes(s))return dk===s?({pals:drawPals,diw:drawDiw,tour:drawTour})[s]():SCREENS[s]();
+  if(ONLINE.includes(s))return dk===s?({pals:drawPals,diw:drawDiw,tour:drawTour,boss:()=>{}})[s]():SCREENS[s]();
   if(ONLINE.includes(dk)&&s==='home')return;
   if(s==='load')return open('<h2>لحظة…</h2><p>نتصل بالسيرفر.</p>','rank');
   if(s==='sign')return open(`<h2>ادخل بحسابك</h2><p>عشان تنحفظ نقاطك وتصنيفك، وترجع لك من أي جوال، وتضيف أصحابك.</p>${m}
 ${GOOGLE?'<div class="row"><button data-r="k-google">الدخول بحساب Google</button></div><h3>أو بالإيميل</h3>':''}<label for="em" style="min-height:0">الإيميل</label><input class="in" id="em" type="email" dir="ltr" autocomplete="email" value="${cleanMail(signing)}">
 <label for="pw" style="min-height:0">كلمة السر (6 خانات أو أكثر)</label><input class="in" id="pw" type="password" dir="ltr" autocomplete="current-password">
-<div class="row"><button data-r="k-in">دخول</button><button class="alt" data-r="k-new">حساب جديد</button></div><div class="row" style="margin-top:8px"><button class="alt" data-r="k-reset">نسيت كلمة السر</button>${back}</div>`,'rank');
+<div class="row"><button data-r="k-in">دخول</button><button class="alt" data-r="k-new">حساب جديد</button></div><div class="row" style="margin-top:8px"><button class="alt" data-r="k-reset">نسيت كلمة السر</button>${back}</div><p class="agree">إذا سويت حساب جديد فأنت موافق على <button data-x="terms">شروط الاستخدام</button> و<button data-x="privacy">الخصوصية</button>.</p>`,'rank');
   const i=myRank(),n=RANKS[i+1];
   if(s==='find'){const w=RG.waiting;return open(`<h2>ندوّر لك لاعبين…</h2>${m}<p>تصنيفك <b>${RANKS[i][0]}</b>، وتبدأ الصكة أول ما يكتملون أربعة من نفس تصنيفك. إذا ما اكتملوا خلال دقيقة، يكمّل الكمبيوتر الباقي والنقاط بالنص (+${HALF[0]} / −${HALF[1]}).</p><div class="code">${w?w.n:1} / 4</div>${w?`<p>المتصلين الحين: ${w.online}</p>`:''}<p>خل الصفحة مفتوحة.</p><div class="row"><button class="alt" data-r="k-stop">وقّف البحث</button></div>`,'rank')}
   if(s==='del')return open(`<h2>تحذف حسابك؟</h2><p>ينحذف إيميلك واسمك ونقاطك (${RG.pts} نقطة) وعملاتك (${money()}) وأصحابك نهائياً، وما نقدر نرجّعها.</p>${m}
@@ -678,12 +678,12 @@ async function rankClick(k){
 }
 // ---- friends: a list kept on our server, for people with an account ----
 let palMsg='',addCode='',lobbyMsg='';
-const PAL={none:'ما فيه لاعب بهذا الكود، تأكد منه.',self:'هذا كودك أنت، أرسله لأصحابك.',already:'هو من أصحابك من قبل.',full:'القائمة مليانة، ما نقدر نضيف أكثر.',slow:'محاولات كثيرة، جرّب بعد ساعة.'};
+const PAL={blocked:'أنت حاظره. شيل الحظر من الإعدادات أول.',none:'ما فيه لاعب بهذا الكود، تأكد منه.',self:'هذا كودك أنت، أرسله لأصحابك.',already:'هو من أصحابك من قبل.',full:'القائمة مليانة، ما نقدر نضيف أكثر.',slow:'محاولات كثيرة، جرّب بعد ساعة.'};
 const palText=m=>{const n=cleanName(m.name);return PAL[m.r]||({sent:`أرسلنا طلبك لـ ${n}. إذا وافق يطلع في قائمتك.`,friends:`صرتوا أصحاب، أنت و${n}.`,asked:`أرسلنا الدعوة لـ ${n}.`,off:`${n} مو متصل الحين، أرسل له الرابط.`,busy:`${n} يلعب الحين.`,no:`${n} ما يقدر يدخل الحين.`})[m.r]||''};
 const palCode=s=>String(s||'').toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,6);
 const openPals=()=>openOnline('pals');
 function openOnline(goal){                                            // name first (friends see it), then the account, then the list
-  const go=()=>{RG.goal=goal;if(RG.linked()&&RG.user){SCREENS[goal]();if(goal==='pals')RG.pal('friends');else RG.pal(goal,undefined,{do:'see'});if(goal==='tour')RG.pal('tour',undefined,{do:'list'})}else{rankScreen('load');RG.auth().then(()=>{if(dk!=='rank'||!dlg.open)return;if(RG.user)RG.connect();else rankScreen('sign')},()=>rankScreen('sign',WHY.load))}};
+  const go=()=>{RG.goal=goal;if(RG.linked()&&RG.user){SCREENS[goal]();if(goal==='pals')RG.pal('friends');else if(goal!=='boss')RG.pal(goal,undefined,{do:'see'});if(goal==='tour')RG.pal('tour',undefined,{do:'list'})}else{rankScreen('load');RG.auth().then(()=>{if(dk!=='rank'||!dlg.open)return;if(RG.user)RG.connect();else rankScreen('sign')},()=>rankScreen('sign',WHY.load))}};
   if(N.on)return;palMsg='';paused=true;clearTimeout(timer);
   if(cleanName(ls.get('arba-name')))return go();
   pending_=go;open('<h2>وش اسمك؟</h2><p>يشوفه أصحابك.</p><label for="nm" style="min-height:0">اسمك</label><input id="nm" maxlength="12" autocomplete="nickname"><div class="row"><button data-r="named">التالي</button><button class="alt" data-x="close">رجوع</button></div>','join');
@@ -700,8 +700,8 @@ function drawPals(){
   if($('linv'))$('linv').innerHTML=lobbyPals();
   if(!$('pl'))return;const P=RG.pals;if(!P)return $('pl').innerHTML='<p>لحظة…</p>';
   const row=(p,st,acts,on)=>`<div class="fr"><i class="o${on??0}"></i><span><b>${cleanName(p.name)}</b><small>${st}</small></span>${acts}</div>`,bt=(k,p,t,c='')=>`<button class="${c}" data-r="p-${k}" data-code="${palCode(p.code)}" aria-label="${t} ${cleanName(p.name)}">${t}</button>`,rk=p=>`${RANKS[rankOf_(+p.pts||0)][0]}، ${+p.pts||0} نقطة`;
-  $('pl').innerHTML=`${P.ask.length?`<section><h3>يبون يضيفونك</h3>${P.ask.map(p=>row(p,rk(p),bt('yes',p,'قبول')+bt('nope',p,'رفض','alt'))).join('')}</section>`:''}
-<section><h3>أصحابك${P.list.length?` (${P.list.length})`:''}</h3>${P.list.length?[...P.list].sort((a,b)=>!!b.on-!!a.on).map(p=>row(p,`${['غير متصل','متصل الحين','في صكة تصنيف'][p.on]}<br>${rk(p)}`,`<button data-r="p-gift" data-code="${palCode(p.code)}" aria-label="أهدِ ${cleanName(p.name)} عملات"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.gift}</svg></button>`+bt('drop',p,'حذف','alt'),p.on)).join('')+'<button class="wide" data-r="new">سوّ جلسة وادعهم</button>':'<p>ما عندك أصحاب للحين. أرسل كودك لصاحبك، أو اكتب كوده فوق.</p>'}</section>
+  $('pl').innerHTML=`${P.ask.length?`<section><h3>يبون يضيفونك</h3>${P.ask.map(p=>row(p,rk(p),bt('yes',p,'قبول')+bt('nope',p,'رفض','alt')+dots(p,'pals'))).join('')}</section>`:''}
+<section><h3>أصحابك${P.list.length?` (${P.list.length})`:''}</h3>${P.list.length?[...P.list].sort((a,b)=>!!b.on-!!a.on).map(p=>row(p,`${['غير متصل','متصل الحين','في صكة تصنيف'][p.on]}<br>${rk(p)}`,`<button data-r="p-gift" data-code="${palCode(p.code)}" aria-label="أهدِ ${cleanName(p.name)} عملات"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.gift}</svg></button>`+bt('drop',p,'حذف','alt')+dots(p,'pals'),p.on)).join('')+'<button class="wide" data-r="new">سوّ جلسة وادعهم</button>':'<p>ما عندك أصحاب للحين. أرسل كودك لصاحبك، أو اكتب كوده فوق.</p>'}</section>
 ${P.sent.length?`<section><h3>ننتظر موافقتهم</h3>${P.sent.map(p=>row(p,'ما رد للحين',bt('unfriend',p,'إلغاء','alt'))).join('')}</section>`:''}`;
 }
 function lobbyPals(){                                           // in my room, before it starts: call friends who are online
@@ -750,11 +750,63 @@ function palClick(k,b){
   RG.pal(k,code);                                              // yes, nope, unfriend
 }
 setInterval(()=>{if(!dlg.open||document.hidden||!RG.linked())return;const on=dk;if(on==='pals'||on==='lobby')RG.pal('friends');if(on==='diw'||on==='lobby'&&diw.d)RG.pal('diw',undefined,{do:'who'});if(on==='tour')RG.pal('tour',undefined,{do:cup?'see':'list'})},8000);
-const SCREENS={pals:()=>palsScreen(),diw:()=>diwScreen(),tour:()=>tourScreen()};
+const SCREENS={pals:()=>palsScreen(),diw:()=>diwScreen(),tour:()=>tourScreen(),boss:()=>bossScreen()};
+// ---- reports and blocking. Guests in friends' rooms are blocked on this phone only; accounts are blocked on the server ----
+const WHYS=[['abuse','سب أو كلام غير لائق'],['spam','إزعاج أو إعلانات'],['name','اسم غير لائق'],['cheat','غش في اللعب'],['other','شي ثاني']];
+let rep=null,bossCode='',cases=null;
+const blk=()=>{try{const a=JSON.parse(ls.get('arba-blk'));return Array.isArray(a)?a:[]}catch{return []}};
+const dots=(p,from)=>`<button class="dots" data-r="r-who" data-from="${from}" data-code="${palCode(p.code)}" data-n="${cleanName(p.name)}" aria-label="إبلاغ عن ${cleanName(p.name)} أو حظره">•••</button>`;
+function repScreen(msg=''){
+  const {name,text}=rep;if(!N.on){paused=true;clearTimeout(timer)}
+  open(`<h2>إبلاغ أو حظر</h2><p><b>${name}</b></p>${text?`<p class="said" dir="auto">${esc(decent(text))}</p>`:''}<h3>وش المشكلة؟</h3><div class="col">${WHYS.map(([k,t])=>`<button class="alt" data-r="r-why" data-n="${k}">${t}</button>`).join('')}</div><p class="err" id="rm" role="status">${msg}</p>
+<div class="row">${rep.kind==='room'&&!rep.uid?'':`<button data-r="r-block">احظر ${name}</button>`}<button class="alt" data-r="r-back">رجوع</button></div>`,'rep');
+}
+const inform=async o=>{const a=await fbAuth(),u=await fbUser()||(await a.signInAnonymously()).user;
+  const r=await fetch(SERVER.replace(/^ws/,'http')+'report',{method:'POST',body:JSON.stringify({token:await u.getIdToken(),...o})});return r.ok?r.text():'bad'};
+const REPNO={slow:'أرسلت كثير، جرّب بعد ساعة.',bad:'ما قدرنا نرسلها، يمكن الرسالة انحذفت.'};
+const letter=(msg='')=>{if(!N.on){paused=true;clearTimeout(timer)}open(`<h2>راسلنا</h2><p>مشكلة أو اقتراح؟ اكتبه هنا ويوصل لصاحب اللعبة.</p><label for="lt" style="min-height:0">رسالتك</label><textarea id="lt" maxlength="600"></textarea><label for="lm" style="min-height:0">إيميلك إذا تبي رد (اختياري)</label><input class="in" id="lm" type="email" dir="ltr" maxlength="80" autocomplete="email"><p class="err" id="rm" role="status">${msg}</p><div class="row"><button data-r="r-send">أرسل</button><button class="alt" data-x="close">رجوع</button></div>`,'rep')};
+function blockScreen(){
+  const S=RG.linked()&&RG.pals?RG.pals.blocked||[]:[],L=blk(),row=(n,at)=>`<div class="fr"><span><b>${cleanName(n)}</b></span><button class="alt" data-r="r-free" ${at}>شيل الحظر</button></div>`;
+  open(`<h2>المحظورين</h2><p>ما تشوف رسايلهم، واللي له حساب ما يقدر يضيفك ولا يدعوك.</p>${S.map(p=>row(p.name,`data-code="${palCode(p.code)}"`)).join('')+L.map((p,i)=>row(p.n,`data-n="${i}"`)).join('')||'<p><b>ما حظرت أحد.</b></p>'}<div class="row"><button data-x="set">الإعدادات</button></div>`,'blk');
+}
+async function repClick(k,b){
+  if(k==='who'){rep={kind:'player',code:b.dataset.code,name:cleanName(b.dataset.n),from:b.dataset.from};return repScreen()}
+  if(k==='talk'){const t=diw.d&&(diw.d.talk||[]).find(t=>t.id===+b.dataset.id);if(!t)return;rep={kind:'talk',id:t.id,name:cleanName(t.name),text:t.text,from:'diw'};return repScreen()}
+  if(k==='back'){const f=rep&&rep.from;rep=null;return f&&!N.on?openOnline(f):dlg.close()}
+  if(k==='why'){const r=rep;for(const x of dlg.querySelectorAll('[data-r=r-why]'))x.disabled=true;say2('rm','لحظة…');
+    let a='bad';try{a=await inform({kind:r.kind,why:b.dataset.n,id:r.id,code:r.code,uid:r.uid,name:r.name,text:r.text})}catch{a='net'}
+    if(rep!==r||dk!=='rep'||!dlg.open)return;
+    if(a!=='ok')return repScreen(REPNO[a]||'تأكد من النت وجرّب مرة ثانية.');
+    return open(`<h2>وصلنا بلاغك</h2><p>شكرًا لك، بنراجعه. ${r.kind==='room'&&!r.uid?'':`وتقدر تحظر ${r.name} عشان ما يوصلك منه شي.`}</p><div class="row">${r.kind==='room'&&!r.uid?'':'<button data-r="r-block">احظره</button>'}<button class="alt" data-r="r-back">تمام</button></div>`,'rep')}
+  if(k==='block'){const r=rep;
+    if(r.kind==='room'){const L=blk().filter(x=>x.u!==r.uid);L.push({u:r.uid,n:r.name});ls.set('arba-blk',JSON.stringify(L.slice(-100)));talkL=talkL.filter(m=>m.me||m.u!==r.uid);drawChat()}
+    else if(!RG.linked())return say2('rm','انقطع الاتصال، جرّب بعد شوي.');else RG.pal('block',r.code,{id:r.id});
+    return open(`<h2>انحظر ${r.name}</h2><p>ما عاد يوصلك منه شي، وما يوصله خبر إنك حظرته. تشيل الحظر من الإعدادات، ثم "المحظورين".</p><button data-r="r-back">تمام</button>`,'rep')}
+  if(k==='free'){if(b.dataset.code){RG.pal('unblock',b.dataset.code);RG.pals.blocked=RG.pals.blocked.filter(p=>p.code!==b.dataset.code)}else ls.set('arba-blk',JSON.stringify(blk().filter((_,i)=>i!==+b.dataset.n)));return blockScreen()}
+  if(k==='send'){const text=$('lt').value.trim(),mail=$('lm').value.trim();if(text.length<3)return $('lt').focus();b.disabled=true;say2('rm','لحظة…');
+    let a='net';try{a=await inform({kind:'letter',text,mail})}catch{}
+    if(dk!=='rep'||!dlg.open)return;if(a==='ok')return open('<h2>وصلتنا رسالتك</h2><p>شكرًا لك.</p><button data-x="close">تمام</button>','rep');
+    b.disabled=false;return say2('rm',REPNO[a]||'تأكد من النت وجرّب مرة ثانية.')}
+  if(k==='do'){if(!['skip','unban'].includes(b.dataset.n)&&!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟';return}return RG.pal('judge',b.dataset.code,{id:+b.dataset.id||undefined,do:b.dataset.n})}
+}
+// the owner's page: what people reported, and what to do about it
+function bossScreen(){open('<div class="bar"><h2>البلاغات</h2><button data-x="close">رجوع</button></div><p class="err" id="bm" role="status"></p><div id="bl"><p>لحظة…</p></div>','boss');if(bossCode){RG.pal('boss',bossCode);bossCode=''}else RG.pal('reports')}
+function bossNews(m){
+  if(m.k==='reports'){cases=m;RG.boss=m.all}
+  else if(m.no)return say2('bm','هذا الرابط ما يشتغل، أو انستخدم من قبل.');
+  else{RG.boss=m.n;if(m.now||dk==='boss'&&dlg.open)RG.pal('reports')}
+  bossBadge();if(dk!=='boss'||!$('bl')||m.k!=='reports')return;
+  const K={talk:'رسالة في ديوانية',player:'لاعب',room:'رسالة في جلسة',letter:'رسالة لك'},W=Object.fromEntries(WHYS),bt=(r,n,t,c='alt')=>`<button class="${c}" data-r="r-do" data-n="${n}" data-id="${+r.id}">${t}</button>`;
+  $('bl').innerHTML=(m.list.length?m.list.map(r=>`<section><h3>${K[r.kind]||''}</h3><p><b dir="auto">${esc(r.name)}</b>${r.kind==='letter'?'':`<br>${W[r.why]||''}${r.n>1?`، بلّغ عنه ${+r.n}`:''}${r.kind==='room'?'. الكلام منقول من جوال المبلّغ.':''}`}</p>${r.text?`<p class="said" dir="auto">${esc(r.text)}</p>`:''}<p><small>${new Date(+r.at).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'medium',timeStyle:'short'})}</small></p>
+<div class="amts">${bt(r,'skip',r.kind==='letter'?'قريتها':'تجاهل')}${r.kind==='talk'?bt(r,'del','احذف الرسالة'):''}${r.acct?bt(r,'mute','اكتمه أسبوع')+bt(r,'ban','أوقف حسابه',''):''}</div></section>`).join(''):'<section><p>ما فيه بلاغات ولا رسائل الحين.</p></section>')
+    +(m.out.length?`<section><h3>الموقوفين والمكتومين</h3>${m.out.map(p=>`<div class="fr"><span><b>${cleanName(p.name)}</b><small>${p.ban?'حسابه موقوف':'مكتوم في الديوانية'}</small></span><button class="alt" data-r="r-do" data-n="unban" data-code="${palCode(p.code)}">رجّعه</button></div>`).join('')}</section>`:'');
+}
+const bossBadge=()=>{if($('sb')){$('sb').textContent=RG.boss||'';$('sb').hidden=!RG.boss}};
+const banned=()=>{paused=true;clearTimeout(timer);open('<h2>حسابك موقوف</h2><p>وقفناه لأنه خالف شروط الاستخدام. إذا تشوف إنه بالغلط أو تبي تحذفه، راسلنا.</p><div class="row"><button data-x="letter">راسلنا</button><button class="alt" data-x="terms">الشروط</button></div>')};
 // ---- diwaniyas and tournaments: both live on our server, so both need the account ----
-const ONLINE=['pals','diw','tour'];
+const ONLINE=['pals','diw','tour','boss'];
 let diw={d:null,top:null},dwKey='',dUn=0,said='',linkCode='',tours=[],cup=null,cupAt=0,cupKind={teams:4,pub:true};
-const DIWNO={in:'أنت في ديوانية من قبل.',slow:'محاولات كثيرة، جرّب بعد ساعة.',name:'اكتب اسم للديوانية، حرفين أو أكثر.',taken:'الاسم هذا مأخوذ، جرّب غيره.',none:'ما فيه ديوانية بهذا الكود، تأكد منه.',full:'العدد مكتمل، ما نقدر نضيف أكثر.',fast:'شوي شوي، رسالة كل ثانية.'};
+const DIWNO={in:'أنت في ديوانية من قبل.',slow:'محاولات كثيرة، جرّب بعد ساعة.',name:'اكتب اسم للديوانية، حرفين أو أكثر.',taken:'الاسم هذا مأخوذ، جرّب غيره.',none:'ما فيه ديوانية بهذا الكود، تأكد منه.',full:'العدد مكتمل، ما نقدر نضيف أكثر.',mute:'صاحب اللعبة وقّفك عن الكلام مؤقتًا بسبب بلاغ.',fast:'شوي شوي، رسالة كل ثانية.'};
 const say2=(id,t)=>{if($(id))$(id).textContent=t};
 function shareLink(kind,code,text,id){
   const url=location.origin+location.pathname+`#${kind}-`+code;
@@ -780,11 +832,11 @@ function drawDiw(){
   const row=(p,st,acts)=>`<div class="fr"><i class="o${+p.on||0}"></i><span><b>${cleanName(p.name)}${p.me?' (أنت)':''}</b><small>${st}</small></span>${acts}</div>`,bt=(k,p,t,c='')=>`<button class="${c}" data-r="d-${k}" data-code="${palCode(p.code)}" aria-label="${t} ${cleanName(p.name)}">${t}</button>`,rk=p=>`${RANKS[rankOf_(+p.pts||0)][0]}، ${+p.pts||0} نقطة`;
   $('dask').innerHTML=d.ask.length?`<section><h3>يبون يدخلون</h3>${d.ask.map(p=>row(p,rk(p),bt('ok',p,'قبول')+bt('out',p,'رفض','alt').replace('data-code','data-sure="1" data-code'))).join('')}</section>`:'';
   $('dnum').textContent=`الأعضاء (${d.list.length})`;
-  $('dmem').innerHTML=d.list.map(p=>row(p,`${p.boss?'صاحب الديوانية، ':''}${['غير متصل','متصل الحين','يلعب الحين'][+p.on||0]}<br>${rk(p)}`,d.boss&&!p.me?bt('out',p,'طلّعه','alt'):'')).join('');
+  $('dmem').innerHTML=d.list.map(p=>row(p,`${p.boss?'صاحب الديوانية، ':''}${['غير متصل','متصل الحين','يلعب الحين'][+p.on||0]}<br>${rk(p)}`,p.me?'':(d.boss?bt('out',p,'طلّعه','alt'):'')+dots(p,'diw'))).join('');
 }
 function drawTalk(end){
   const l=$('dl');if(!l||!diw.d||dk!=='diw'||!dlg.open)return;const low=end||l.scrollHeight-l.scrollTop-l.clientHeight<60;dUn=0;
-  l.innerHTML=(diw.d.talk||[]).map(t=>`<div class="tm ${t.me?'my':''}"><b>${t.me?'أنت':cleanName(t.name)}</b>${esc(t.text)}${t.del?` <button data-r="d-del" data-id="${+t.id}" aria-label="احذف الرسالة">حذف</button>`:''}</div>`).join('')||'<p>ما فيه رسائل للحين.<br>ابدأ بالسلام.</p>';
+  l.innerHTML=(diw.d.talk||[]).map(t=>`<div class="tm ${t.me?'my':''}"><b>${t.me?'أنت':cleanName(t.name)}</b>${esc(t.text)}${t.del?` <button data-r="d-del" data-id="${+t.id}" aria-label="احذف الرسالة">حذف</button>`:''}${t.me?'':` <button data-r="r-talk" data-id="${+t.id}" aria-label="إبلاغ عن الرسالة أو حظر صاحبها">إبلاغ</button>`}</div>`).join('')||'<p>ما فيه رسائل للحين.<br>ابدأ بالسلام.</p>';
   if(low)l.scrollTop=l.scrollHeight;
 }
 function diwNews(m){
@@ -866,7 +918,7 @@ function drawHome(){                                          // four aces, one 
 <button class="you" data-g="name" aria-label="بطاقتك">${ME}<b>${RANKS[i][0]}</b></button></div>
 <div class="trio3"><button class="one sd" data-g="tour"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.tour}</svg><b>البطولات</b><i id="tb" ${cup&&!cupDone(cup)?'':'hidden'}>!</i></button><button class="one" data-g="one"><b>جولة أربع حراريف</b></button><button class="one sd" data-g="diw"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.diw}</svg><b>الديوانية</b><i id="db" ${dUn?'':'hidden'}>${dUn}</i></button></div>
 <button class="way" data-g="ranks"><span><b>${pts} نقطة</b>${n?`باقي ${n[1]-pts} على ${n[0]}`:'وصلت القمة'}</span><div><div style="width:${n?Math.round((pts-from)/(n[1]-from)*100):100}%"></div></div></button>
-<div class="foot">${[['pals','أصحابي'],['shop','المتجر'],['set','الإعدادات'],['share','شارك']].map(([k,t])=>`<button data-g="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}${k==='pals'?`<i id="pb" ${asks()?'':'hidden'}>${asks()}</i>`:''}</button>`).join('')}</div></div>`;
+<div class="foot">${[['pals','أصحابي'],['shop','المتجر'],['set','الإعدادات'],['share','شارك']].map(([k,t])=>`<button data-g="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}${k==='pals'?`<i id="pb" ${asks()?'':'hidden'}>${asks()}</i>`:k==='set'?`<i id="sb" ${RG.boss?'':'hidden'}>${RG.boss||''}</i>`:''}</button>`).join('')}</div></div>`;
 }
 function setHome(on){                                         // the computer game stands still behind the home screen
   home=on;$('home').hidden=!on;for(const e of [document.querySelector('body>header'),$('table'),$('act'),$('hand')])e.inert=on;
@@ -888,6 +940,8 @@ $('home').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const k=
     if(navigator.share)navigator.share({title:'أربع حراريف',text:'تعال نلعب بلوت',url}).catch(()=>{});else navigator.clipboard?navigator.clipboard.writeText(url).then(ok,ok):ok()}
 };
 function invited(){                                            // opened from an invitation link, or reloaded inside a room
+  if(location.hash==='#letter'&&!N.on){history.replaceState(null,'',location.pathname);return letter()}
+  const bc=(location.hash.match(/^#boss-([\w-]{16,64})$/)||[])[1];if(bc&&!N.on){bossCode=bc;history.replaceState(null,'',location.pathname);return openOnline('boss')}
   const f=(location.hash.match(/^#(?:add|diw|cup)-([A-Z2-9]{6})$/)||[])[1],to={'#a':'pals','#d':'diw','#c':'tour'}[location.hash.slice(0,2)];if(f&&!N.on){if(to==='pals')addCode=f;else linkCode=f;history.replaceState(null,'',location.pathname);return openOnline(to)}
   const c=hashCode_(),name=cleanName(ls.get('arba-name'));if(!c||N.on)return;
   paused=true;clearTimeout(timer);
