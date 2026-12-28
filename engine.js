@@ -238,92 +238,221 @@ function cheat(g){
   return pt(low(L),t)>=10&&pt(low(X),t)<4?low(X):null;
 }
 
-// ---- computer players: deal the unseen cards at random many times, play each out, average ----
-function quick(hands,p,trick,t,lock){
-  const L=legal(hands[p],trick,t,p,lock);if(L.length===1)return L[0];
-  const boss=c=>{for(let q=0;q<4;q++)if(q!==p)for(const x of hands[q])if((x>>3)===(c>>3)&&ord(x,t)>ord(c,t))return false;return true};
-  const cost=c=>pt(c,t)*2+ord(c,t)+((c>>3)===t?14:0);
-  const min=a=>a.reduce((m,c)=>cost(c)<cost(m)?c:m), max=a=>a.reduce((m,c)=>pt(c,t)>pt(m,t)?c:m);
-  if(!trick.length){
-    const B=L.filter(c=>boss(c)&&(t<0||(c>>3)===t||![1,3].some(i=>{const h=hands[(p+i)%4];
-      return !h.some(x=>(x>>3)===(c>>3))&&h.some(x=>(x>>3)===t)})));
-    return B.length?max(B):min(L);
-  }
-  const w=best(trick,t),mate=((w.p^p)&1)===0,last=trick.length===3;
-  if(mate&&(last||boss(w.c))){const N=L.filter(c=>(c>>3)!==t);return max(N.length?N:L)}
-  const W=L.filter(c=>beats(c,w.c,t));
-  if(!W.length)return min(L);
-  if(last)return W.some(c=>(c>>3)!==t)?max(W):min(W);
-  const cut=W.filter(c=>(c>>3)===t&&(trick[0].c>>3)!==t);if(cut.length)return mate?min(L):min(cut);
-  const B=W.filter(boss);return B.length&&!mate?max(B):min(L);
+// ---- computer players ----
+// Deal the unseen cards many times in ways that fit everything seen so far (who bought, who passed, what each card played gives away),
+// play each deal out, solve the last tricks exactly, and choose what wins the game most often.
+// A hand is a 32-bit mask here. All tables have one row per trump: 0 = Sun, 1..4 = the four suits.
+const B_PT=[],B_UP=[],B_COST=[],SUITM=[255,255<<8,255<<16,255<<24];
+for(let t=-1;t<4;t++){const P=new Int32Array(32),U=new Int32Array(32),C=new Int32Array(32);
+  for(let c=0;c<32;c++){P[c]=pt(c,t);C[c]=pt(c,t)*2+ord(c,t)+((c>>3)===t?14:0);for(let x=c&24;x<(c&24)+8;x++)if(ord(x,t)>ord(c,t))U[c]|=1<<x}
+  B_PT.push(P);B_UP.push(U);B_COST.push(C)}
+const bits=m=>{m-=(m>>>1)&0x55555555;m=(m&0x33333333)+((m>>>2)&0x33333333);return Math.imul((m+(m>>>4))&0x0f0f0f0f,0x01010101)>>>24};
+const lowBit=m=>31-Math.clz32(m&-m),maskOf=a=>a.reduce((m,c)=>m|1<<c,0);
+const tm=t=>t<0?0:SUITM[t];
+// w = card winning the trick so far (-1 when leading), wp = who played it
+function legalM(h,led,w,wp,t,p,lock){
+  if(w<0){if(!lock)return h;const o=h&~tm(t);return o||h}
+  const same=h&SUITM[led];
+  if(same){if(led!==t)return same;return same&B_UP[t+1][w]||same}
+  if(t<0||led===t||((wp^p)&1)===0)return h;
+  return h&tm(t)&((w>>3)===t?B_UP[t+1][w]:-1)||h;
 }
-function playout(hands,trick,turn,t,buyer,pts,won,me,lock,dbl){
-  pts=pts.slice();won=won.slice();trick=trick.slice();
+const over=(c,w,t)=>w<0||(B_UP[t+1][w]>>>c&1)===1||((c>>3)===t&&(w>>3)!==t);
+
+// Exact play of an ending with all cards known. Worth = 16 x card points + tricks, for team 0, of what is still to be played.
+const TT=1<<16,ttKey=new Int32Array(TT),ttTag=new Int32Array(TT),ttLo=new Int16Array(TT),ttHi=new Int16Array(TT);let ttGen=0;
+const SH=new Int32Array(4);let sT=0,sL=false;
+function solve(turn,n,led,w,wp,sum,a,b){                       // n = cards on the table, sum = their points
+  const P=B_PT[sT+1];let slot=0,tag=0,all=0,a0=a,b0=b;
+  if(n===0){
+    all=SH[0]|SH[1]|SH[2]|SH[3];if(!all)return 0;
+    tag=ttGen*4+turn;slot=(Math.imul(all^turn*0x51ed27,0x9e3779b1)>>>16)&(TT-1);
+    if(ttKey[slot]===all&&ttTag[slot]===tag){const lo=ttLo[slot],hi=ttHi[slot];if(lo>=b||lo===hi)return lo;if(hi<=a)return hi;if(lo>a)a=lo;if(hi<b)b=hi}
+    a0=a;b0=b}
+  const h=SH[turn],max=(turn&1)===0;let L=legalM(h,led,w,wp,sT,turn,sL),bestV=max?-1:32767;
+  const C=B_COST[sT+1],mate=n>0&&((wp^turn)&1)===0;
+  while(L){
+    let c=-1,top=-1e9;                                         // most promising first
+    for(let m=L;m;m&=m-1){const x=lowBit(m);let v;
+      if(n===0){let boss=true;for(let q=0;q<4;q++)if(q!==turn&&SH[q]&B_UP[sT+1][x]){boss=false;break}v=boss?200+P[x]:-C[x]}
+      else if(over(x,w,sT))v=n===3?100+P[x]-((x>>3)===sT?20:0):60-C[x];else v=mate?40+P[x]:-C[x];
+      if(v>top){top=v;c=x}}
+    L&=~(1<<c);
+    // a neighbour of the same value in the same hand gives the same result
+    for(let m=L&SUITM[c>>3];m;m&=m-1){const x=lowBit(m);if(P[x]!==P[c])continue;
+      const hi=B_UP[sT+1][c]&~B_UP[sT+1][x]&~(1<<x),lo=B_UP[sT+1][x]&~B_UP[sT+1][c]&~(1<<c),mid=(hi|lo),others=(SH[0]|SH[1]|SH[2]|SH[3]|(n?1<<w:0))&~h;
+      if(!(mid&others))L&=~(1<<x)}
+    SH[turn]=h&~(1<<c);const win=over(c,w,sT),nw=win?c:w,np=win?turn:wp,s=sum+P[c];let v;
+    if(n===3){const end=!(SH[0]|SH[1]|SH[2]|SH[3]),g=(np&1)===0?16*(s+(end?10:0))+1:0;v=g+solve(np,0,-1,-1,-1,0,a-g,b-g)}
+    else v=solve((turn+1)&3,n+1,n?led:c>>3,nw,np,s,a,b);
+    SH[turn]=h;
+    if(max){if(v>bestV)bestV=v;if(v>a)a=v}else{if(v<bestV)bestV=v;if(v<b)b=v}
+    if(a>=b)break;
+  }
+  if(n===0){if(ttKey[slot]!==all||ttTag[slot]!==tag){ttKey[slot]=all;ttTag[slot]=tag;ttLo[slot]=-1;ttHi[slot]=32767}
+    if(bestV<=a0)ttHi[slot]=bestV;else if(bestV>=b0)ttLo[slot]=bestV;else ttLo[slot]=ttHi[slot]=bestV}
+  return bestV;
+}
+// A sensible card with all cards known, without searching: used for the early tricks of a trial deal.
+function swift(turn,n,led,w,wp){
+  const t=sT,h=SH[turn],L=legalM(h,led,w,wp,t,turn,sL);if(!(L&(L-1)))return lowBit(L);
+  const P=B_PT[t+1],C=B_COST[t+1],U=B_UP[t+1],T=tm(t),a=(turn+1)&3,b=(turn+3)&3,mt=(turn+2)&3;
+  const boss=c=>{for(let q=0;q<4;q++)if(q!==turn&&SH[q]&U[c])return false;return true};
+  const pick=(m,f)=>{let r=-1,v=-1e9;for(;m;m&=m-1){const c=lowBit(m),x=f(c);if(x>v){v=x;r=c}}return r};
+  const cheap=c=>-C[c],rich=c=>P[c]*4-C[c]/8;
+  if(n===0){
+    let B=0,D=0;const foeT=(SH[a]|SH[b])&T;
+    for(let m=L;m;m&=m-1){const c=lowBit(m),s=SUITM[c>>3];
+      if(boss(c)){if(t<0||(c>>3)===t||!((!(SH[a]&s)&&SH[a]&T)||(!(SH[b]&s)&&SH[b]&T)))B|=1<<c}
+      else if((c>>3)!==t&&(SH[mt]&U[c])&&!(SH[a]&U[c]&&SH[b]&U[c])){const k=SH[mt]&s;for(let z=k;z;z&=z-1)if(boss(lowBit(z))){D|=1<<c;break}}}
+    if(B&T&&foeT)return pick(B&T,cheap);                       // draw trumps while they still have some
+    if(B)return pick(B&~T||B,rich);
+    if(D)return pick(D,cheap);
+    return pick(L&~T||L,cheap);
+  }
+  const mate=((wp^turn)&1)===0,last=n===3;let W=0;for(let m=L;m;m&=m-1){const c=lowBit(m);if(over(c,w,t))W|=1<<c}
+  let safe=last;                                               // nobody after me can take it from him
+  if(!safe){safe=true;for(let i=n+1,q=(turn+1)&3;i<4;i++,q=(q+1)&3)if(((q^wp)&1)===1){const l=legalM(SH[q],led,w,wp,t,q,false);for(let m=l;m;m&=m-1)if(over(lowBit(m),w,t)){safe=false;break}}}
+  if(mate&&safe){const N=L&~T||L,K=[...function*(){for(let m=N;m;m&=m-1){const c=lowBit(m);if(!(P[c]===11&&boss(c)))yield c}}()];return K.length?K.reduce((x,c)=>rich(c)>rich(x)?c:x):pick(N,rich)}
+  if(!W)return pick(L,cheap);
+  const holds=c=>{for(let i=n+1,q=(turn+1)&3;i<4;i++,q=(q+1)&3)if((q^turn)&1){const l=legalM(SH[q],led,c,turn,t,q,false);for(let m=l;m;m&=m-1)if(over(lowBit(m),c,t))return false}return true};
+  let G=0;for(let m=W;m;m&=m-1){const c=lowBit(m);if(last||holds(c))G|=1<<c}
+  if(G)return pick(G&~T||G,c=>(c>>3)===t?-C[c]:P[c]*4-ord(c,t));
+  return pick(L,cheap);
+}
+const EXACT=4;                                                 // cards per hand from which the ending is solved
+// Finish a deal: returns team 0's worth (16 x points + tricks) of everything still to be played, this trick included.
+function finishOff(H,trick,turn,t,lock,exact=EXACT){
+  sT=t;sL=lock;SH.set(H);let n=trick.length,led=-1,w=-1,wp=-1,sum=0,got=0;const P=B_PT[t+1];
+  for(const x of trick){if(w<0)led=x.c>>3;if(over(x.c,w,t)){w=x.c;wp=x.p}sum+=P[x.c]}
   for(;;){
-    if(trick.length===4){
-      const w=best(trick,t);let s=0;for(const x of trick)s+=pt(x.c,t);
-      const end=!hands[0].length&&!hands[1].length&&!hands[2].length&&!hands[3].length;
-      pts[w.p&1]+=s+(end?10:0);won[w.p&1]++;trick=[];turn=w.p;if(end)break;
-    }
-    const c=quick(hands,turn,trick,t,lock),h=hands[turn];h.splice(h.indexOf(c),1);trick.push({p:turn,c});turn=(turn+1)%4;
-  }
-  const m=me&1,b=buyer&1,T=pts[0]+pts[1];let d=pts[m]-pts[1-m];
-  if(!won[0]||!won[1])d=(won[m]?1:-1)*T*(dbl?.9:1.6);      // kaboot is never doubled, so it pays less than a doubled win
-  else if(dbl)d=d*.2+(d>0?T:-T);else if(pts[b]<pts[1-b])d=b===m?-T:T;
-  return d;
+    if(n===4){const end=!(SH[0]|SH[1]|SH[2]|SH[3]);if((wp&1)===0)got+=16*(sum+(end?10:0))+1;if(end)return got;turn=wp;n=sum=0;led=w=wp=-1}
+    if(bits(SH[turn])<=exact){ttGen=(ttGen+1)&0xffffff;return got+solve(turn,n,led,w,wp,sum,-1,32767)}
+    const c=swift(turn,n,led,w,wp);SH[turn]&=~(1<<c);if(n===0)led=c>>3;if(over(c,w,t)){w=c;wp=turn}sum+=P[c];n++;turn=(turn+1)&3}
 }
-function sample(g,me){                                        // uses only what seat `me` may know
-  const mine=g.hands[me],known=!g.played.includes(g.up)&&g.taker!==me;
-  const pool=[];for(let c=0;c<32;c++)if(!mine.includes(c)&&!g.played.includes(c)&&!(known&&c===g.up))pool.push(c);
-  for(let tr=0;;tr++){
-    shuffle(pool);const H=[[],[],[],[]];H[me]=mine.slice();if(known)H[g.taker].push(g.up);
-    const need=g.hands.map((h,p)=>h.length-H[p].length),can=c=>[0,1,2,3].filter(p=>tr>30||!g.voids[p][c>>3]);
-    const order=pool.map(c=>[can(c).length,c]).sort((a,b)=>a[0]-b[0]);let ok=true;
-    for(const [,c] of order){const f=can(c).filter(p=>need[p]>0);if(!f.length){ok=false;break}
-      let r=Math.random()*f.reduce((s,p)=>s+need[p],0),q=f[0];for(const p of f){q=p;r-=need[p];if(r<0)break}
-      H[q].push(c);need[q]--}
-    if(ok)return H;
-  }
+// How good is this score for team m, 0..1: being ahead counts for more the closer the end is.
+function standing(a,b){
+  if(Math.max(a,b)>=TARGET&&a!==b)return a>b?1:0;
+  return 1/(1+Math.exp(-(a-b)/(9+.24*(TARGET-Math.min(TARGET,Math.max(a,b))))));
 }
-function rate(g,n=70){
+// Value of a finished deal for the side of `me`. x = {t,buyer,mult,pr,dp,bl}: projects (plain and doubled) and baloot by team.
+function payoff(g,x,pts0,won0,me){
+  const t=x.t,m=me&1,b=x.buyer&1,d=1-b,all=t<0?130:162,full=t<0?26:16,mul=t<0?5:10,P=[pts0,all-pts0],o=[0,0],bl=[x.bl[0],x.bl[1]];
+  const k=won0===8?0:won0===0?1:-1;if(k>=0)bl[1-k]=0;
+  const T=[P[0]+x.pr[0]+bl[0],P[1]+x.pr[1]+bl[1]];
+  if(x.mult>1){const raiser=x.mult%2?b:d,w=k>=0?k:T[0]===T[1]?1-raiser:T[0]>T[1]?0:1;
+    o[w]=x.mult===5?TARGET:k>=0?(t<0?44:25)+x.pr[k]/mul:(t<0?full*2:HOKUM_X[x.mult])+(x.dp[0]+x.dp[1])/mul}
+  else if(k>=0)o[k]=(t<0?44:25)+x.pr[k]/mul;
+  else if(T[b]<T[d])o[d]=full+(x.pr[0]+x.pr[1])/mul;
+  else{o[d]=toGame(P[d],t);o[b]=full-o[d];o[0]+=x.pr[0]/mul;o[1]+=x.pr[1]/mul}
+  o[0]+=bl[0]/10;o[1]+=bl[1]/10;
+  return 400*(standing(g.score[m]+o[m],g.score[1-m]+o[1-m])-standing(g.score[m],g.score[1-m]))+(P[m]-P[1-m])*.012;
+}
+// ---- what seat `me` knows ----
+// must: cards known to be in a hand. no: cards that cannot be there. hint: [seat, mask, factor], deals where that seat holds any of the mask count less.
+function clues(g,me){
+  const must=[0,0,0,0],no=[0,0,0,0],hint=[],t=g.t,done=allTricks(g);
+  if(!g.played.includes(g.up)&&g.taker!==me)must[g.taker]|=1<<g.up;
+  if(g.projTeam>=0)for(let p=0;p<4;p++)if(p!==me&&(p&1)===g.projTeam&&g.hands[p].length<=6)
+    for(const x of g.proj[p])for(const c of x.cards)if(!g.played.includes(c))must[p]|=1<<c;
+  for(let p=0;p<4;p++)for(let s=0;s<4;s++)if(g.voids[p][s])no[p]|=SUITM[s];
+  for(const T of done){let w=-1,wp=-1;const led=T[0].c>>3;
+    for(let i=0;i<T.length;i++){const {p,c}=T[i],s=c>>3,P=B_PT[t+1];
+      if(p!==me&&i>0){
+        const foe=((wp^p)&1)===1,win=over(c,w,t);
+        if(!g.cut||!byFoe(p,me)){                              // the rules themselves: did not go over, or did not ruff
+          if(led===t&&s===t&&!win)no[p]|=B_UP[t+1][w];
+          if(t>=0&&led!==t&&s!==led&&foe&&!win)no[p]|=tm(t)&((w>>3)===t?B_UP[t+1][w]:-1)}
+        if(s===led&&!win){let less=0,more=0;for(let x=s*8;x<s*8+8;x++){if(P[x]<P[c])less|=1<<x;if(P[x]>P[c])more|=1<<x}
+          if(foe&&P[c]>=3)hint.push([p,less,P[c]>=10?.12:.45]);  // nobody gives points to the other side for nothing
+          if(!foe&&i===3&&P[c]<4)hint.push([p,more&~aceOf(s,t),.55])}
+        if(foe&&i===3&&!win){let v=0;for(const y of T)v+=P[y.c];if(v>=10&&s===led)hint.push([p,SUITM[s]&B_UP[t+1][w]&((w>>3)===led?-1:0),.15])}   // he was last and let it go
+      }
+      if(over(c,w,t)){w=c;wp=p}}}
+  return {must,no,hint};
+}
+const byFoe=(p,me)=>((p^me)&1)===1,aceOf=(s,t)=>s===t?0:1<<(s*8+7);
+// How well a full hand fits what its owner said while buying.
+function fits(g,H,played,me,x){
+  let f=1;
+  for(let p=0;p<4;p++){if(p===me)continue;const h=H[p]|played[p];
+    if(p===x.buyer){
+      if(x.t>=0){const T=h&tm(x.t),n=bits(T),J=T>>>(x.t*8+4)&1,N=T>>>(x.t*8+2)&1;f*=[.02,.05,.2,.6,1,1,1,1,1][n]*(J?1:N?.6:.25)}
+      else{const a=bits(h&0x80808080),z=bits(h&0x08080808);f*=[.12,.4,.8,1,1][a]*(z?1:.7)}}
+    else{const a=bits(h&0x80808080);if(a>=3&&!(x.t<0&&((p^x.buyer)&1)===0))f*=.45;
+      if(x.t>=0&&(g.up>>3)===x.t){const T=h&tm(x.t);if(bits(T)>=4&&T>>>(x.t*8+4)&1)f*=.35}}
+    if(p===x.dbl){f*=x.t>=0?[.1,.3,.7,1,1,1,1,1,1][bits(h&tm(x.t))]:1}
+    if(x.said&&x.said[p]!==undefined){const z=x.said[p];if(z>0){let ok=false;for(const y of projects(listOf(h),x.t))if(y.val===z)ok=true;if(!ok)f*=.03}}}
+  return f;
+}
+const listOf=m=>{const a=[];for(;m;m&=m-1)a.push(lowBit(m));return a};
+// n deals of the unseen cards. size = cards each seat still holds, want = weight function
+function deals(me,mine,seen,size,cl,want,n){
+  const pool=[];let fixed=0;for(let p=0;p<4;p++)if(p!==me)fixed|=cl.must[p];
+  for(let c=0;c<32;c++)if(!((mine|seen|fixed)>>>c&1))pool.push(c);
+  const D=[],W=[];let sum=0;const m=n*4;
+  for(let i=0,tr=0;i<m&&tr<m*6;tr++){
+    const H=[cl.must[0],cl.must[1],cl.must[2],cl.must[3]];H[me]=mine;const need=size.map((k,p)=>p===me?0:k-bits(H[p]));
+    shuffle(pool);const relax=tr>m*4,can=c=>{let k=0,r=0;for(let p=0;p<4;p++)if(p!==me&&(relax||!(cl.no[p]>>>c&1))){k++;r|=1<<p}return [k,r,c]};
+    const O=pool.map(can).sort((a,b)=>a[0]-b[0]);let ok=true;
+    for(const [,r,c] of O){let tot=0;for(let p=0;p<4;p++)if(r>>p&1)tot+=need[p];if(tot<=0){ok=false;break}
+      let z=Math.random()*tot,q=-1;for(let p=0;p<4;p++)if(r>>p&1&&need[p]>0){q=p;z-=need[p];if(z<0)break}H[q]|=1<<c;need[q]--}
+    if(!ok)continue;i++;
+    let w=want(H);for(const [p,k,f] of cl.hint)if(H[p]&k)w*=f;w=Math.max(w,1e-6);D.push(H);W.push(w);sum+=w}
+  const out=[];let u=Math.random()/n,acc=0,k=0;                // keep n of them, in proportion to their weight
+  for(let i=0;i<D.length&&out.length<n;i++){acc+=W[i]/sum;while(u<acc&&out.length<n){out.push(D[i]);u+=1/n}}
+  return out;
+}
+function dealInfo(g,me){                                       // projects and baloot, as far as `me` has heard
+  const x={t:g.t,buyer:g.buyer,mult:g.mult,dbl:g.dbl,pr:[0,0],dp:[0,0],bl:[0,0],said:null},k=allTricks(g);
+  if(g.proj&&g.projTeam>=0&&(g.tricks.length>0||(me&1)===g.projTeam&&g.proj[me].length))
+    g.proj.forEach((a,p)=>{if((p&1)===g.projTeam&&(g.tricks.length>0||p===me))for(const y of a){x.pr[p&1]+=y.val;x.dp[p&1]+=y.val*(y.val<100?2:1)}});
+  if(g.baloot>=0&&(g.baloot===me||!g.hands[g.baloot].some(c=>c===g.t*8+5||c===g.t*8+6))&&balCounts(g))x.bl[g.baloot&1]=20;
+  if(g.proj&&g.played.length&&g.played.length<16)x.said=g.proj.map((a,p)=>p!==me&&g.hands[p].length<8&&a.length&&(p&1)!==g.projTeam?a[0].val:undefined);
+  return x;
+}
+function rate(g,n=60){
   const p=g.turn,L=legal(g.hands[p],g.trick,g.t,p,g.lock);if(L.length===1)return[{c:L[0],v:0}];
+  const mine=maskOf(g.hands[p]),seen=maskOf(g.played),x=dealInfo(g,p),played=[0,0,0,0];for(const T of allTricks(g))for(const y of T)played[y.p]|=1<<y.c;
+  const left=g.hands[p].length,ex=left<=5?5:EXACT,D=deals(p,mine,seen,g.hands.map(h=>h.length),clues(g,p),H=>fits(g,H,played,p,x),left<=3?n:left<=5?Math.ceil(n*.8):n);
   const sum=L.map(()=>0);
-  for(let i=0;i<n;i++){const H=sample(g,p);
-    L.forEach((c,j)=>{const h=H.map(x=>x.slice());h[p].splice(h[p].indexOf(c),1);
-      sum[j]+=playout(h,[...g.trick,{p,c}],(p+1)%4,g.t,g.buyer,g.pts,g.won,p,g.lock,g.mult>1)})}
-  return L.map((c,j)=>({c,v:sum[j]/n})).sort((a,b)=>b.v-a.v);
+  for(const H of D)L.forEach((c,j)=>{const h=H.slice();h[p]&=~(1<<c);
+    const v=finishOff(h,[...g.trick,{p,c}],(p+1)%4,g.t,g.lock,ex);sum[j]+=payoff(g,x,g.pts[0]+(v>>4),g.won[0]+(v&15),p)});
+  return L.map((c,j)=>({c,v:sum[j]/D.length-B_COST[g.t+1][c]*.004})).sort((a,b)=>b.v-a.v);
 }
-function rateBids(g,n=90){
-  const p=g.turn,own=!!g.bid&&g.bid.p===p,out=own?[]:[{k:'pass',v:0}];
-  for(const o of bidOptions(g)){if(o.k==='pass'&&!own)continue;
-    const t=o.k==='hokum'?o.s:o.k==='pass'?g.bid.t:-1,to=o.k==='ashkal'?(p+2)%4:p;let s=0;
-    for(let i=0;i<n;i++){const d=shuffle([...Array(32).keys()].filter(c=>c!==g.up&&!g.hands[p].includes(c)));
-      const H=[0,1,2,3].map(q=>{const h=q===p?g.hands[p].slice():[];if(q===to)h.push(g.up);return h.concat(d.splice(0,8-h.length))});
-      s+=playout(H,[],(g.dealer+1)%4,t,p,[0,0],[0,0],p)}
-    // Sun is worth more per point; if someone already bought Hokum, demand a stronger hand to take over.
-    out.push({...o,v:s/n*(t<0?1.4:1)-(g.bid&&!own?60:t<0?20:0)});
-  }
+// Average result of playing the hand in trump t bought by `buyer`, the face-up card going to `to`.
+function tryBuy(g,me,t,buyer,to,n,mult=1,lock=false,dbl=null){
+  const mine=maskOf(g.hands[me])|(to===me?1<<g.up:0),cl={must:[0,0,0,0],no:[0,0,0,0],hint:[]};if(to!==me)cl.must[to]=1<<g.up;
+  const x={t,buyer,mult,dbl,pr:[0,0],dp:[0,0],bl:[0,0]},none=[0,0,0,0],size=[8,8,8,8];
+  // my own three last cards are unknown too: give them out first
+  const pool=[];for(let c=0;c<32;c++)if(!((mine|1<<g.up)>>>c&1))pool.push(c);
+  let sum=0,won=0,was=0,k=0;const m=n*3,A=[],W=[];let tot=0;
+  for(let i=0;i<m;i++){shuffle(pool);const H=cl.must.slice();H[me]=mine;let j=0;for(let p=0;p<4;p++)for(let z=bits(H[p]);z<8;z++)H[p]|=1<<pool[j++];
+    const w=Math.max(fits(g,H,none,me,x),1e-6);A.push(H);W.push(w);tot+=w}
+  let u=Math.random()/n,acc=0;
+  for(let i=0;i<m&&k<n;i++){acc+=W[i]/tot;while(u<acc&&k<n){u+=1/n;k++;const H=A[i],y={...x,pr:[0,0],dp:[0,0],bl:[0,0]};
+    let top=null;const pj=H.map(h=>projects(listOf(h),t));for(let q=1;q<=4;q++){const p=(g.dealer+q)%4,z=pj[p][0];if(z&&(!top||z.val>top.z.val||(z.val===top.z.val&&z.top>top.z.top)))top={p,z}}
+    if(top)pj.forEach((a,p)=>{if((p&1)===(top.p&1))for(const z of a){y.pr[p&1]+=z.val;y.dp[p&1]+=z.val*(z.val<100?2:1)}});
+    if(t>=0)for(let p=0;p<4;p++)if((H[p]>>>(t*8+5)&3)===3)y.bl[p&1]=20;
+    const v=finishOff(H,[],(g.dealer+1)%4,t,lock),r=payoff(g,y,v>>4,v&15,me);sum+=r;if(r>0)won++;if(mult>1)was+=payoff(g,{...y,mult:mult-1},v>>4,v&15,me)}}
+  return {v:sum/n,w:won/n,was:was/n};
+}
+const TUNE={hok1:-2,hok2:-6,sun:4,over:6,dbl:3};                     // what passing is worth, found by letting the computer play itself
+function rateBids(g,n=60){
+  const p=g.turn,own=!!g.bid&&g.bid.p===p,out=[];
+  for(const o of bidOptions(g)){
+    if(o.k==='pass'){out.push({...o,v:g.bid?tryBuy(g,p,g.bid.t,g.bid.p,g.bid.to,n).v:0});continue}
+    const t=o.k==='hokum'?o.s:-1,r=tryBuy(g,p,t,p,o.k==='ashkal'?(p+2)%4:p,n).v;
+    out.push({...o,v:r-(g.bid?own?1:TUNE.over:t<0?TUNE.sun:g.round===1?TUNE.hok1:TUNE.hok2)})}
   return out.sort((a,b)=>b.v-a.v);
 }
-// Chance of winning the hand from the first five cards, assuming the others had a reason for what they said.
-function winChance(g,n=120){
-  const p=g.turn,t=g.t,b=g.buyer,H0=g.hands[p];let w=0;
-  const tr=h=>h.filter(c=>(c>>3)===t),top=h=>tr(h).some(c=>TR_ORD[c&7]>5);
-  for(let i=0;i<n;i++){let H;
-    for(let k=0;k<40;k++){const d=shuffle([...Array(32).keys()].filter(c=>c!==g.up&&!H0.includes(c)));
-      H=[0,1,2,3].map(q=>{const h=q===p?H0.slice():[];if(q===g.taker)h.push(g.up);return h.concat(d.splice(0,8-h.length))});
-      if(t<0||((p===b||(tr(H[b]).length>2&&top(H[b])))&&(g.dbl===null||g.dbl===p||tr(H[g.dbl]).length>2)))break}
-    if(playout(H,[],(g.dealer+1)%4,t,b,[0,0],[0,0],p,false,true)>0)w++}
-  return w/n;
+// Doubling: is the hand worth more to my side at the higher price? The adviser wants a clear margin (NEED).
+const NEED=6;
+function rateDouble(g,n=100,need=TUNE.dbl){
+  const many=g.t>=0&&g.hands[g.turn].filter(c=>(c>>3)===g.t).length>1,O=dblOptions(g);
+  const r=tryBuy(g,g.turn,g.t,g.buyer,g.taker,n,g.mult+1,false,g.dbl),v=r.v-r.was-need;
+  return O.map(o=>({...o,v:o.k==='pass'?0:v-(O.length>2&&o.lock!==many?.001:0)})).sort((a,b)=>b.v-a.v);   // close it when holding trumps to cut with
 }
-// Minimum chance needed per level. The coach is strict; computer players are bolder so doubling actually happens.
-const NEED=[0,0,.55,.62,.7,.85], BOLD=[0,0,.4,.58,.66,.82];
-function rateDouble(g,n,need=BOLD){
-  const w=winChance(g,n),many=g.t>=0&&g.hands[g.turn].filter(c=>(c>>3)===g.t).length>1;
-  const O=dblOptions(g).map(o=>({...o,v:o.k==='pass'?0:w-need[g.mult+1]-(O2(g)&&o.lock!==many?.001:0)}));
-  return O.sort((a,b)=>b.v-a.v);
-}
-const O2=g=>dblOptions(g).length>2;                          // open/closed choice: close it when holding trumps to cut with
 function why(g,c){                                            // short coaching reason, from visible cards only
   const p=g.turn,h=g.hands[p],t=g.t,L=legal(h,g.trick,t,p,g.lock);
   if(L.length===1)return 'هذي الورقة الوحيدة المسموحة لك.';
@@ -338,4 +467,4 @@ function why(g,c){                                            // short coaching 
   if(win)return g.trick.length===3?'أنت آخر واحد يلعب، واللمة مضمونة لك.':boss?'أكبر ورقة باقية في نوعها.':'تتقدّم على اللمة وتضغط على اللي بعدك.';
   return pt(c,t)?'أقل خسارة ممكنة في هذي اللمة.':'ما تقدر تاخذ اللمة، ارمِ ورقة ما لها قيمة.';
 }
-if(typeof module!=='undefined')module.exports={giveUp,isIkka,openProj,FOULS,allTricks,answerSawa,bidOptions,byHand,canSawa,cheat,claim,dblOptions,deal,declare,doBid,doDouble,endTrick,findFoul,foul,legal,newGame,play,projects,pt,qaid,rate,rateBids,rateDouble,sawaOk,sayBaloot,score,shuffle,toGame,why};
+if(typeof module!=='undefined')module.exports={giveUp,isIkka,openProj,FOULS,allTricks,answerSawa,bidOptions,byHand,canSawa,cheat,claim,dblOptions,deal,declare,doBid,doDouble,endTrick,findFoul,foul,legal,newGame,play,projects,pt,qaid,rate,rateBids,rateDouble,sawaOk,sayBaloot,score,TUNE,standing,shuffle,toGame,why};

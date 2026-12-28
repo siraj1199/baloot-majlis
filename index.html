@@ -291,7 +291,7 @@ function choose(c){
   if(!mine()||G.phase!=='play'||!(G.cut||allowed().includes(c)))return;
   note='';
   if(opt.coach&&!tip&&allowed().includes(c)){const r=rate(G,160),m=r.find(x=>x.c===c);
-    if(r[0].v-m.v>14)note=`المدرّب: كان الأفضل ${RK[r[0].c&7]} ${SN[r[0].c>>3]}. ${why(G,r[0].c)}`}
+    if(r[0].v-m.v>8)note=`المدرّب: كان الأفضل ${RK[r[0].c&7]} ${SN[r[0].c>>3]}. ${why(G,r[0].c)}`}
   if(saidIkka&&!isIkka(G,c))note='ما انقالت إكه، لأن هذي مو أكبر ورقة باقية.';
   const i=saidIkka?1:0;saidIkka=false;tip=null;play(G,c,!!i);if(N.on){due=0;draw();N.send({k:'play',c,i});return}
   next();
@@ -866,7 +866,7 @@ function newsClick(k,b){
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
 // A phone may keep an old copy of the page, most of all when it is opened from its icon. If a newer one is out, load it, but only from
 // the quiet home screen. The scripts are fetched again first, so that the new page never runs with old ones.
-const VER='20261228095032';                                                // written by release.sh, together with version.txt
+const VER='20261228101049';                                                // written by release.sh, together with version.txt
 let freshing=false;
 async function freshen(){
   const idle=()=>home&&!dlg.open&&!N.on&&!RG.finding&&!document.hidden;if(freshing||!idle()||!/^https?:/.test(location.protocol))return;freshing=true;
