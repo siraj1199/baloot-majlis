@@ -17,8 +17,8 @@ const fbUser=async()=>{const a=await fbAuth();return new Promise(r=>{const off=a
 const cleanTalk=t=>typeof t==='string'?t.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,100):'';
 const QUICK=['كفو 👏','يا سلام عليك','العب يا رجال','حظكم اليوم','معليش يا خوي','لحظة بس','😂😂','🔥'];   // in public rooms only these can be sent
 function makeNet(ui){
-  const N={on:false,code:null,seat:-1,host:false,started:false,watching:false,open:false};
-  let db,uid,room,meta=null,seats={},here={},T=null,acks={},gone={},timer=0,graceTimer=0,tick=0,claiming=false,saves=false,beatAt=0,goneAt=0,tickAt=0,beats=0,hostOffs=[],adKey='',adAt=0,adHook=false,sent=0,sentAt=0,lastView=null,offs=[],online=true;
+  const N={on:false,code:null,seat:-1,host:false,started:false,watching:false,open:false,back:'sadu'};
+  let db,uid,room,meta=null,seats={},here={},T=null,acks={},gone={},timer=0,graceTimer=0,tick=0,claiming=false,saves=false,beatAt=0,goneAt=0,tickAt=0,beats=0,hostOffs=[],adKey='',adAt=0,adHook=false,backAt=0,sent=0,sentAt=0,lastView=null,offs=[],online=true;
   async function connect(){
     const a=await fbAuth(),u=await fbUser()||(await a.signInAnonymously()).user;
     uid=u.uid;db=firebase.database();
@@ -114,6 +114,7 @@ function makeNet(ui){
     N.host=true;N.closes=!saves;beats=0;if(T){T.host=N.seat;T.out[N.seat]=false}else save();
     const ref=room.child('act'),f=s=>{let a;try{a=JSON.parse(s.val())}catch{return}
         if(!a||!(a.n>(acks[s.key]||0)))return;acks[s.key]=a.n;const seat=seatOf(s.key);if(T&&seat>=0){if(a.k==='chat')return say(seat,s.key,a.t);               // must not restart anybody's clock
+          if(a.k==='skin'){if(freeBack(a.d)){(T.skins=T.skins||{})[s.key]=a.d}return push()}
           if(a.k==='back'){T.out[seat]=false;T.miss[seat]=0;people()}else act(T,seat,a)}changed()};
     for(const ev of ['child_added','child_changed']){ref.on(ev,f,()=>{});hostOffs.push(()=>ref.off(ev,f))}
     if(T){people();changed()}
@@ -132,6 +133,8 @@ function makeNet(ui){
     const now=Date.now(),slept=now-tickAt>4000;tickAt=now;
     if(!N.on||!meta||!online||slept){beatAt=now;goneAt=0;return}
     if(N.host)advertise();
+    if(N.started&&!N.watching&&lastView&&N.seat>=0&&lastView.backs&&lastView.backs[0]!==N.back&&now-backAt>4000){   // tell the table which card back I use
+      if(N.host&&T){(T.skins=T.skins||{})[uid]=N.back;push()}else if(!N.host&&lastView.ack>=sent){backAt=now;send({k:'skin',d:N.back})}}
     if(N.host){if(beats++%4===0)room.child('beat').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});return}
     if(claiming||N.seat<0)return;
     const h=meta.host,hs=seatOf(h),left=!here[h]&&(hs<0||!!(lastView&&lastView.outs&&lastView.outs[hs])),lost=h===uid||!here[h]||(beatAt&&now-beatAt>13000);
@@ -163,13 +166,16 @@ function makeNet(ui){
       for(const s of kicked(T))if(s!==N.seat&&seats[s]){T.miss[s]=0;T.occ[s]=T.hum[s]=false;T.out[s]=true}   // his seat is kept: nobody else gets it
       changed()},p.ms);
   }
+  // The computer's seats get different free designs; a person's choice is kept by his id.
+  const backsFor=s=>[0,1,2,3].map(i=>{const p=(i+s)%4,u=T.occ[p]&&seats[p]&&seats[p].uid;return u?(T.skins||{})[u]||'sadu':['sadu','palm','sea','palm'][p]});
   function push(){                                             // save the table and send each person his view
     save();
     for(let s=0;s<4;s++){const u=seats[s]&&seats[s].uid;if(!u)continue;
       const v=view(T.g,s);v.ack=acks[u]||0;v.left=turnLeft(T);v.miss=T.miss[s];v.outs=T.out;
+      v.backs=backsFor(s);
       v.chat=(T.chat||[]).map(m=>({i:m.i,p:(m.p-s+4)%4,n:m.n,t:m.t,me:m.u===u}));
       if(u===uid){lastView=v}else room.child('view/'+u).set(JSON.stringify(v)).catch(()=>{})}
-    if(meta.open){const v=spectate(T.g);v.left=turnLeft(T);room.child('watch').set(JSON.stringify(v)).catch(()=>{})}
+    if(meta.open){const v=spectate(T.g);v.backs=backsFor(0);v.left=turnLeft(T);room.child('watch').set(JSON.stringify(v)).catch(()=>{})}
     ls.set('arba-room',JSON.stringify({code:N.code,T,acks}));
     refresh();
   }
