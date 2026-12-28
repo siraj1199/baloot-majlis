@@ -864,6 +864,19 @@ function newsClick(k,b){
   nRef=nRef||crypto.randomUUID();RG.pal('news',undefined,{do:'send',ref:nRef,title:$('nt').value,text:$('nx').value});
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
+// A phone may keep an old copy of the page, most of all when it is opened from its icon. If a newer one is out, load it, but only from
+// the quiet home screen. The scripts are fetched again first, so that the new page never runs with old ones.
+const VER='20261228095032';                                                // written by release.sh, together with version.txt
+let freshing=false;
+async function freshen(){
+  const idle=()=>home&&!dlg.open&&!N.on&&!RG.finding&&!document.hidden;if(freshing||!idle()||!/^https?:/.test(location.protocol))return;freshing=true;
+  try{const r=await fetch('version.txt',{cache:'no-store'}),v=(await r.text()).trim();
+    if(r.ok&&/^\d{8,14}$/.test(v)&&v!==VER&&ls.get('arba-ver')!==v){
+      const [page]=await Promise.all([location.pathname,...[...document.querySelectorAll('script[src]')].map(x=>x.src)].map(u=>fetch(u,{cache:'reload'}).then(r=>{if(!r.ok)throw 0;return r.text()})));
+      if(page.includes(`VER='${v}'`)&&idle()){ls.set('arba-ver',v);store();location.reload()}}}catch{}
+  freshing=false;
+}
+setTimeout(freshen,800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)freshen()});
 setTimeout(newsGet,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newsGet()});
 // ---- diwaniyas and tournaments: both live on our server, so both need the account ----
 const ONLINE=['pals','diw','tour','boss'];
