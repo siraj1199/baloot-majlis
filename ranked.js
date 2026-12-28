@@ -41,6 +41,7 @@ function makeRanked(ui){
       if(R.goal==='top')push({k:'top'});else ui.screen(R.finding?'find':R.goal||'home')}
     else if(m.k==='friends'){R.pals=m;ui.pals()}
     else if(m.k==='pal')ui.pal(m);
+    else if(m.k==='news')ui.news(m);
     else if(m.k==='boss'||m.k==='reports')ui.boss(m);
     else if(m.k==='invite')ui.invite(m);
     else if(['diw','diwno','dtalk'].includes(m.k))ui.diw(m);

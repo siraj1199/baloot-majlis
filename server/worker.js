@@ -10,6 +10,7 @@ import Scenes from '../scenes.js';
 import Diwaniya from './diwaniya.js';
 import Tours from './tours.js';
 import Guard from './guard.js';
+import News from './news.js';
 const {newTable,act,pending,view,turnLeft,kicked}=Table,{WIN,LOSS,HALF,rankOf_,cleanName}=Ranks;
 
 // Deal with cryptographic randomness, so the cards cannot be predicted.
@@ -35,12 +36,18 @@ async function whoIs(token,env,guests=false){
 
 export default {
   async fetch(req,env){
-    if(req.method==='POST'&&new URL(req.url).pathname==='/report'){
+    const path=new URL(req.url).pathname,hall=()=>env.MAJLIS.get(env.MAJLIS.idFromName('main')),open={'Access-Control-Allow-Origin':env.ORIGIN};
+    if(path==='/news')return Response.json(await hall().newsList(),{headers:{...open,'Cache-Control':'no-store'}});
+    if(req.method==='POST'&&path==='/phone'){                    // announcements on this phone: on or off
       if(req.headers.get('Origin')!==env.ORIGIN)return new Response('no',{status:403});
-      const say=(r,status=200)=>new Response(r,{status,headers:{'Access-Control-Allow-Origin':env.ORIGIN}});
+      let a;try{const t=await req.text();if(t.length>2000)throw 0;a=JSON.parse(t);if(typeof a.url!=='string')throw 0}catch{return new Response('bad',{status:400,headers:open})}
+      return new Response(await hall().phone(req.headers.get('CF-Connecting-IP')||'',a),{headers:open})}
+    if(req.method==='POST'&&path==='/report'){
+      if(req.headers.get('Origin')!==env.ORIGIN)return new Response('no',{status:403});
+      const say=(r,status=200)=>new Response(r,{status,headers:open});
       let a,uid=null;try{const t=await req.text();if(t.length>6000)return say('bad',400);a=JSON.parse(t);uid=await whoIs(a.token,env,true)}catch{return say('bad',400)}
       if(!uid)return say('who',401);
-      return say(await env.MAJLIS.get(env.MAJLIS.idFromName('main')).report(uid,req.headers.get('CF-Connecting-IP')||'',a))}
+      return say(await hall().report(uid,req.headers.get('CF-Connecting-IP')||'',a))}
     if(req.headers.get('Upgrade')!=='websocket')return new Response('arba-harareef ok');
     if(req.headers.get('Origin')!==env.ORIGIN)return new Response('no',{status:403});
     return env.MAJLIS.get(env.MAJLIS.idFromName('main')).fetch(req);
@@ -68,7 +75,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     this.sql.exec('CREATE TABLE IF NOT EXISTS gifts(id INTEGER PRIMARY KEY,uid TEXT,name TEXT,n INTEGER)');   // not told to the receiver yet
     this.sql.exec('CREATE TABLE IF NOT EXISTS owned(uid TEXT,item TEXT,until INTEGER,PRIMARY KEY(uid,item))');
     this.sql.exec('CREATE INDEX IF NOT EXISTS best ON players(pts DESC,wins DESC)');
-    this.diwInit();this.tourInit();this.guardInit();
+    this.diwInit();this.tourInit();this.guardInit();this.newsInit();
     this.sql.exec('CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,data TEXT)');
     for(const r of this.sql.exec('SELECT data FROM games').toArray()){   // after a restart
       const m=JSON.parse(r.data);m.T.key=null;m.T.holdAt=Date.now();m.gone=[0,1,2,3].map(()=>Date.now());this.games.set(m.id,m);
@@ -81,7 +88,8 @@ export class Majlis extends DurableObject{                     // coins are adde
     for(const [,c] of this.socks)if(now-c.seen>50000)this.drop(c,4000,'silent');
     this.tourSweep();
     for(const m of [...this.games.values()])if(m.gone.every(t=>t&&now-t>EMPTY))this.close(m);
-    if(this.games.size||this.socks.size)await this.ctx.storage.setAlarm(now+30000);
+    const more=await this.knock();
+    if(more||this.games.size||this.socks.size)await this.ctx.storage.setAlarm(Date.now()+(more?1500:30000));
   }
   fetch(){
     const [client,ws]=Object.values(new WebSocketPair());ws.accept();
@@ -138,6 +146,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     else if(a.k==='diw')this.diw(uid,a);
     else if(a.k==='tour')this.tour(uid,a);
     else if(['add','yes','nope','unfriend','ask','no'].includes(a.k)&&typeof a.code==='string')this.pal(uid,a);
+    else if(a.k==='news')this.announce(uid,a);
     else if(a.k==='block'||a.k==='unblock')this.block(uid,a);
     else if(['boss','reports','judge'].includes(a.k))this.ruled(uid,a);
     else if(['rent','open','gift'].includes(a.k))this.buy(uid,a);
@@ -298,4 +307,4 @@ export class Majlis extends DurableObject{                     // coins are adde
     m.uids.forEach(u=>{if(this.where.get(u)===m.id)this.where.delete(u)});if(m.tour)this.tourDone(m);
   }
 }
-Object.assign(Majlis.prototype,Diwaniya,Tours,Guard);
+Object.assign(Majlis.prototype,Diwaniya,Tours,Guard,News);

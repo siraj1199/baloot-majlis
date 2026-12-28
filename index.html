@@ -135,6 +135,7 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 .mt{border-top:1px solid #1d111318;padding:8px 0}h3+.mt,h3+.team{border:0}.mt div{display:flex;justify-content:space-between;gap:10px;padding:3px 10px;border-radius:9px;overflow-wrap:anywhere}.mt .up1{background:#ffb52e55;font-weight:800}.mt .dn{opacity:.55}.mt small{display:block;padding:2px 10px 0;font-size:14px;color:var(--red);font-weight:700}.champ{text-align:center;background:var(--ink)!important;color:var(--gold)}.champ b{display:block;font:400 32px/1.2 Lalezar,sans-serif}.champ svg{width:64px;height:64px;fill:none;stroke:var(--gold);stroke-width:1.600;stroke-linejoin:round}
 .trio3{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px}.trio3 .one{padding:6px 4px;gap:2px;position:relative}.trio3 .one b{flex:0 1 auto;min-width:0;white-space:normal;text-align:center;font-size:21px;line-height:1.05;padding-top:3px}.trio3 .sd{background:#0004;color:var(--cream);flex-direction:column;box-shadow:none}.trio3 .sd b{font:700 16px/1.2 Tajawal,sans-serif;padding:0}.trio3 svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.trio3 i{position:absolute;top:-6px;left:-2px;min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:var(--ink);font:700 14px/23px Tajawal,sans-serif}
 .fr .dots{background:none;color:inherit;padding:6px 8px;min-width:40px;font-weight:800}#chatl button{display:inline-block;min-height:32px;padding:2px 8px;margin:0 2px -4px;font:700 13px Tajawal,sans-serif;background:none;color:var(--red)}.said{background:#1d111312;border-radius:12px;padding:8px 12px;overflow-wrap:anywhere}dialog textarea{width:100%;box-sizing:border-box;min-height:130px;font:500 17px/1.6 Tajawal,sans-serif;border:2px solid #1d111344;border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink);resize:vertical}.agree{font-size:15px;margin-top:10px}.agree button{display:inline;min-height:0;padding:0 2px;background:none;color:var(--red);text-decoration:underline;font:inherit;font-weight:700}
+.bell{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));width:44px;height:44px;min-height:44px;padding:0;border-radius:22px;background:#0005;z-index:3;display:grid;place-items:center}.bell svg{width:24px;height:24px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.bell i{position:absolute;top:-5px;left:-5px;min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:var(--ink);font:700 14px/23px Tajawal,sans-serif}.nw{background:var(--red);color:var(--cream);border-radius:9px;padding:2px 8px;font:700 13px Tajawal,sans-serif;vertical-align:4px}
 dialog .quiet{display:block;margin:10px auto 0;background:none;color:var(--red);font-size:15px}
 .foot{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.foot button{position:relative;display:flex;flex-direction:column;gap:2px;padding:7px 2px 5px;font-size:15px;line-height:1.2;align-items:center;justify-content:center;background:#0004;color:var(--cream)}.foot svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:600px){.four{min-height:236px}.one{padding:3px 14px}.one b{font-size:24px}.foot button{min-height:44px;padding:4px 8px;font-size:15px}.way{padding:2px 0;min-height:0}.hm header p{font-size:15px}.hm{gap:6px;padding-top:8px;padding-bottom:8px}.hm h2{font-size:44px}.you svg{width:62px;height:62px}.you b{font-size:17px;padding:5px 11px 2px}.trio3 .one b{font-size:18px}.trio3 .sd b{font-size:15px}.ace{padding:9px 12px}.ace b{margin-top:0;font-size:25px}.a2 i,.a3 i{margin-top:6px}.ace span{font-size:14px}}
@@ -329,7 +330,7 @@ function rankLine(){
 const dlg=$('dlg');
 let stopList=null;
 function open(html,kind=''){if(stopList&&kind!=='rooms'){stopList();stopList=null}
-  dk=kind;dlg.className=['set','rooms','newroom','shop','pals','diw','tour','boss'].includes(kind)?'full':'';$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+  dk=kind;dlg.className=['set','rooms','newroom','shop','pals','diw','tour','boss','news'].includes(kind)?'full':'';$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 const pointRows=r=>{const line=(n,a)=>a[0]||a[1]?`<tr><td>${n}</td><td>${a[0]}</td><td>${a[1]}</td></tr>`:'';
   return `<tr><th></th><th>لنا</th><th>لهم</th></tr>${line('أبناط الورق',r.pts)}${line('أبناط المشاريع',r.pr)}${line('بلوت',r.bl)}<tr class="t"><td>النقاط</td><td>${r.out[0]}</td><td>${r.out[1]}</td></tr>`};
 function oneResult(){                                          // the single round: whoever scored more has won it
@@ -587,6 +588,7 @@ function roomClick(b){
   if(k==='again'){N.leave();rankScreen('find');return RG.find()}
   if(k.startsWith('k-'))return rankClick(k.slice(2));
   if(k.startsWith('p-'))return palClick(k.slice(2),b);
+  if(k.startsWith('n-'))return newsClick(k.slice(2),b);
   if(k.startsWith('r-'))return repClick(k.slice(2),b);
   if(k.startsWith('d-'))return diwClick(k.slice(2),b);
   if(k.startsWith('t-'))return tourClick(k.slice(2),b);
@@ -618,7 +620,7 @@ function left(msg){
 const FR=makeNet({show,lobby:r=>{ls.set('arba-in',r.code);if(dlg.open&&dk==='')return;lobby(r)},left,banner,hop(code){const name=cleanName(ls.get('arba-name'));N.leave();goRoom(()=>N.enter(code,name),oneRound)}});
 function banner(t){$('ban').textContent=t;$('ban').hidden=!t}
 // ---- ranked games: screens for ranked.js ----
-const RG=makeRanked({show,left,banner,screen:rankScreen,pals:()=>drawPals(),coins:m=>{drawCoins();if(m)m.k==='gifted'?gifted(m):giftDone(m)},pal:palNews,invite,diw:m=>diwNews(m),tour:m=>tourNews(m),boss:m=>bossNews(m),banned:()=>banned(),
+const RG=makeRanked({show,left,banner,screen:rankScreen,pals:()=>drawPals(),coins:m=>{drawCoins();if(m)m.k==='gifted'?gifted(m):giftDone(m)},pal:palNews,invite,diw:m=>diwNews(m),tour:m=>tourNews(m),boss:m=>bossNews(m),news:m=>newsNews(m),banned:()=>banned(),
   enter(){                                                     // a tournament match may start while he is doing something else
     if(FR.on)FR.leave();if(N!==RG)localG=G;N=RG;paused=false;clearTimeout(timer);if(dlg.open&&dk!=='rank'){dk='';dlg.close()}}});
 let N=FR,signing='';
@@ -803,6 +805,66 @@ function bossNews(m){
 }
 const bossBadge=()=>{if($('sb')){$('sb').textContent=RG.boss||'';$('sb').hidden=!RG.boss}};
 const banned=()=>{paused=true;clearTimeout(timer);open('<h2>حسابك موقوف</h2><p>وقفناه لأنه خالف شروط الاستخدام. إذا تشوف إنه بالغلط أو تبي تحذفه، راسلنا.</p><div class="row"><button data-x="letter">راسلنا</button><button class="alt" data-x="terms">الشروط</button></div>')};
+// ---- announcements from the owner: a bell for everybody, and a notification on the phones that turned it on ----
+const PUSH_KEY='BITJs8SYBs0FwQuplD7Vt3AfiWkWXkcDFrFLIwOr6a6ZBgmjoJP_kIcujEomYZ6Ap0U4mgLoL_GpRK4sPYVN5C0';
+let news=[],nRef='',nPhones=null,nWas=0,pushOn=null;                 // pushOn: null = not known yet
+const NEWS_AT=SERVER.replace(/^ws/,'http'),unseen=()=>news.filter(n=>n.id>(+ls.get('arba-news')||0)).length;
+const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,isApple=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function bell(){const n=unseen();if($('nb')){$('nb').textContent=n;$('nb').hidden=!n}}
+async function newsGet(){
+  if(!SERVER)return;try{const L=await (await fetch(NEWS_AT+'news',{cache:'no-store'})).json();if(Array.isArray(L))newsNews({list:L})}catch{}
+}
+function newsNews(m){
+  if(m.phones!==undefined)nPhones=m.phones;
+  if(m.list){news=m.list;if(ls.get('arba-news')===null)ls.set('arba-news',String(news.length?news[0].id:0));   // a new player does not start with old news marked
+    if(dk==='news'&&dlg.open)drawNews();bell()}
+  if(m.r==='ok'){nRef='';if($('nt')){$('nt').value=$('nx').value='';$('nsend').disabled=false}say2('nm2',nPhones?`انرسل. بيوصل إشعار لـ ${nPhones} جوال.`:'انرسل، ويطلع في جرس اللاعبين. ما فيه جوالات مفعّلة الإشعارات للحين.')}
+  if(m.r==='bad'){if($('nsend'))$('nsend').disabled=false;say2('nm2','اكتب العنوان والإعلان.')}
+}
+function newsScreen(){
+  nWas=+ls.get('arba-news')||0;                                // what is newer than this is marked new while the page is open
+  open(`<div class="bar"><h2>الإشعارات</h2><button data-x="close">رجوع</button></div><section id="npush"></section>${RG.boss!==undefined?`<section><h3>أرسل إعلان لكل اللاعبين</h3><label for="nt" style="min-height:0">العنوان</label><input class="in" id="nt" maxlength="40" autocomplete="off"><label for="nx" style="min-height:0">الإعلان</label><textarea id="nx" maxlength="400"></textarea><p id="nm2" role="status"></p><button class="wide" id="nsend" data-r="n-send">أرسل للكل</button></section>`:''}<div id="nl"></div>`,'news');
+  drawNews();pushState();if(RG.boss!==undefined&&RG.linked())RG.pal('news',undefined,{do:'see'});else newsGet();
+}
+function drawNews(){
+  if(!$('nl'))return;const was=nWas;
+  $('nl').innerHTML=news.length?news.map(n=>`<section><h3>${esc(n.title)}${n.id>was?' <small class="nw">جديد</small>':''}</h3><p style="white-space:pre-line;overflow-wrap:anywhere" dir="auto">${esc(n.text)}</p><p><small>${new Date(+n.at).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'medium',timeStyle:'short'})}</small></p>${RG.boss!==undefined?`<button class="alt" data-r="n-del" data-id="${+n.id}">احذفه</button>`:''}</section>`).join(''):'<section><p>ما فيه إعلانات للحين.</p></section>';
+  if(news.length)ls.set('arba-news',String(Math.max(was,news[0].id)));bell();
+}
+async function pushState(msg=''){
+  if(canPush()&&pushOn===null)try{const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription();pushOn=!!s&&Notification.permission==='granted'}catch{pushOn=false}
+  if(!$('npush'))return;const p=t=>`<h3>إشعارات الجوال</h3><p>${t}</p>`;
+  $('npush').innerHTML=!canPush()?p(isApple()?'عشان توصلك الإعلانات واللعبة مقفلة: في سفاري اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية". بعدها افتح اللعبة من أيقونتها وارجع لهذي الصفحة.':'هذا المتصفح ما يدعم الإشعارات. بس الإعلانات تطلع لك هنا.')
+    :Notification.permission==='denied'?p('الإشعارات مقفلة من إعدادات جوالك. افتحها من هناك وارجع هنا.')
+    :pushOn?p('مفعّلة، وتوصلك إعلانات اللعبة على جوالك.')+'<button class="alt wide" data-r="n-off">أوقفها</button>'
+    :p('توصلك إعلانات اللعبة على جوالك حتى واللعبة مقفلة.')+'<button class="wide" data-r="n-on">فعّل الإشعارات</button>';
+  if(msg)$('npush').insertAdjacentHTML('beforeend',`<p class="err" role="status">${msg}</p>`);
+}
+const phoneTell=async(url,off)=>{const r=await fetch(NEWS_AT+'phone',{method:'POST',body:JSON.stringify({url,off})});return r.ok?r.text():'bad'};
+async function pushSet(on){
+  try{
+    if(on){
+      const ask=Notification.requestPermission();                // first thing after the tap: iPhones insist on it
+      await navigator.serviceWorker.register('sw.js');if(await ask!=='granted')return pushState();
+      const r=await navigator.serviceWorker.ready,key=Uint8Array.from(atob(PUSH_KEY.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+      const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+      if(await phoneTell(s.endpoint)!=='ok'){await s.unsubscribe();throw new Error('server')}
+      pushOn=true}
+    else{const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription();if(s){await phoneTell(s.endpoint,true);await s.unsubscribe()}pushOn=false}
+    pushState();
+  }catch(e){console.warn(e.message);pushState('ما ضبطت، تأكد من النت وجرّب مرة ثانية.')}
+}
+function newsClick(k,b){
+  if(k==='on'||k==='off'){b.disabled=true;return pushSet(k==='on')}
+  if(!RG.linked())return say2('nm2','انقطع الاتصال، جرّب بعد شوي.');
+  if(!b.dataset.sure){if(k==='send'&&($('nt').value.trim().length<2||$('nx').value.trim().length<2))return say2('nm2','اكتب العنوان والإعلان.');
+    b.dataset.sure=1;const t=b.textContent;b.textContent=k==='send'?'يوصل للكل، متأكد؟':'متأكد؟';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=t}},4000);return}
+  if(k==='del')return RG.pal('news',undefined,{do:'del',id:+b.dataset.id});
+  b.disabled=true;delete b.dataset.sure;b.textContent='أرسل للكل';say2('nm2','لحظة…');setTimeout(()=>{if(b.isConnected&&b.disabled){b.disabled=false;say2('nm2','ما وصلنا رد من السيرفر، اضغط مرة ثانية وما يتكرر.')}},9000);
+  nRef=nRef||crypto.randomUUID();RG.pal('news',undefined,{do:'send',ref:nRef,title:$('nt').value,text:$('nx').value});
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
+setTimeout(newsGet,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newsGet()});
 // ---- diwaniyas and tournaments: both live on our server, so both need the account ----
 const ONLINE=['pals','diw','tour','boss'];
 let diw={d:null,top:null},dwKey='',dUn=0,said='',linkCode='',tours=[],cup=null,cupAt=0,cupKind={teams:4,pub:true};
@@ -907,13 +969,13 @@ function tourClick(k,b){
   go({do:k,seat:+b.dataset.n});                                // go, kick, leave
 }
 // ---- home screen ----
-const ICON={tour:'<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.500c0 3 1.500 5 4 5M17 6h3.500c0 3-1.500 5-4 5M12 15v3M8 21h8M9.500 21c0-2 1-3 2.500-3s2.500 1 2.500 3"/>',diw:'<path d="M3 20V11l9-7 9 7v9M3 20h18M9 20v-5a3 3 0 0 1 6 0v5"/>',gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.500S10 2 12 7c2-5 5-4 5-2.500S15 7 12 7z"/>',pals:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/>',shop:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-6h4v6"/>',
+const ICON={news:'<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20.500a2.200 2.200 0 0 0 4 0"/>',tour:'<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.500c0 3 1.500 5 4 5M17 6h3.500c0 3-1.500 5-4 5M12 15v3M8 21h8M9.500 21c0-2 1-3 2.500-3s2.500 1 2.500 3"/>',diw:'<path d="M3 20V11l9-7 9 7v9M3 20h18M9 20v-5a3 3 0 0 1 6 0v5"/>',gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.500S10 2 12 7c2-5 5-4 5-2.500S15 7 12 7z"/>',pals:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/>',shop:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-6h4v6"/>',
   set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',share:'<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>'};
 const ME=face('#8e1b20','#fff',3,'#1d1113',0),begun=()=>G.phase!=='over'&&(G.hist.length>0||G.played.length>0||!asking()&&G.phase!=='redeal');
 function drawHome(){                                          // four aces, one for each thing to do, and you in the middle
   const i=myRank(),n=RANKS[i+1],pts=points()||0,from=RANKS[i][1],name=cleanName(ls.get('arba-name')),go=begun();
   const ace=(k,s,at,title,sub)=>`<button class="ace a${at} ${s&1?'r':''}" data-g="${k}">${sv(s)}<i aria-hidden="true">A${sv(s)}</i><b>${title}</b><span>${sub}</span></button>`;
-  $('home').innerHTML=`<div class="hm"><button class="gold" data-g="shop" aria-label="العملات الذهبية، رصيدك ${money()}">${COIN}<span data-coins>${money()}</span></button><header><h2>أربع حراريف</h2><p>${name?`هلا ${name}، المجلس مجلسك`:'المجلس مجلسك'}</p></header>
+  $('home').innerHTML=`<div class="hm"><button class="gold" data-g="shop" aria-label="العملات الذهبية، رصيدك ${money()}">${COIN}<span data-coins>${money()}</span></button><button class="bell" data-g="news" aria-label="الإشعارات"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.news}</svg><i id="nb" ${unseen()?'':'hidden'}>${unseen()}</i></button><header><h2>أربع حراريف</h2><p>${name?`هلا ${name}، المجلس مجلسك`:'المجلس مجلسك'}</p></header>
 <div class="four">${ace('join',1,1,'الجلسات','مع أصحابك أو أي أحد')}${ace('play',0,0,go?'كمّل صكتك':'العب الحين',go?`لنا ${G.score[0]}، لهم ${G.score[1]}`:'ضد الكمبيوتر')}${ace('rules',2,2,'تعلّم','القوانين والحساب')}${ace('rank',3,3,'التصنيف',SERVER?'نافس ناس من مستواك':'أونلاين، قريب')}
 <button class="you" data-g="name" aria-label="بطاقتك">${ME}<b>${RANKS[i][0]}</b></button></div>
 <div class="trio3"><button class="one sd" data-g="tour"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.tour}</svg><b>البطولات</b><i id="tb" ${cup&&!cupDone(cup)?'':'hidden'}>!</i></button><button class="one" data-g="one"><b>جولة أربع حراريف</b></button><button class="one sd" data-g="diw"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.diw}</svg><b>الديوانية</b><i id="db" ${dUn?'':'hidden'}>${dUn}</i></button></div>
@@ -935,11 +997,13 @@ $('home').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const k=
   else if(k==='set')settings();
   else if(k==='shop')shop();
   else if(ONLINE.includes(k))openOnline(k);
+  else if(k==='news')newsScreen();
   else if(k==='name')cardOf();
   else if(k==='share'){const url=location.origin+location.pathname,ok=()=>open(`<h2>انتسخ الرابط</h2><p>الصقه لأصحابك:</p><p dir="ltr" style="user-select:all;-webkit-user-select:all">${url}</p><button data-x="close">تمام</button>`);
     if(navigator.share)navigator.share({title:'أربع حراريف',text:'تعال نلعب بلوت',url}).catch(()=>{});else navigator.clipboard?navigator.clipboard.writeText(url).then(ok,ok):ok()}
 };
 function invited(){                                            // opened from an invitation link, or reloaded inside a room
+  if(location.hash==='#news'&&!N.on){history.replaceState(null,'',location.pathname);return newsScreen()}
   if(location.hash==='#letter'&&!N.on){history.replaceState(null,'',location.pathname);return letter()}
   const bc=(location.hash.match(/^#boss-([\w-]{16,64})$/)||[])[1];if(bc&&!N.on){bossCode=bc;history.replaceState(null,'',location.pathname);return openOnline('boss')}
   const f=(location.hash.match(/^#(?:add|diw|cup)-([A-Z2-9]{6})$/)||[])[1],to={'#a':'pals','#d':'diw','#c':'tour'}[location.hash.slice(0,2)];if(f&&!N.on){if(to==='pals')addCode=f;else linkCode=f;history.replaceState(null,'',location.pathname);return openOnline(to)}
