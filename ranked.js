@@ -30,36 +30,41 @@ function makeRanked(ui){
   function again(){if(R.on&&!R.ended)ui.banner('انقطع اتصالك، نحاول نرجّعك…');else ui.screen(R.finding?'find':'home','انقطع الاتصال بالسيرفر، نحاول مرة ثانية…');
     retry=setTimeout(()=>connect(quiet),Math.min(1500*++tries,8000))}
   function got(m){
-    if(m.k==='me'){tries=0;ui.banner('');Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,name:m.name,code:m.code,coins:+m.coins||0,shop:!!m.shop});save();ls.set('arba-acct','1');ui.coins();
+    if(m.k==='me'){tries=0;ui.banner('');Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,name:m.name,code:m.code,coins:+m.coins||0,cups:+m.cups||0,shop:!!m.shop});save();ls.set('arba-acct','1');ui.coins();
       if(leaving&&m.playing)return push({k:'leave'});leaving=false;
       if(m.playing)return;                                     // the table follows
-      if(R.on&&!R.ended){stopAll();ls.set('arba-ranked',null);return ui.left('انتهت الصكة وأنت غايب. نقاطك الحين '+m.pts+'.')}
+      if(R.on&&!R.ended){stopAll();ls.set('arba-ranked',null);return ui.left(R.cup?'انتهت المباراة وأنت غايب. شف جدول البطولة.':'انتهت الصكة وأنت غايب. نقاطك الحين '+m.pts+'.')}
       ls.set('arba-ranked',null);
       if(R.finding)push({k:'find'});
-      push({k:'friends'});
+      push({k:'friends'});push({k:'diw',do:R.goal==='diw'?'see':'who'});push({k:'tour',do:'see'});if(R.goal==='tour')push({k:'tour',do:'list'});
       if(R.goal==='top')push({k:'top'});else ui.screen(R.finding?'find':R.goal||'home')}
     else if(m.k==='friends'){R.pals=m;ui.pals()}
     else if(m.k==='pal')ui.pal(m);
     else if(m.k==='invite')ui.invite(m);
+    else if(['diw','diwno','dtalk'].includes(m.k))ui.diw(m);
+    else if(['tour','tours','tourno'].includes(m.k)){if(m.k==='tourno')R.finding=false;ui.tour(m)}
     else if(m.k==='bought'||m.k==='gifted'){R.coins=+m.coins||0;ui.coins(m)}
     else if(m.k==='top'){R.board=m;if(R.goal==='top')ui.screen('top')}
     else if(m.k==='erased'){want=false;gone=true;drop();if(erased)erased()}
     else if(m.k==='wait'){R.waiting=m;if(R.finding)ui.screen('find')}
-    else if(m.k==='end'){leaving=false;R.gain=m.gain;Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses});save();ls.set('arba-ranked',null);
+    else if(m.k==='end'){leaving=false;R.gain=m.gain;Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,cups:+m.cups||0});save();ls.set('arba-ranked',null);
+      if(m.out&&R.on&&m.tour){stopAll();return ui.left('خرجت من البطولة لأن الكمبيوتر لعب بدالك 3 مرات ورا بعض.')}
       if(m.out&&R.on){stopAll();return ui.left(`خرجت من الصكة لأن الكمبيوتر لعب بدالك 3 مرات ورا بعض، وانحسبت عليك خسارة. نقاطك الحين ${m.pts}.`)}
       if(R.on)R.ended=m}
     else if(m.k==='view'){
       if(leaving)return;                                       // sent before he walked out
+      if(R.on&&m.g!==R.gid)R.on=false;                         // the next match of a tournament
+      R.gid=m.g;R.cup=!!m.tour;
       if(!R.on){R.on=true;R.finding=false;R.ended=null;sent=0;ls.set('arba-ranked','1');ui.enter()}
       view=m;R.half=m.half;render()}
   }
   function render(){                                           // skip views made before the server saw my last move
     if(!view||!R.on||(sent&&view.v.ack<sent&&Date.now()-sentAt<6000))return;
-    const n=view.names.map(cleanName);n[0]='أنت';ui.show(JSON.parse(JSON.stringify(view.v)),n,view.away);
+    const n=view.names.map(n=>cleanName(n));n[0]='أنت';ui.show(JSON.parse(JSON.stringify(view.v)),n,view.away);
   }
   function send(a){sent=Math.max(Date.now(),sent+1);sentAt=Date.now();push({k:'act',n:sent,a});setTimeout(render,6100)}
   function stopAll(){R.on=R.finding=false;R.ended=null;view=null;sent=0;ui.banner('')}
-  const blank=()=>{R.user=null;Object.assign(R,{pts:0,wins:0,losses:0,name:'',board:null,code:'',coins:0,pals:null});save();ls.set('arba-acct',null);ui.pals();ui.coins()};
+  const blank=()=>{R.user=null;Object.assign(R,{pts:0,wins:0,losses:0,name:'',board:null,code:'',coins:0,cups:0,pals:null});save();ui.diw({k:'diw',d:null});ui.tour({k:'tour',t:null,why:''});ls.set('arba-acct',null);ui.pals();ui.coins()};
   Object.assign(R,{auth,connect,send,
     stay(){if(!ws&&!want&&ls.get('arba-acct'))connect(true)},
     linked:()=>!!ws&&ws.readyState===1&&!!R.code,
