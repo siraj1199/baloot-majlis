@@ -2,6 +2,17 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "list": {
+      ".read": "auth != null",
+      ".indexOn": ["at"],
+      "$r": {
+        ".write": "auth != null && ((root.child('rooms/' + $r + '/meta/host').val() === auth.uid && (!newData.exists() || root.child('rooms/' + $r + '/meta/open').val() === true)) || (!newData.exists() && (!root.child('rooms/' + $r + '/meta').exists() || now - data.child('at').val() > 60000)))",
+        ".validate": "newData.hasChildren(['i', 'at'])",
+        "i": { ".validate": "newData.isString() && newData.val().length < 400" },
+        "at": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    },
     "rooms": {
       "$r": {
         ".write": "auth != null && data.child('meta/host').val() === auth.uid && !newData.exists()",
@@ -13,12 +24,18 @@
           "at": { ".validate": "newData.isNumber()" },
           "cut": { ".validate": "newData.isBoolean()" },
           "on": { ".validate": "newData.isBoolean()" },
+          "open": { ".validate": "newData.isBoolean()" },
           "$other": { ".validate": false }
         },
         "beat": {
           ".read": "auth != null",
           ".write": "auth != null && root.child('rooms/' + $r + '/meta/host').val() === auth.uid",
           ".validate": "newData.val() === now"
+        },
+        "watch": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('rooms/' + $r + '/meta/host').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length < 20000"
         },
         "save": {
           ".read": "auth != null && root.child('rooms/' + $r + '/meta/host').val() === auth.uid",

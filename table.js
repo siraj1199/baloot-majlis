@@ -29,6 +29,13 @@ function view(g,s){
   return v;
 }
 
+// What an onlooker may see: the table as seat 0 sees it, without anybody's cards or unshown choices.
+function spectate(g){
+  const v=view({...g,hold:null},0);
+  if(g.phase!=='sawa')v.hands=v.hands.map(h=>h.map(()=>-1));
+  v.hold=g.hold;v.proj=[[],[],[],[]];delete v.have;v.baloot=-1;v.balSaid=false;v.manual=false;return v;
+}
+
 // A person's request. Everything is checked here; returns false when it is not allowed.
 function act(T,s,a){
   const g=T.g,ph=g.phase,my=g.turn===s,foe=p=>((p^s)&1)===1,live=['play','trick','sawa'].includes(ph);
@@ -95,4 +102,4 @@ function pending(T){
   const p=g.turn,left=turnLeft(T);
   return left?wrap(left,()=>{T.miss[p]++;botMove(T)}):wrap(800,()=>botMove(T));
 }
-if(typeof module!=='undefined')module.exports={turnLeft,kicked,newTable,nextHand,view,act,pending,isLast};
+if(typeof module!=='undefined')module.exports={spectate,turnLeft,kicked,newTable,nextHand,view,act,pending,isLast};
