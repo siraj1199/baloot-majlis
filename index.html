@@ -117,9 +117,10 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 .a2,.a3{justify-content:flex-end}.a2>svg,.a3>svg{bottom:auto;top:-6%}.a2 i,.a3 i{order:3;margin-top:10px}.a0>svg,.a3>svg{left:auto;right:-9%}
 @keyframes deal{from{opacity:0;transform:translateY(60px) rotate(12deg)}}
 .you{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:none;padding:0;text-align:center}.you svg{width:104px;height:104px;border-radius:50%;box-shadow:0 0 0 5px var(--red),0 0 0 8px var(--gold);display:block}.you b{position:relative;display:inline-block;margin-top:-16px;background:var(--red);color:var(--cream);border:2px solid var(--gold);border-radius:12px;padding:6px 14px 3px;font:400 19px/1 Lalezar,sans-serif;white-space:nowrap}
+.one{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gold);color:var(--ink);border-radius:16px;padding:8px 16px;text-align:start;box-shadow:0 5px 12px #0005}.one b{flex:none;font:400 27px/1.2 Lalezar,sans-serif;white-space:nowrap}.one span{font-size:14px;font-weight:500;line-height:1.3;text-align:end}
 .way{background:none;color:var(--cream);padding:6px 0;font-size:15px;text-align:start}.way>span{display:flex;justify-content:space-between}.way>div{height:12px;border-radius:6px;background:#0005;margin-top:6px;overflow:hidden}.way>div>div{height:100%;min-width:12px;border-radius:6px;background:var(--gold)}
 .foot{display:grid;grid-template-columns:1fr 1fr;gap:10px}.foot button{display:flex;gap:8px;align-items:center;justify-content:center;background:#0004;color:var(--cream)}.foot svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(max-height:600px){.hm{gap:6px;padding-top:8px;padding-bottom:8px}.hm h2{font-size:44px}.you svg{width:82px;height:82px}.ace{padding:9px 12px}.ace b{margin-top:2px;font-size:29px}.a2 i,.a3 i{margin-top:6px}.ace span{font-size:14px}}
+@media(max-height:600px){.four{min-height:236px}.one{padding:3px 14px}.one b{font-size:24px}.foot button{min-height:44px;padding:4px 8px;font-size:15px}.way{padding:2px 0;min-height:0}.hm header p{font-size:15px}.hm{gap:6px;padding-top:8px;padding-bottom:8px}.hm h2{font-size:44px}.you svg{width:82px;height:82px}.ace{padding:9px 12px}.ace b{margin-top:0;font-size:25px}.a2 i,.a3 i{margin-top:6px}.ace span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><h1>أربع حراريف</h1><div class="sc" id="score"></div><button id="sndb"></button><button id="homeb">الرئيسية</button><button id="chatb" hidden aria-expanded="false">دردشة</button><button id="rulesb">القوانين</button><button id="newb">جديدة</button></header>
@@ -160,7 +161,9 @@ let paused=false,pick=null,home=false,talk=[];
 const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const OPT={coach:true,snd:true,fx:true,voice:true,each:true,tone:'1',cut:false,shade:true,steps:false,mark:true,chat:true,pre:false,sure:false,table:'beige',deck:'plain',back:'sadu',pts:0,gain:0,w:0,l:0};
 let G,saidIkka=false,early=null,opt={...OPT},tip=null,note='',due=0,timer=0,seen=-1;
-const store=()=>{try{localStorage.setItem('majlis-baloot-1',JSON.stringify({G:N.on?localG:G,opt}))}catch{}};
+let bigG=null,oneG=null;                                      // a single round is played beside the full game, which waits in bigG
+const ended=g=>g.phase==='done'||g.phase==='over',slots=g=>g&&g.one?{G:bigG,one:ended(g)?null:g}:{G:g,one:oneG};
+const store=()=>{try{localStorage.setItem('majlis-baloot-1',JSON.stringify({...slots(N.on?localG:G),opt}))}catch{}};
 const state=()=>({G:N.on?localG:G,opt,note});
 // Sound: browsers only allow it after a touch, and iOS may suspend it again, so every touch wakes it.
 let ac=null,was=null,primed=false;
@@ -297,7 +300,7 @@ function next(){                                              // draw, save, the
 }
 const again=()=>{deal(G);G.cut=!!opt.cut;G.manual=true},settle=()=>{if(G.phase==='over')award();next()};
 function award(){                                             // once per finished game
-  if(SERVER)return;
+  if(SERVER||G.one)return;
   const old=opt.pts;opt.pts=Math.max(0,old+(G.score[0]>G.score[1]?WIN:-LOSS));opt.gain=opt.pts-old;opt[G.score[0]>G.score[1]?'w':'l']++;
 }
 function rankLine(){
@@ -308,11 +311,17 @@ const dlg=$('dlg');
 let stopList=null;
 function open(html,kind=''){if(stopList&&kind!=='rooms'){stopList();stopList=null}
   dk=kind;dlg.className=['set','rooms','newroom'].includes(kind)?'full':'';$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+const pointRows=r=>{const line=(n,a)=>a[0]||a[1]?`<tr><td>${n}</td><td>${a[0]}</td><td>${a[1]}</td></tr>`:'';
+  return `<tr><th></th><th>لنا</th><th>لهم</th></tr>${line('أبناط الورق',r.pts)}${line('أبناط المشاريع',r.pr)}${line('بلوت',r.bl)}<tr class="t"><td>النقاط</td><td>${r.out[0]}</td><td>${r.out[1]}</td></tr>`};
+function oneResult(){                                          // the single round: whoever scored more has won it
+  const r=G.result,[a,b]=G.score;
+  open(`<h2>${a>b?'مبروك، الجولة لنا!':a<b?'راحت علينا الجولة':'تعادلنا في الجولة'}</h2><p>المشتري ${NAME[G.buyer]}، ${mode()}${G.mult>1?`، ${UPS[G.mult]}`:''}.${r.kind==='kaboot'?' كبوت!':r.kind==='coffee'?' قهوة!':''}</p>${r.q?qaidLine(r.q):''}<table>${pointRows(r)}</table><div class="row"><button data-x="one">جولة ثانية</button><button class="alt" data-x="home">الرئيسية</button></div>`,'result');
+}
 function showResult(){
+  if(G.one&&!N.on)return oneResult();
   const r=G.result,we=G.buyer%2===0,over=G.phase==='over',won=G.score[0]>G.score[1];
   const head=r.q&&!over?(r.out[0]>r.out[1]?'القيد لنا!':'القيد علينا'):r.kind==='coffee'?(won?'شربناها قهوة! فزنا بالصكة':'قهوة علينا، راحت الصكة'):over?(won?'مبروك، فزتم بالصكة!':'راحت عليكم الصكة'):r.kind==='kaboot'?(r.k===0?'كبوت لنا!':'كبوت علينا'):r.kind==='lost'?(we?'خسرنا الشراية':'خسّرناهم!'):(we?'نجحت شرايتنا':'نجحت شرايتهم');
-  const line=(n,a)=>a[0]||a[1]?`<tr><td>${n}</td><td>${a[0]}</td><td>${a[1]}</td></tr>`:'';
-  open(`<h2>${head}</h2><p>المشتري ${NAME[G.buyer]}، ${mode()}${G.mult>1?`، ${UPS[G.mult]}`:''}.</p>${r.q?qaidLine(r.q):''}<table><tr><th></th><th>لنا</th><th>لهم</th></tr>${line('أبناط الورق',r.pts)}${line('أبناط المشاريع',r.pr)}${line('بلوت',r.bl)}<tr class="t"><td>النقاط</td><td>${r.out[0]}</td><td>${r.out[1]}</td></tr><tr><td>المجموع من ${TARGET}</td><td>${G.score[0]}</td><td>${G.score[1]}</td></tr></table>${over&&(N.ranked?RG.ended:!N.on&&!SERVER)?rankLine():''}${N.ranked&&over?'<div class="row"><button data-r="again">صكة تصنيف ثانية</button><button class="alt" data-r="leave">خروج</button></div>':N.on&&over&&!N.host?'<p><b>ننتظر صاحب الغرفة يبدأ صكة جديدة…</b></p>':`<div class="row"><button data-x="${over?'new':'deal'}">${over?'صكة جديدة':'التوزيعة الجاية'}</button></div>`}`,'result');
+  open(`<h2>${head}</h2><p>المشتري ${NAME[G.buyer]}، ${mode()}${G.mult>1?`، ${UPS[G.mult]}`:''}.</p>${r.q?qaidLine(r.q):''}<table>${pointRows(r)}<tr><td>المجموع من ${TARGET}</td><td>${G.score[0]}</td><td>${G.score[1]}</td></tr></table>${over&&(N.ranked?RG.ended:!N.on&&!SERVER)?rankLine():''}${N.ranked&&over?'<div class="row"><button data-r="again">صكة تصنيف ثانية</button><button class="alt" data-r="leave">خروج</button></div>':N.on&&over&&!N.host?'<p><b>ننتظر صاحب الغرفة يبدأ صكة جديدة…</b></p>':`<div class="row"><button data-x="${over?'new':'deal'}">${over?'صكة جديدة':'التوزيعة الجاية'}</button></div>`}`,'result');
 }
 const qTrick=(T,fn)=>`<div class="qt">${T.map(fn).join('')}</div>`;
 const SIDE=['','يمينك','قدامك (خويك)','يسارك'],WHERE=p=>p?`${NAME[p]}<br>${SIDE[p]}`:'أنت';
@@ -360,7 +369,7 @@ const privacy=()=>open(`<h2>الخصوصية</h2>
 const cardOf=()=>open(`<h2>بطاقتك</h2><p>${RANKS[myRank()][0]}، ${points()||0} نقطة. فزت ${SERVER?RG.wins||0:opt.w} وخسرت ${SERVER?RG.losses||0:opt.l}.</p><label for="nm" style="min-height:0">اسمك، يشوفه أصحابك في الجلسات</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}"><div class="row"><button data-r="name">احفظ</button><button class="alt" data-x="close">رجوع</button></div>`);
 function wipe(){
   for(const k of ['majlis-baloot-1','arba-name','arba-room','arba-in'])ls.set(k,null);
-  opt={...OPT};look();sndIcon();dlg.close();setHome(true);fresh();drawHome();
+  bigG=oneG=null;opt={...OPT};look();sndIcon();dlg.close();setHome(true);fresh();drawHome();
 }
 function rules(){open(`<h2>كيف تلعب</h2>
 <p>أنت و${NAME[2]} ضد ${NAME[1]} و${NAME[3]}. أول فريق يوصل ${TARGET} يفوز.</p>
@@ -376,7 +385,12 @@ function rules(){open(`<h2>كيف تلعب</h2>
 <h3>القطع والقيد والسوا</h3><p>في جلسة القطع تقدر تلعب أي ورقة، والخصم يقدر يقطع عليك. اضغط "قيد" وتنكشف لك أوراق الكل بدون تراجع، ثم حدد الورقة والمخالفة بالضبط: ${Object.values(FOULS).join('، ')}. القيد الصحيح ياخذ التوزيعة كاملة، والغلط يخسّرها.<br>السوا: إذا الدور لك تفتح وباقي ${SAWA_MAX} أوراق أو أقل، تقول كل الباقي لنا. لازم كل ورقة في يدك تكون الأكبر في نوعها، وتاكل بنفسها. فلو مع أي لاعب ورقة أكبر من وحدة منها، حتى خويك، فالسوا غلط ولو كانت بتطيح. إذا كان غلط وقيّدك الخصم تخسر، وإذا سكت يمشي.</p>
 <h3>الحساب</h3><p>الصن 26 نقطة والحكم 16. إذا جاب المشتري أقل من خصمه راحت كلها للخصم. الكبوت 44 في الصن و25 في الحكم.</p>
 <button data-x="close">تمام</button>`)}
-function fresh(){G=newGame();G.cut=!!opt.cut;G.manual=true;paused=false;tip=null;note='';seen=-1;next()}
+function fresh(one=false){G=newGame();if(one){G.one=true;oneG=null}G.cut=!!opt.cut;G.manual=true;paused=false;tip=null;note='';seen=-1;next()}
+function playOne(again){                                       // start a round, or carry on with the one left half way
+  if(!G.one)bigG=G;
+  if(again||!oneG){fresh(true);return}
+  G=oneG;oneG=null;paused=false;tip=null;note='';seen=-1;next();
+}
 // Closing a result with Esc must not strand the game: bring it straight back.
 dlg.addEventListener('close',()=>{if(stopList){stopList();stopList=null}
   if(N.watching)return;
@@ -410,11 +424,12 @@ dlg.addEventListener('click',e=>{const qb=e.target.closest('[data-q],[data-k]');
   if(x==='qaid')dk='';
   if(N.on&&x==='qaid'){G.hold=null;N.send({k:'qaid',...pick});dlg.close();return}
   if(N.on&&(x==='deal'||x==='new')){N.send({k:'ok'});if(['done','over'].includes(G.phase))open('<h2>ننتظر الباقين…</h2><p>التوزيعة الجاية تبدأ لما الكل يجهز.</p>','wait');return}
+  if(x==='one'){dlg.close();setHome(false);return playOne(true)}
   if(x==='qaid'){paused=false;note='';tip=null;qaid(G,0,pick);dlg.close();settle()}
   else if(x==='deal'){again();note='';tip=null;dlg.close();next()}
   else if(x==='new'){dlg.close();setHome(false);fresh()}else if(x==='home'){dlg.close();setHome(true)}else dlg.close()});
 $('rulesb').onclick=rules;
-$('newb').onclick=()=>N.watching?N.leave():N.on?open(`<h2>${N.ranked?'تطلع من الصكة؟':'تطلع من الغرفة؟'}</h2><p>${N.ranked?`تنحسب عليك خسارة (−${RG.half?HALF[1]:LOSS} نقطة)، والكمبيوتر يكمّل مكانك.`:N.closes?'أنت صاحب الغرفة، إذا طلعت تنقفل على الكل.':'الكمبيوتر بيكمّل مكانك.'}</p><div class="row"><button data-r="leave">اطلع</button><button class="alt" data-x="close">كمّل اللعب</button></div>`):open('<h2>صكة جديدة؟</h2><p>بتروح نتيجة الصكة الحالية.</p><div class="row"><button data-x="new">ابدأ من جديد</button><button class="alt" data-x="close">كمّل الحالية</button></div>');
+$('newb').onclick=()=>N.watching?N.leave():N.on?open(`<h2>${N.ranked?'تطلع من الصكة؟':'تطلع من الغرفة؟'}</h2><p>${N.ranked?`تنحسب عليك خسارة (−${RG.half?HALF[1]:LOSS} نقطة)، والكمبيوتر يكمّل مكانك.`:N.closes?'أنت صاحب الغرفة، إذا طلعت تنقفل على الكل.':'الكمبيوتر بيكمّل مكانك.'}</p><div class="row"><button data-r="leave">اطلع</button><button class="alt" data-x="close">كمّل اللعب</button></div>`):G.one?open('<h2>جولة جديدة؟</h2><p>بتروح الجولة الحالية.</p><div class="row"><button data-x="one">ابدأ من جديد</button><button class="alt" data-x="close">كمّل الحالية</button></div>'):open('<h2>صكة جديدة؟</h2><p>بتروح نتيجة الصكة الحالية.</p><div class="row"><button data-x="new">ابدأ من جديد</button><button class="alt" data-x="close">كمّل الحالية</button></div>');
 $('hand').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;if(!b.hasAttribute('aria-disabled'))return choose(+b.dataset.c);
   const p=$('act').querySelector('p')||$('act').insertAdjacentElement('afterbegin',document.createElement('p'));
   p.textContent=!mine()?'لحظة، مو دورك للحين.':asking()?'قبل اللعب لازم تختار من الأزرار هنا.':!G.trick.length?'الدبل مقفول، ما تفتح اللمة بالحكم وعندك غيره.':allowed().every(c=>(c>>3)===G.trick[0].c>>3)?`لازم تلعب ${SN[G.trick[0].c>>3]}${G.trick[0].c>>3===G.t?'، وتكبّر إذا تقدر':''}.`:'لازم تقطع بحكم أكبر.'};
@@ -597,16 +612,19 @@ function drawHome(){                                          // four aces, one 
   $('home').innerHTML=`<div class="hm"><header><h2>أربع حراريف</h2><p>${name?`هلا ${name}، المجلس مجلسك`:'المجلس مجلسك'}</p></header>
 <div class="four">${ace('join',1,1,'الجلسات','مع أصحابك أو أي أحد')}${ace('play',0,0,go?'كمّل صكتك':'العب الحين',go?`لنا ${G.score[0]}، لهم ${G.score[1]}`:'ضد الكمبيوتر')}${ace('rules',2,2,'تعلّم','القوانين والحساب')}${ace('rank',3,3,'التصنيف',SERVER?'نافس ناس من مستواك':'أونلاين، قريب')}
 <button class="you" data-g="name" aria-label="بطاقتك">${ME}<b>${RANKS[i][0]}</b></button></div>
+<button class="one" data-g="one"><b>${oneG?'كمّل جولتك':'جولة وحدة'}</b><span>${oneG?'وقفت في نصها':'توزيعة سريعة ضد الكمبيوتر'}</span></button>
 <button class="way" data-g="ranks"><span><b>${pts} نقطة</b>${n?`باقي ${n[1]-pts} على ${n[0]}`:'وصلت القمة'}</span><div><div style="width:${n?Math.round((pts-from)/(n[1]-from)*100):100}%"></div></div></button>
 <div class="foot">${[['set','الإعدادات'],['share','شارك اللعبة']].map(([k,t])=>`<button data-g="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</div></div>`;
 }
 function setHome(on){                                         // the computer game stands still behind the home screen
+  if(on&&G.one&&!N.on){oneG=ended(G)?null:G;G=bigG||newGame();bigG=null;tip=null;note='';seen=-1}
   home=on;$('home').hidden=!on;for(const e of [document.querySelector('body>header'),$('table'),$('act'),$('hand')])e.inert=on;
   if(on){clearTimeout(timer);drawHome()}
 }
 $('homeb').onclick=()=>{store();setHome(true)};
 $('home').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const k=b.dataset.g,name=cleanName(ls.get('arba-name'));
   if(k==='play'){setHome(false);if(G.phase==='over')fresh();else next()}
+  else if(k==='one'){setHome(false);playOne()}
   else if(k==='join')rooms();
   else if(k==='rank'){if(SERVER)rankOpen();else open('<h2>لعب التصنيف قريب</h2><p>بتلعب أونلاين مع ناس من نفس تصنيفك وتجمع نقاط. الحين تقدر تلعب ضد الكمبيوتر، أو تسوي جلسة مع أصحابك.</p><button data-x="close">تمام</button>')}
   else if(k==='rules')rules();
@@ -628,6 +646,7 @@ function start(d){
   let s=d&&d.G?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('majlis-baloot-1'))}catch{}
   if(s&&s.G){G=s.G;if(!G.mult)Object.assign(G,{mult:1,lock:false,ask:[],dbl:null,taker:G.buyer}); if(!G.tricks)Object.assign(G,{tricks:[],sawa:null,cut:false}); // saves made before these rules existed
     opt={...opt,...s.opt};look();sndIcon();note=s.note||'';next()}else fresh();
+  if(s&&s.one&&!ended(s.one))oneG=s.one;
   if(!N.on)setHome(true);invited();
   if(SERVER&&!hashCode_()&&ls.get('arba-ranked')){rankScreen('load');RG.connect()}   // reloaded in the middle of a ranked game
 }
