@@ -89,6 +89,12 @@ tr.t td{font:400 26px/1 Lalezar,sans-serif;color:var(--red);border:0;padding-top
 dialog button{background:var(--red);color:var(--cream)}dialog .alt{background:#1d111318;color:var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
 label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;height:22px;accent-color:var(--red)}
+#chatb{position:relative}#chatb i{position:absolute;top:-4px;left:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:var(--ink);font:700 14px/22px Tajawal,sans-serif;padding:0 5px}[hidden]{display:none!important}
+.msg{position:absolute;top:58px;right:0;width:max-content;max-width:42vw;background:#fffdf8;color:var(--ink);font:500 15px/1.3 Tajawal,sans-serif;padding:7px 11px;border-radius:14px;box-shadow:0 2px 8px #0006;z-index:7;overflow-wrap:anywhere;text-align:start;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}.s3 .msg{right:auto;left:0}.s2 .msg{right:auto;left:50%;transform:translateX(-50%);max-width:60vw}.s0 .msg{top:auto;bottom:calc(100% + 4px);right:auto;left:50%;transform:translateX(-50%);max-width:60vw}
+#chat{position:fixed;z-index:7;top:62px;inset-inline:8px;max-width:520px;margin:auto;height:min(46dvh,400px);background:var(--cream);color:var(--ink);border-radius:16px;box-shadow:0 6px 24px #0009;display:flex;flex-direction:column;overflow:hidden}
+#chatl{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;user-select:text;-webkit-user-select:text}#chatl p{margin:auto;text-align:center}#chatl div{align-self:flex-start;max-width:82%;background:#1d111314;border-radius:12px;padding:5px 11px;overflow-wrap:anywhere}#chatl .me{align-self:flex-end;background:var(--red);color:var(--cream)}#chatl small{display:block;font-size:13px;font-weight:700;opacity:.8}
+#quick{display:flex;gap:6px;overflow-x:auto;padding:4px 12px;flex:none}#quick button{flex:none;background:#1d111314;color:var(--ink);font-size:15px;padding:6px 12px}
+#chatf{display:flex;gap:8px;padding:6px 10px 10px;flex:none}#chatf input{flex:1;height:44px;font:500 17px Tajawal,sans-serif;border:2px solid #1d111344;border-radius:12px;padding:0 12px;background:#fff;color:var(--ink)}#chatf button{background:var(--red);color:var(--cream)}
 @media(max-width:480px){header{gap:6px;padding:6px 10px}header button{padding:8px 9px;font-size:15px}h1{display:none}.sc{margin-inline:0 auto}}
 @media(max-height:700px){.o1,.o3{top:calc(42% + 26px)}.o2{top:104px}}
 @media(max-height:560px){.seat svg{width:40px;height:40px}}
@@ -109,8 +115,9 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 @media(max-height:600px){.hm{gap:6px;padding-top:8px;padding-bottom:8px}.hm h2{font-size:44px}.you svg{width:82px;height:82px}.ace{padding:9px 12px}.ace b{margin-top:2px;font-size:29px}.a2 i,.a3 i{margin-top:6px}.ace span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><h1>أربع حراريف</h1><div class="sc" id="score"></div><button id="sndb"></button><button id="homeb">الرئيسية</button><button id="rulesb">القوانين</button><button id="newb">جديدة</button></header>
+<header><h1>أربع حراريف</h1><div class="sc" id="score"></div><button id="sndb"></button><button id="homeb">الرئيسية</button><button id="chatb" hidden aria-expanded="false">دردشة</button><button id="rulesb">القوانين</button><button id="newb">جديدة</button></header>
 <main id="table"></main><div id="ban" role="status" hidden></div>
+<section id="chat" aria-label="دردشة الجلسة" hidden><div id="chatl" role="log"></div><div id="quick"></div><form id="chatf"><input id="chati" maxlength="100" placeholder="رسالتك للجلسة…" aria-label="رسالتك للجلسة" autocomplete="off" enterkeyhint="send"><button>أرسل</button></form></section>
 <section id="act" aria-live="polite"><p>اللعبة ما اشتغلت هنا. إذا فتحتها من ملف أو من داخل تطبيق ثاني، افتح الرابط في سفاري نفسه.</p></section>
 <script>addEventListener('error',e=>{if(e.message)document.getElementById('act').textContent='صار خطأ، صوّر هذي الرسالة: '+e.message+' ('+e.lineno+')'})</script>
 <section id="hand" aria-label="أوراقك"></section>
@@ -141,8 +148,9 @@ const FACE=['',face('#ffb52e','#fff',1,'#2a1712',0),face('#f2dcc0','#fffdf8',0,'
 // Ranks: kept on this device only until there are accounts on a server.
 const HINT_RANKS=2,points=()=>SERVER?RG.pts:opt.pts;            // with the server running, only ranked games count
 const myRank=()=>rankOf_(points()),canHint=()=>myRank()<HINT_RANKS;
-let paused=false,pick=null,home=false;
-const OPT={coach:true,snd:true,fx:true,voice:true,each:true,tone:'1',cut:false,shade:true,steps:false,mark:true,pre:false,sure:false,table:'beige',deck:'plain',pts:0,gain:0,w:0,l:0};
+let paused=false,pick=null,home=false,talk=[];
+const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const OPT={coach:true,snd:true,fx:true,voice:true,each:true,tone:'1',cut:false,shade:true,steps:false,mark:true,chat:true,pre:false,sure:false,table:'beige',deck:'plain',pts:0,gain:0,w:0,l:0};
 let G,saidIkka=false,early=null,opt={...OPT},tip=null,note='',due=0,timer=0,seen=-1;
 const store=()=>{try{localStorage.setItem('majlis-baloot-1',JSON.stringify({G:N.on?localG:G,opt}))}catch{}};
 const state=()=>({G:N.on?localG:G,opt,note});
@@ -184,7 +192,7 @@ function draw(){
   $('score').innerHTML=`<div><b>${G.score[0]}</b><span>لنا</span></div><div><b>${G.score[1]}</b><span>لهم</span></div>`;
   const playing=!asking()&&G.phase!=='redeal';
   const w=G.phase==='trick'?best(G.trick,G.t).p:-1;
-  $('table').innerHTML='<div class="brand" aria-hidden="true">أربع حراريف</div>'+[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}${N.on&&due&&G.turn===p?'<i class="clock"></i>':''}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===0&&(!SERVER||N.ranked)?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}</div>`).join('')
+  $('table').innerHTML='<div class="brand" aria-hidden="true">أربع حراريف</div>'+[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}${N.on&&due&&G.turn===p?'<i class="clock"></i>':''}<b>${NAME[p]}${p===2?' (خويك)':''}</b><small>${[p===0&&(!SERVER||N.ranked)?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}${talk[p]&&talk[p].till>Date.now()?`<div class="msg" dir="auto">${esc(talk[p].t)}</div>`:''}</div>`).join('')
    +(playing?'':`<div class="up">${card(G.up)}<b>${G.bid?`${NAME[G.bid.p]}: ${G.bid.t<0?'صن':'حكم '+SN[G.bid.t]}${G.mult>1?'، '+UPS[G.mult]:''}`:G.round===1?'الدورة الأولى':'الدورة الثانية'}</b></div>`)
    +G.trick.map((x,i)=>`<div class="tr p${x.p} ${x.p===w?'win':''}"><div class="${i===G.trick.length-1&&G.played.length!==seen?'new':''}">${card(x.c)}</div></div>`).join('')
    +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sv(G.t,G.t&1?'var(--tred)':'currentColor')+' '+SN[G.t]}${G.mult>1?`<br>${UPS[G.mult]}${G.lock?' مقفول':''}`:''}</b><br>اللمات ${G.won[0]} / ${G.won[1]}</div>`:'')
@@ -320,13 +328,14 @@ function settings(top=0){
 <section><h3>لون الجلسة</h3>${pick('table',TABLES,v=>`<i class="tb" data-table="${v}"></i>`)}</section>
 <section><h3>شكل الورق</h3>${pick('deck',DECKS,v=>`<i class="dk" data-deck="${v}">${[15,23,31].map(card).join('')}</i>`)}</section>
 <section><h3>اللعب</h3>${sw('shade','تظليل الأوراق','تغمّق الورقة اللي ما تقدر تلعبها')}${sw('steps','رفع الأوراق حسب النوع','كل نوع بارتفاع عشان تفرّق بينهم')}${sw('mark','توضيح دورك','ترتفع أوراقك إذا وصلك الدور')}${sw('pre','تحديد الشراء مسبقًا','تختار بس أو صن أو حكم قبل ما يوصلك الدور')}${sw('sure','تأكيد السوا','يسألك قبل ما ينحسب السوا')}${sw('coach','المدرّب','ينبّهك إذا لعبت ورقة ضعيفة ضد الكمبيوتر')}${N.on?'':sw('cut','جلسة القطع','قطع وقيد وسوا، من التوزيعة الجاية')}</section>
+<section><h3>الدردشة</h3>${sw('chat','رسائل الجلسة','تكتب لأصحابك وتشوف رسايلهم وأنتم تلعبون')}</section>
 <section><h3>الصوت</h3>${sw('snd','كل الأصوات')}${sw('fx','المؤثرات','صوت الورق والتنبيهات')}${sw('voice','نطق الكلام','صن، حكم، بلوت…')}${sw('each','صوت مختلف لكل لاعب')}<h4>نبرة الصوت</h4>${pick('tone',TONES)}</section>
 <section><h3>حسابك</h3><div class="col"><button data-x="name">اسمك وبطاقتك</button><button data-x="rules">القوانين</button><button data-x="privacy">الخصوصية</button>${N.on?'':'<button class="del" data-x="wipe">امسح بياناتي</button>'}</div></section>`,'set');
   dlg.scrollTop=top;
 }
 const privacy=()=>open(`<h2>الخصوصية</h2>
 <h3>اللي ينحفظ في جوالك</h3><p>اسمك، نقاطك، إعداداتك، وصكتك ضد الكمبيوتر. ما توصلنا.</p>
-<h3>إذا لعبت مع أصحابك</h3><p>الاسم اللي كتبته وأوراق الجلسة ولعبها تمر على سيرفر Firebase التابع لـ Google برقم عشوائي، بدون إيميل ولا رقم جوال. تنمسح الجلسة إذا آخر لاعب ضغط خروج، ولو انقفلت الصفحة فجأة ممكن تبقى بياناتها على السيرفر.</p>
+<h3>إذا لعبت مع أصحابك</h3><p>الاسم اللي كتبته ورسائل الدردشة وأوراق الجلسة ولعبها تمر على سيرفر Firebase التابع لـ Google برقم عشوائي، بدون إيميل ولا رقم جوال. تنمسح الجلسة إذا آخر لاعب ضغط خروج، ولو انقفلت الصفحة فجأة ممكن تبقى بياناتها على السيرفر.</p>
 <h3>خدمات ثانية</h3><p>صفحة اللعبة على GitHub وخطوطها من Google، فيوصلهم عنوان الإنترنت حقك مثل أي موقع. اللعبة نفسها ما فيها إعلانات ولا تتبّع.</p>
 <button data-x="set">رجوع للإعدادات</button>`);
 const cardOf=()=>open(`<h2>بطاقتك</h2><p>${RANKS[myRank()][0]}، ${points()||0} نقطة. فزت ${SERVER?RG.wins||0:opt.w} وخسرت ${SERVER?RG.losses||0:opt.l}.</p><label for="nm" style="min-height:0">اسمك، يشوفه أصحابك في الجلسات</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}"><div class="row"><button data-r="name">احفظ</button><button class="alt" data-x="close">رجوع</button></div>`);
@@ -362,7 +371,7 @@ dlg.addEventListener('close',()=>{if(N.on){
   if(G.phase==='done'||G.phase==='over')later(showResult,50)});
 dlg.addEventListener('change',e=>{if(e.target.id==='rcut')N.setCut(e.target.checked);
   const o=e.target.dataset.o;if(!o)return;
-  opt[o]=e.target.checked;look();sndIcon();store();if(!home)draw();
+  opt[o]=e.target.checked;look();sndIcon();store();chatBtn();if(!home)draw();
   if(o==='snd'){if(opt.snd){wake();setTimeout(()=>ring('card'),80)}else if('speechSynthesis' in window)speechSynthesis.cancel()}
   if(o==='fx'&&opt.fx)ring('card');if(o==='voice'&&opt.voice&&opt.snd)speak('بلوت',0)});
 dlg.addEventListener('click',e=>{const qb=e.target.closest('[data-q],[data-k]');
@@ -394,6 +403,31 @@ $('act').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.p==='إكه'){tip=null;saidIkka=G.hands[0].some(c=>isIkka(G,c));note=saidIkka?'بتقول إكه، العب ورقتها.':'ما عندك إكه.';draw();return}
   if(b.dataset.p){const n=b.dataset.p;tip=null;note=(n==='بلوت'?sayBaloot(G):declare(G,n))?`اخترت ${n}.`:G.proj[0].some(x=>x.name===n)?`اخترت ${n} من قبل.`:`ما عندك ${n}.`;if(N.on&&note===`اخترت ${n}.`)N.send(n==='بلوت'?{k:'bal'}:{k:'decl',n});draw();store();return}
   if(b.dataset.h)advice();else if(b.dataset.b){const o=opts()[+b.dataset.b];tip=null;note='';if(N.on){const i=+b.dataset.b;G.turn=-1;note=WAIT;draw();return N.send({k:'bid',i})}answer(o);next()}};
+// ---- table talk (friends' rooms) ----
+const QUICK=['كفو 👏','يا سلام عليك','العب يا رجال','حظكم اليوم','معليش يا خوي','لحظة بس','😂😂','🔥'];
+let lastTalk=null,unread=0,talkL=[];
+function drawChat(){
+  $('chatl').innerHTML=talkL.length?talkL.map(m=>`<div class="${m.me?'me':''}"><small>${m.me?'أنت':esc(m.n)}</small><span dir="auto">${esc(m.t)}</span></div>`).join(''):'<p>ما فيه رسائل للحين. اللي تكتبه يطلع لكل اللي في الجلسة.</p>';
+  $('chatl').scrollTop=1e6;
+}
+function chatBtn(){
+  const has=N.on&&!N.ranked&&N.started&&opt.chat;$('chatb').hidden=!has;if(!has&&!$('chat').hidden)chatOpen(false);
+  $('chatb').innerHTML='دردشة'+(unread?`<i>${unread>9?'9+':unread}</i>`:'');
+}
+function chatOpen(on){$('chat').hidden=!on;$('chatb').setAttribute('aria-expanded',on);if(on){unread=0;drawChat()}else $('chati').blur();chatBtn()}
+function heard(L){                                             // messages that came with a view of the table
+  const first=lastTalk===null,now=L.filter(m=>m.i>(lastTalk||0));lastTalk=L.length?L[L.length-1].i:0;
+  if(now.length||first){talkL=L;if(!$('chat').hidden)drawChat()}
+  if(!first&&opt.chat&&now.length){
+    for(const m of now){talk[m.p]={t:m.t,till:Date.now()+5000};if(!m.me&&$('chat').hidden)unread++}
+    if(now.some(m=>!m.me))ring('say');setTimeout(()=>{if(N.on)draw()},5050);
+  }
+  chatBtn();
+}
+$('chatb').onclick=()=>chatOpen($('chat').hidden);
+$('quick').innerHTML=QUICK.map(t=>`<button type="button">${t}</button>`).join('');
+$('quick').onclick=e=>{const b=e.target.closest('button');if(b)N.chat(b.textContent)};
+$('chatf').onsubmit=e=>{e.preventDefault();const t=$('chati').value;if(!t.trim())return;$('chati').value='';N.chat(t)};
 // ---- friends' rooms: screens for net.js ----
 let room=null;
 const hashCode_=()=>(location.hash.match(/^#r-([A-Z2-9]{5})$/)||[])[1]||'';
@@ -401,7 +435,7 @@ function show(v,names,away){                                   // a fresh view o
   const moved=!G||G.phase!==v.phase||G.turn!==v.turn||G.played.length!==v.played.length;
   if(moved)tip=null;if(note===WAIT||(moved&&v.turn===0))note='';
   if(moved&&v.miss&&v.turn===0)note=N.closes?'انتهى وقتك قبل، ولعب الكمبيوتر بدالك.':`لعب الكمبيوتر بدالك ${v.miss} من 3، وبعدها تخرج.`;
-  due=v.left?Date.now()+v.left:0;G=v;names.forEach((n,i)=>NAME[i]=n+(away[i]?' (غايب)':''));$('newb').textContent='خروج';$('homeb').hidden=true;if(home)setHome(false);
+  due=v.left?Date.now()+v.left:0;G=v;names.forEach((n,i)=>NAME[i]=n+(away[i]?' (غايب)':''));$('newb').textContent='خروج';$('homeb').hidden=true;if(home)setHome(false);heard(v.chat||[]);
   const ei=takeEarly();if(ei>=0){G.turn=-1;note=WAIT;setTimeout(()=>{if(N.on)N.send({k:'bid',i:ei})},0)}
   draw();const end=v.phase==='done'||v.phase==='over';
   if(v.hold===0){if(dk!=='qaid'||!dlg.open){pick={i:-1,p:-1,type:''};showQaid()}return}
@@ -451,7 +485,7 @@ function roomClick(b){
   goRoom(()=>N.enter(code,name));
 }
 function left(msg){
-  due=0;N=FR;NAME.splice(0,4,...BOTS);$('newb').textContent='جديدة';$('homeb').hidden=false;paused=false;tip=null;note='';room=null;ls.set('arba-in',null);
+  lastTalk=null;unread=0;talkL=[];talk=[];due=0;N=FR;chatBtn();NAME.splice(0,4,...BOTS);$('newb').textContent='جديدة';$('homeb').hidden=false;paused=false;tip=null;note='';room=null;ls.set('arba-in',null);
   G=localG;dk='';if(dlg.open)dlg.close();if(!G)fresh();setHome(true);
   if(msg)later(()=>{paused=true;clearTimeout(timer);open(`<h2>${msg}</h2><button data-x="close">تمام</button>`)},100);
 }
