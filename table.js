@@ -22,6 +22,7 @@ function view(g,s){
     manual:byHand(g,s),proj:[g.proj?g.proj[s]:[],[],[],[]],open:seats(openProj(g)),
     baloot:g.baloot===s?0:-1,balSaid:g.baloot===s?g.balSaid:false,
     sawa:g.sawa&&{p:r(g.sawa.p)},ok:(g.ok||[]).map(r),hold:r(g.hold),result:null};
+  if(g.phase==='over'&&g.st)v.st=seats(g.st);                  // not earlier: it tells who played an illegal card
   if(g.have&&v.manual)v.have=[g.have[s],[],[],[]];
   if(g.result){const x=g.result,q=x.q;
     v.result={kind:x.kind,k:x.k<0?-1:x.k^(s&1),out:teams(x.out),pr:teams(x.pr),bl:teams(x.bl),pts:teams(x.pts)};

@@ -38,6 +38,10 @@ function projects(hand,t){
   return out.sort((a,b)=>b.val-a.val||b.top-a.top).slice(0,2);
 }
 
+// What each seat did over the whole game, for the report at the end: bought, bought well, tricks, tens taken from the other side,
+// kaboots, illegal cards, times caught, right and wrong challenges.
+const zero=()=>[0,1,2,3].map(()=>({buy:0,made:0,win:0,ten:0,kab:0,ill:0,caught:0,q:0,qw:0}));
+const tally=g=>g.st=g.st||zero();
 function newGame(){const g={score:[0,0],dealer:Math.random()*4|0,hist:[]};deal(g);return g}
 function deal(g){
   g.dealer=(g.dealer+1)%4;const d=shuffle([...Array(32).keys()]);
@@ -131,6 +135,7 @@ function isIkka(g,c){
 function play(g,c,call=true){
   const p=g.turn,h=g.hands[p],ikka=call&&isIkka(g,c);
   const bad=foul(h,g.trick,g.t,p,g.lock,c);                   // only possible in a "cutting" game (g.cut)
+  if(bad)tally(g)[p].ill++;
   g.voids[p][c>>3]=0;if(g.trick.length&&(c>>3)!==(g.trick[0].c>>3))g.voids[p][g.trick[0].c>>3]=1;
   h.splice(h.indexOf(c),1);g.trick.push({p,c,bad});g.played.push(c);
   g.say[p]=ikka?'إكه!':'';
@@ -141,6 +146,7 @@ function play(g,c,call=true){
 function endTrick(g){
   const w=best(g.trick,g.t);let s=0;for(const x of g.trick)s+=pt(x.c,g.t);
   if(!g.hands[0].length)s+=10;
+  const me=tally(g)[w.p];me.win++;for(const x of g.trick)if((x.c&7)===3&&((x.p^w.p)&1))me.ten++;
   g.pts[w.p&1]+=s;g.won[w.p&1]++;g.last={cards:g.trick,w:w.p};g.tricks.push(g.trick);g.trick=[];g.turn=w.p;g.say=['','','',''];
   if(g.hands[0].length)g.phase='play';else score(g);
 }
@@ -170,6 +176,9 @@ function score(g,forced){                                    // forced = team th
   else{kind='made';out[d]=toGame(g.pts[d],t);out[b]=full-out[d];out[0]+=pr[0]/mul;out[1]+=pr[1]/mul}
   if(kind!=='coffee'){out[0]+=bl[0]/10;out[1]+=bl[1]/10}
   g.score[0]+=out[0];g.score[1]+=out[1];g.hist.push(out);
+  const st=tally(g);
+  if(!(forced>=0)){st[g.buyer].buy++;if(kind==='made'||(kind!=='lost'&&out[b]>out[d]))st[g.buyer].made++}
+  if(k>=0){const n=[0,0,0,0];for(const T of g.tricks||[])n[best(T,t).p]++;if(g.sawa)n[g.sawa.p]+=8;st[n[k+2]>n[k]?k+2:k].kab++}
   g.result={kind,k,out,pr,bl,pts:g.pts.slice()};
   g.phase=Math.max(...g.score)>=TARGET&&g.score[0]!==g.score[1]?'over':'done';
 }
@@ -189,12 +198,12 @@ const handAt=(g,i,p)=>[allTricks(g)[i].find(x=>x.p===p).c,...cardsAfter(g,i,p),.
 // The challenge must name the trick, the player and the exact kind; otherwise it fails and the challenger's side pays.
 function qaid(g,by,{i,p,type}){
   const x=allTricks(g)[i].find(x=>x.p===p),right=x.bad===type,hand=handAt(g,i,p),trick=allTricks(g)[i];
-  score(g,right?1-(p&1):1-(by&1));
+  score(g,right?1-(p&1):1-(by&1));tally(g)[by][right?'q':'qw']++;if(right)g.st[p].caught++;
   g.result.q={by,p,type,right,real:x.bad||null,card:x.c,hand,trick};
 }
 // What a computer seat can prove from played cards alone: someone later showed a card that he was hiding.
 // Called a challenge, saw all the cards, and named nothing: it counts as a wrong one.
-function giveUp(g,by){score(g,1-(by&1));g.result.q={by,p:-1,type:'none',right:false,real:null,card:-1,hand:[]}}
+function giveUp(g,by){score(g,1-(by&1));tally(g)[by].qw++;g.result.q={by,p:-1,type:'none',right:false,real:null,card:-1,hand:[]}}
 function findFoul(g,by){
   const A=allTricks(g);
   for(let i=0;i<A.length;i++)for(let n=0;n<A[i].length;n++){const x=A[i][n];
@@ -223,9 +232,9 @@ const canSawa=g=>g.cut&&g.phase==='play'&&!g.trick.length&&g.hands[g.turn].lengt
 function claim(g){g.sawa={p:g.turn};g.phase='sawa';g.say=['','','',''];g.say[g.turn]='سوا!'}
 function answerSawa(g,by){                                    // by = challenger's seat, or null when nobody objects
   const p=g.sawa.p,hand=g.hands[p].slice();
-  if(by!==null){const wrong=!sawaOk(g,p);score(g,wrong?by&1:p&1);g.result.q={by,p,type:'sawa',right:wrong,hand};return}
+  if(by!==null){const wrong=!sawaOk(g,p);score(g,wrong?by&1:p&1);tally(g)[by][wrong?'q':'qw']++;if(wrong)g.st[p].caught++;g.result.q={by,p,type:'sawa',right:wrong,hand};return}
   let s=10;for(const h of g.hands)for(const c of h)s+=pt(c,g.t);
-  g.pts[p&1]+=s;g.won[p&1]+=g.hands[p].length;score(g);
+  g.pts[p&1]+=s;g.won[p&1]+=g.hands[p].length;tally(g)[p].win+=g.hands[p].length;score(g);
 }
 // Opponent seats sometimes cheat, when it pays: ruff a suit they still hold, or hide a valuable card.
 function cheat(g){

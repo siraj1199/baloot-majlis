@@ -4,7 +4,7 @@ while(Date.now()-t0<14000){
   for(;guard<4000;guard++){const g=tb.g;
     for(let s=0;s<4;s++){const v=JSON.parse(JSON.stringify(T.view(g,s))),txt=JSON.stringify(v);
       // nothing hidden may leak: other hands, the undealt deck, who cheated, other people's projects
-      A(!/"bad"|"deck"/.test(txt));A.deepEqual(v.hands[0],g.hands[s]);
+      A(!/"bad"|"deck"/.test(txt));A(!v.st||g.phase==='over');A.deepEqual(v.hands[0],g.hands[s]);
       for(let i=1;i<4;i++){const p=(s+i)%4;A.equal(v.hands[i].length,g.hands[p].length);if(g.phase==='sawa'||g.hold===s)A.deepEqual(v.hands[i],g.hands[p]);else A(v.hands[i].every(c=>c===-1))}
       A.deepEqual(v.proj.slice(1),[[],[],[]]);for(let i=0;i<4;i++){const p=(s+i)%4;if(v.open[i].length){n.open=(n.open||0)+1;A(g.tricks.length===1&&g.hands[p].length===6&&(p&1)===g.projTeam);A.deepEqual(v.open[i],g.proj[p])}}
       A.equal(v.score[0],g.score[s&1]);
