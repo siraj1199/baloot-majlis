@@ -374,6 +374,7 @@ function settings(top=0){
 const privacy=()=>open(`<h2>الخصوصية</h2>
 <h3>اللي ينحفظ في جوالك</h3><p>اسمك، نقاطك، إعداداتك، وصكتك ضد الكمبيوتر. ما توصلنا.</p>
 <h3>إذا لعبت مع أصحابك</h3><p>الاسم اللي كتبته ورسائل الدردشة وأوراق الجلسة ولعبها تمر على سيرفر Firebase التابع لـ Google برقم عشوائي، بدون إيميل ولا رقم جوال. تنمسح الجلسة إذا آخر لاعب ضغط خروج، ولو انقفلت الصفحة فجأة ممكن تبقى بياناتها على السيرفر.<br>الجلسة العامة يشوف أسماءها ولعبها أي أحد يفتح قائمة الجلسات. الورق المخفي ما يطلع للمتفرجين.</p>
+<h3>إذا لعبت التصنيف</h3><p>إيميلك وكلمة السر ينحفظون في Firebase التابع لـ Google، وكلمة السر مشفّرة ما نشوفها. اسمك في اللعب ونقاطك وصكتك تنحفظ على سيرفرنا في Cloudflare. اللي يلعبون معك يشوفون اسمك بس، ما يشوفون إيميلك.</p>
 <h3>خدمات ثانية</h3><p>صفحة اللعبة على GitHub وخطوطها من Google، فيوصلهم عنوان الإنترنت حقك مثل أي موقع. اللعبة نفسها ما فيها إعلانات ولا تتبّع.</p>
 <button data-x="set">رجوع للإعدادات</button>`);
 const cardOf=()=>open(`<h2>بطاقتك</h2><p>${RANKS[myRank()][0]}، ${points()||0} نقطة. فزت ${SERVER?RG.wins||0:opt.w} وخسرت ${SERVER?RG.losses||0:opt.l}.</p><label for="nm" style="min-height:0">اسمك، يشوفه أصحابك في الجلسات</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}"><div class="row"><button data-r="name">احفظ</button><button class="alt" data-x="close">رجوع</button></div>`);
@@ -611,8 +612,7 @@ function rankScreen(s,msg=''){
   paused=true;clearTimeout(timer);const m=msg?`<p class="err" role="status">${msg}</p>`:'<p id="msg" role="status"></p>',back='<button class="alt" data-x="close">رجوع</button>';
   if(s==='load')return open('<h2>لعب التصنيف</h2><p>لحظة…</p>','rank');
   if(s==='sign')return open(`<h2>ادخل بحسابك</h2><p>عشان تنحفظ نقاطك وتصنيفك، وترجع لك من أي جوال.</p>${m}
-<div class="row"><button data-r="k-google">الدخول بحساب Google</button></div>
-<h3>أو بالإيميل</h3><label for="em" style="min-height:0">الإيميل</label><input class="in" id="em" type="email" dir="ltr" autocomplete="email" value="${cleanMail(signing)}">
+${GOOGLE?'<div class="row"><button data-r="k-google">الدخول بحساب Google</button></div><h3>أو بالإيميل</h3>':''}<label for="em" style="min-height:0">الإيميل</label><input class="in" id="em" type="email" dir="ltr" autocomplete="email" value="${cleanMail(signing)}">
 <label for="pw" style="min-height:0">كلمة السر (6 خانات أو أكثر)</label><input class="in" id="pw" type="password" dir="ltr" autocomplete="current-password">
 <div class="row"><button data-r="k-in">دخول</button><button class="alt" data-r="k-new">حساب جديد</button></div><div class="row" style="margin-top:8px"><button class="alt" data-r="k-reset">نسيت كلمة السر</button>${back}</div>`,'rank');
   const i=myRank(),n=RANKS[i+1];

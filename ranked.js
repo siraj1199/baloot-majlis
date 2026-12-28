@@ -1,5 +1,6 @@
 // Ranked games: sign-in, waiting for four people of the same rank, and the connection to server/worker.js.
-const SERVER='';                                               // wss://… address of the Cloudflare server; empty = ranked play is hidden
+const SERVER='wss://baloot-majlis.arba-harareef.workers.dev/';  // the Cloudflare server; empty = ranked play is hidden
+const GOOGLE=false;                                            // show Google sign-in: turn on after enabling it in Firebase
 
 function makeRanked(ui){
   const R={on:false,ranked:true,started:true,host:false,finding:false,ended:null,pts:0,user:null};
