@@ -128,6 +128,7 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 .it .pay,.cost{display:flex;align-items:center;justify-content:center;gap:12px}.it .pay{background:var(--gold);color:var(--ink)}.pay i,.cost i{font-style:normal;font-weight:800}.t3{grid-template-columns:repeat(3,1fr)}.t3 button{background:#1d111312}.trio{align-items:center;height:210px;--w:98px}.trio button{background:none;padding:0;min-height:0;width:auto;transition:transform .2s;transform:scale(.88)}.trio button+button{margin-left:-24px}.trio .top{transform:scale(1.22);z-index:2;position:relative}.trio .bk{transform:none!important}
 .wide{width:100%;margin-top:12px}.close{position:relative;--w:60px;aspect-ratio:1/1.05;margin:8px 0 12px}.close span{position:absolute;left:50%;top:50%;transform:translate(calc(-50% + var(--i)*38px),-50%) rotate(calc(var(--i)*8deg))}
 .way{background:none;color:var(--cream);padding:6px 0;font-size:15px;text-align:start}.way>span{display:flex;justify-content:space-between}.way>div{height:12px;border-radius:6px;background:#0005;margin-top:6px;overflow:hidden}.way>div>div{height:100%;min-width:12px;border-radius:6px;background:var(--gold)}
+.tp td:nth-child(2),.tp th:nth-child(2){text-align:start;overflow-wrap:anywhere}.tp small{display:block;font-size:13px;line-height:1.2}.tp td:first-child,.tp th:first-child{width:62px;text-align:center}.tp td b{display:inline-block;min-width:30px;font-weight:800;line-height:30px;border-radius:15px}.tp .m1{background:#ffb52e}.tp .m2{background:#cfd3da}.tp .m3{background:#dd9a63}.tme{background:#ffb52e33;font-weight:800}dialog .quiet{display:block;margin:10px auto 0;background:none;color:var(--red);font-size:15px}
 .foot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.foot button{display:flex;gap:8px;align-items:center;justify-content:center;background:#0004;color:var(--cream)}.foot svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:600px){.four{min-height:236px}.one{padding:3px 14px}.one b{font-size:24px}.foot button{min-height:44px;padding:4px 8px;font-size:15px}.way{padding:2px 0;min-height:0}.hm header p{font-size:15px}.hm{gap:6px;padding-top:8px;padding-bottom:8px}.hm h2{font-size:44px}.you svg{width:82px;height:82px}.ace{padding:9px 12px}.ace b{margin-top:0;font-size:25px}.a2 i,.a3 i{margin-top:6px}.ace span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -374,7 +375,7 @@ function settings(top=0){
 const privacy=()=>open(`<h2>الخصوصية</h2>
 <h3>اللي ينحفظ في جوالك</h3><p>اسمك، نقاطك، إعداداتك، وصكتك ضد الكمبيوتر. ما توصلنا.</p>
 <h3>إذا لعبت مع أصحابك</h3><p>الاسم اللي كتبته ورسائل الدردشة وأوراق الجلسة ولعبها تمر على سيرفر Firebase التابع لـ Google برقم عشوائي، بدون إيميل ولا رقم جوال. تنمسح الجلسة إذا آخر لاعب ضغط خروج، ولو انقفلت الصفحة فجأة ممكن تبقى بياناتها على السيرفر.<br>الجلسة العامة يشوف أسماءها ولعبها أي أحد يفتح قائمة الجلسات. الورق المخفي ما يطلع للمتفرجين.</p>
-<h3>إذا لعبت التصنيف</h3><p>إيميلك وكلمة السر ينحفظون في Firebase التابع لـ Google، وكلمة السر مشفّرة ما نشوفها. اسمك في اللعب ونقاطك وصكتك تنحفظ على سيرفرنا في Cloudflare. اللي يلعبون معك يشوفون اسمك بس، ما يشوفون إيميلك.</p>
+<h3>إذا لعبت التصنيف</h3><p>إيميلك وكلمة السر ينحفظون في Firebase التابع لـ Google، وكلمة السر مشفّرة ما نشوفها. اسمك في اللعب ونقاطك وصكتك تنحفظ على سيرفرنا في Cloudflare. اسمك ونقاطك تطلع في لوحة الصدارة لكل اللي عندهم حساب، وإيميلك ما يشوفه أحد من اللاعبين.<br>تبي تحذف حسابك؟ من التصنيف اضغط "حذف حسابي"، ويروح إيميلك واسمك ونقاطك.</p>
 <h3>خدمات ثانية</h3><p>صفحة اللعبة على GitHub وخطوطها من Google، فيوصلهم عنوان الإنترنت حقك مثل أي موقع. اللعبة نفسها ما فيها إعلانات ولا تتبّع.</p>
 <button data-x="set">رجوع للإعدادات</button>`);
 const cardOf=()=>open(`<h2>بطاقتك</h2><p>${RANKS[myRank()][0]}، ${points()||0} نقطة. فزت ${SERVER?RG.wins||0:opt.w} وخسرت ${SERVER?RG.losses||0:opt.l}.</p><label for="nm" style="min-height:0">اسمك، يشوفه أصحابك في الجلسات</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}"><div class="row"><button data-r="name">احفظ</button><button class="alt" data-x="close">رجوع</button></div>`);
@@ -617,9 +618,16 @@ ${GOOGLE?'<div class="row"><button data-r="k-google">الدخول بحساب Goo
 <div class="row"><button data-r="k-in">دخول</button><button class="alt" data-r="k-new">حساب جديد</button></div><div class="row" style="margin-top:8px"><button class="alt" data-r="k-reset">نسيت كلمة السر</button>${back}</div>`,'rank');
   const i=myRank(),n=RANKS[i+1];
   if(s==='find'){const w=RG.waiting;return open(`<h2>ندوّر لك لاعبين…</h2>${m}<p>تصنيفك <b>${RANKS[i][0]}</b>، وتبدأ الصكة أول ما يكتملون أربعة من نفس تصنيفك. إذا ما اكتملوا خلال دقيقة، يكمّل الكمبيوتر الباقي والنقاط بالنص (+${HALF[0]} / −${HALF[1]}).</p><div class="code">${w?w.n:1} / 4</div>${w?`<p>المتصلين الحين: ${w.online}</p>`:''}<p>خل الصفحة مفتوحة.</p><div class="row"><button class="alt" data-r="k-stop">وقّف البحث</button></div>`,'rank')}
+  if(s==='del')return open(`<h2>تحذف حسابك؟</h2><p>ينحذف إيميلك واسمك ونقاطك (${RG.pts} نقطة) نهائياً، وما نقدر نرجّعها.</p>${m}
+${RG.byMail()?'<label for="pw" style="min-height:0">اكتب كلمة السر للتأكيد</label><input class="in" id="pw" type="password" dir="ltr" autocomplete="current-password">':''}
+<div class="row"><button data-r="k-erase">احذف حسابي نهائياً</button><button class="alt" data-r="k-home">رجوع</button></div>`,'rank');
+  if(s==='top'){const B=RG.board,row=p=>`<tr${p.me?' class="tme"':''}><td><b class="m${p.at}">${p.at}</b></td><td>${p.me?`${cleanName(p.name)} (أنت)`:cleanName(p.name)}<small>${RANKS[rankOf_(p.pts)][0]}</small></td><td>${p.pts}</td></tr>`;
+    return open(`<h2>لوحة الصدارة</h2>${B.list.length?`<table class="tp"><tr><th>المركز</th><th>اللاعب</th><th>النقاط</th></tr>${B.list.map(row).join('')}${B.at&&!B.list.some(p=>p.me)?row({at:B.at,name:RG.name,pts:B.pts,me:true}):''}</table>`:'<p>ما فيه أحد جمع نقاط للحين. فز بأول صكة وتصير الأول.</p>'}
+${B.at||!B.list.length?'':'<p>فز بصكة تصنيف ويطلع مركزك هنا.</p>'}<div class="row"><button data-r="k-home">لعب التصنيف</button><button class="alt" data-x="close">رجوع</button></div>`,'rank')}
   open(`<h2>لعب التصنيف</h2>${m}<p><b>${RANKS[i][0]}</b>، ${RG.pts} نقطة.${n?` باقي ${n[1]-RG.pts} على ${n[0]}.`:''}<br>فزت ${RG.wins||0} وخسرت ${RG.losses||0}.</p>
 <label for="nm" style="min-height:0">اسمك في اللعب</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}">
-<div class="row"><button data-r="k-find">دوّر لي صكة</button></div><div class="row" style="margin-top:8px"><button class="alt" data-r="k-out">تسجيل خروج</button>${back}</div>`,'rank');
+<div class="row"><button data-r="k-find">دوّر لي صكة</button></div><div class="row" style="margin-top:8px"><button class="alt" data-r="k-top">لوحة الصدارة</button></div>
+<div class="row" style="margin-top:8px"><button class="alt" data-r="k-out">تسجيل خروج</button>${back}</div><button class="quiet" data-r="k-del">حذف حسابي</button>`,'rank');
 }
 const cleanMail=s=>s.replace(/[<>&"'`\s]/g,'');
 const AUTH={'auth/popup-blocked':'المتصفح منع نافذة الدخول، اضغط الزر مرة ثانية.','auth/popup-closed-by-user':'انقفلت النافذة قبل ما يكتمل الدخول.','auth/cancelled-popup-request':'','auth/invalid-email':'الإيميل مو صحيح.','auth/missing-password':'اكتب كلمة السر.','auth/weak-password':'كلمة السر قصيرة، خلها 6 خانات أو أكثر.','auth/email-already-in-use':'الإيميل هذا له حساب، اضغط "دخول".','auth/invalid-credential':'الإيميل أو كلمة السر غلط.','auth/invalid-login-credentials':'الإيميل أو كلمة السر غلط.','auth/wrong-password':'الإيميل أو كلمة السر غلط.','auth/user-not-found':'ما فيه حساب بهذا الإيميل.','auth/too-many-requests':'محاولات كثيرة، انتظر شوي وجرّب.','auth/network-request-failed':'تأكد من النت وجرّب مرة ثانية.','auth/operation-not-allowed':'طريقة الدخول هذي مو مفعّلة للحين.','auth/unauthorized-domain':'الدخول بقوقل مو مفعّل على هذا الرابط للحين.'};
@@ -632,6 +640,13 @@ async function rankOpen(){
 async function rankClick(k){
   if(k==='open')return rankOpen();
   if(k==='find'){const n=cleanName($('nm').value);if(!n)return $('nm').focus();const same=n===ls.get('arba-name')&&n===RG.name;ls.set('arba-name',n);RG.finding=true;if(same)return RG.find();rankScreen('find');return RG.connect()}
+  if(k==='home'){RG.seeTop=false;return rankScreen('home')}
+  if(k==='del')return rankScreen('del');
+  if(k==='top'){rankScreen('load');try{await RG.auth()}catch{return rankScreen('sign','ما قدرنا نحمّل، تأكد من النت وجرّب مرة ثانية.')}return RG.top()}
+  if(k==='erase'){
+    const b=dlg.querySelector('[data-r=k-erase]');b.disabled=true;$('msg').textContent='لحظة…';
+    try{await RG.erase($('pw')?.value||'')}catch(e){console.warn(e.code||e.message);b.disabled=false;const t=/password|credential/.test(e.code)?'كلمة السر غلط.':'ما قدرنا نحذف الحساب، جرّب مرة ثانية.';if($('msg'))$('msg').textContent=t;return}
+    return open('<h2>انحذف حسابك</h2><p>راح إيميلك واسمك ونقاطك من التصنيف. وتقدر تسوي حساب جديد أي وقت.</p><button data-x="close">تمام</button>')}
   if(k==='stop'){RG.stop();return rankScreen('home')}
   if(k==='out'){await RG.out().catch(()=>{});return rankScreen('sign')}
   const say=t=>{if($('msg'))$('msg').textContent=t;else{const p=dlg.querySelector('.err');if(p)p.textContent=t}};
@@ -670,7 +685,7 @@ $('home').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const k=
   else if(k==='join')rooms();
   else if(k==='rank'){if(SERVER)rankOpen();else open('<h2>لعب التصنيف قريب</h2><p>بتلعب أونلاين مع ناس من نفس تصنيفك وتجمع نقاط. الحين تقدر تلعب ضد الكمبيوتر، أو تسوي جلسة مع أصحابك.</p><button data-x="close">تمام</button>')}
   else if(k==='rules')rules();
-  else if(k==='ranks')open(`<h2>التصنيفات</h2><table>${RANKS.map((r,i)=>`<tr><td>${i===myRank()?`<b>${r[0]} (أنت)</b>`:r[0]}</td><td>${r[1]} نقطة</td></tr>`).join('')}</table><p>عندك ${points()} نقطة. الفوز بالصكة +${WIN} والخسارة −${LOSS}.</p><button data-x="close">تمام</button>`);
+  else if(k==='ranks')open(`<h2>التصنيفات</h2><table>${RANKS.map((r,i)=>`<tr><td>${i===myRank()?`<b>${r[0]} (أنت)</b>`:r[0]}</td><td>${r[1]} نقطة</td></tr>`).join('')}</table><p>عندك ${points()} نقطة. الفوز بالصكة +${WIN} والخسارة −${LOSS}.</p><div class="row">${SERVER?'<button data-r="k-top">لوحة الصدارة</button>':''}<button class="alt" data-x="close">تمام</button></div>`);
   else if(k==='set')settings();
   else if(k==='shop')shop();
   else if(k==='name')cardOf();

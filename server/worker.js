@@ -43,6 +43,7 @@ export class Majlis extends DurableObject{
     super(ctx,env);this.sql=ctx.storage.sql;
     this.socks=new Map();this.line=[];this.since=new Map();this.games=new Map();this.where=new Map();
     this.sql.exec('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY,name TEXT,pts INTEGER DEFAULT 0,wins INTEGER DEFAULT 0,losses INTEGER DEFAULT 0)');
+    this.sql.exec('CREATE INDEX IF NOT EXISTS best ON players(pts DESC,wins DESC)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,data TEXT)');
     for(const r of this.sql.exec('SELECT data FROM games').toArray()){   // after a restart
       const m=JSON.parse(r.data);m.T.key=null;m.T.holdAt=Date.now();m.gone=[0,1,2,3].map(()=>Date.now());this.games.set(m.id,m);
@@ -99,10 +100,28 @@ export class Majlis extends DurableObject{
         this.line.push(uid);this.since.set(uid,now());setTimeout(()=>{if(this.line.includes(uid))this.match(rankOf_(this.me(uid).pts))},this.fill()+50)}
       this.match(rankOf_(this.me(uid).pts))}
     else if(a.k==='stop')this.unline(uid);
+    else if(a.k==='top')this.send(uid,{k:'top',...this.top(uid)});
+    else if(a.k==='erase')this.erase(c);
     else if(a.k==='leave'&&m)this.quit(m,m.uids.indexOf(uid));
     else if(a.k==='act'&&m){
       const s=m.uids.indexOf(uid);if(!(a.n>m.acks[s]))return;
       m.acks[s]=a.n;act(m.T,s,a.a);this.changed(m)}
+  }
+
+  // ---- the best players: names and points only, never ids ----
+  top(uid){
+    const mine=this.me(uid),above=n=>this.sql.exec('SELECT COUNT(*) n FROM players WHERE pts>?',n).one().n;let at=0,last=-1;
+    const list=this.sql.exec('SELECT uid,name,pts FROM players WHERE pts>0 ORDER BY pts DESC,wins DESC LIMIT 20').toArray().map((p,i)=>{
+      if(p.pts!==last){at=i+1;last=p.pts}return {at,name:p.name,pts:p.pts,me:p.uid===uid}});
+    return {list,at:mine.pts?above(mine.pts)+1:0,pts:mine.pts};
+  }
+  // ---- the player deletes his account: nothing about him stays, not even in games that others are finishing ----
+  erase(c){
+    const uid=c.uid,now=this.games.get(this.where.get(uid));this.unline(uid);
+    if(now)this.quit(now,now.uids.indexOf(uid));
+    for(const m of [...this.games.values()]){const s=m.uids.indexOf(uid);if(s<0)continue;m.uids[s]=null;m.names[s]='لاعب';this.changed(m)}
+    this.sql.exec('DELETE FROM players WHERE uid=?',uid);
+    this.send(uid,{k:'erased'});this.drop(c,1000,'erased');
   }
 
   fill(){return +this.env.FILL||FILL}
