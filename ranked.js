@@ -5,38 +5,43 @@ const GOOGLE=false;                                            // show Google si
 function makeRanked(ui){
   const R={on:false,ranked:true,started:true,host:false,finding:false,ended:null,pts:0,user:null};
   try{R.pts=+ls.get('arba-rank')||0}catch{}
-  let ws=null,want=false,tries=0,retry=0,beat=0,heard=0,sent=0,sentAt=0,view=null,gone=false,erased=null,leaving=false;   // leaving: walked out, the server has not confirmed yet
- 
+  let ws=null,want=false,tries=0,retry=0,beat=0,heard=0,sent=0,sentAt=0,view=null,gone=false,erased=null,quiet=false,leaving=false;   // leaving: walked out, the server has not confirmed yet
+  // quiet: connected in the background, only to be seen by friends and to get their invitations
   const save=()=>ls.set('arba-rank',String(R.pts));
   const auth=async()=>{const a=await fbAuth(),u=await fbUser();R.user=u&&!u.isAnonymous?u:null;return a};
   const push=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
   function drop(){clearTimeout(retry);clearInterval(beat);const w=ws;ws=null;if(w){w.onclose=w.onmessage=null;try{w.close()}catch{}}}
-  async function connect(){
-    drop();want=true;
+  async function connect(bg=false){
+    drop();want=true;quiet=bg;
     let token;try{await auth();if(!R.user)throw 0;token=await R.user.getIdToken()}catch{if(R.user)return again();return expired()}
     if(!want)return;
     const w=ws=new WebSocket(SERVER);
-    w.onopen=()=>{w.send(JSON.stringify({k:'hi',token,name:cleanName(ls.get('arba-name'))}));heard=Date.now();
+    w.onopen=()=>{w.send(JSON.stringify({k:'hi',token,name:cleanName(ls.get('arba-name')),bg:quiet}));heard=Date.now();
       beat=setInterval(()=>{if(Date.now()-heard>45000)return lost();try{w.send('p')}catch{}},20000)};
     w.onmessage=e=>{heard=Date.now();if(e.data==='p')return;let m;try{m=JSON.parse(e.data)}catch{return}got(m)};
     w.onclose=e=>{if(ws!==w)return;
       if(e.code===4001){want=false;drop();const was=R.on;stopAll();return was?ui.left('فتحت حسابك من جهاز ثاني، فوقف هنا.'):ui.screen('home','فتحت حسابك من جهاز ثاني.')}
+      if(e.code===4006){want=false;return drop()}
       if(e.code===4003)return expired();
       lost()};
   }
-  function expired(){const was=R.on;want=false;drop();stopAll();if(was)ui.left('سجّل دخولك من جديد من زر أونلاين، وترجع لصكتك.');else ui.screen('sign',R.user?'سجّل دخولك من جديد.':'')}
+  function expired(){const was=R.on;want=false;drop();stopAll();if(quiet)return;if(was)ui.left('سجّل دخولك من جديد من زر أونلاين، وترجع لصكتك.');else ui.screen('sign',R.user?'سجّل دخولك من جديد.':'')}
   function lost(){if(!want)return;drop();again()}
   function again(){if(R.on&&!R.ended)ui.banner('انقطع اتصالك، نحاول نرجّعك…');else ui.screen(R.finding?'find':'home','انقطع الاتصال بالسيرفر، نحاول مرة ثانية…');
-    retry=setTimeout(connect,Math.min(1500*++tries,8000))}
+    retry=setTimeout(()=>connect(quiet),Math.min(1500*++tries,8000))}
   function got(m){
-    if(m.k==='me'){tries=0;ui.banner('');Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,name:m.name});save();
+    if(m.k==='me'){tries=0;ui.banner('');Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,name:m.name,code:m.code});save();ls.set('arba-acct','1');
       if(leaving&&m.playing)return push({k:'leave'});leaving=false;
       if(m.playing)return;                                     // the table follows
       if(R.on&&!R.ended){stopAll();ls.set('arba-ranked',null);return ui.left('انتهت الصكة وأنت غايب. نقاطك الحين '+m.pts+'.')}
       ls.set('arba-ranked',null);
       if(R.finding)push({k:'find'});
-      if(R.seeTop)push({k:'top'});else ui.screen(R.finding?'find':'home')}
-    else if(m.k==='top'){R.board=m;if(R.seeTop)ui.screen('top')}
+      push({k:'friends'});
+      if(R.goal==='top')push({k:'top'});else ui.screen(R.finding?'find':R.goal||'home')}
+    else if(m.k==='friends'){R.pals=m;ui.pals()}
+    else if(m.k==='pal')ui.pal(m);
+    else if(m.k==='invite')ui.invite(m);
+    else if(m.k==='top'){R.board=m;if(R.goal==='top')ui.screen('top')}
     else if(m.k==='erased'){want=false;gone=true;drop();if(erased)erased()}
     else if(m.k==='wait'){R.waiting=m;if(R.finding)ui.screen('find')}
     else if(m.k==='end'){leaving=false;R.gain=m.gain;Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses});save();ls.set('arba-ranked',null);
@@ -53,9 +58,12 @@ function makeRanked(ui){
   }
   function send(a){sent=Math.max(Date.now(),sent+1);sentAt=Date.now();push({k:'act',n:sent,a});setTimeout(render,6100)}
   function stopAll(){R.on=R.finding=false;R.ended=null;view=null;sent=0;ui.banner('')}
-  const blank=()=>{R.user=null;Object.assign(R,{pts:0,wins:0,losses:0,name:'',board:null});save()};
+  const blank=()=>{R.user=null;Object.assign(R,{pts:0,wins:0,losses:0,name:'',board:null,code:'',pals:null});save();ls.set('arba-acct',null);ui.pals()};
   Object.assign(R,{auth,connect,send,
-    top(){R.seeTop=true;if(ws&&ws.readyState===1)push({k:'top'});else connect()},
+    stay(){if(!ws&&!want&&ls.get('arba-acct'))connect(true)},
+    linked:()=>!!ws&&ws.readyState===1&&!!R.code,
+    pal(k,code,more){push({k,code,...more})},
+    top(){quiet=false;R.goal='top';if(ws&&ws.readyState===1)push({k:'top'});else connect()},
     async erase(pass){                                         // first the points on our server, then the sign-in itself
       const u=R.user,A=firebase.auth;
       if(R.byMail())await u.reauthenticateWithCredential(A.EmailAuthProvider.credential(u.email,pass));else await u.reauthenticateWithPopup(new A.GoogleAuthProvider());
@@ -63,14 +71,14 @@ function makeRanked(ui){
         erased=()=>{clearTimeout(t);erased=null;ok()};push({k:'erase'})});
       await u.delete();gone=false;ls.set('arba-ranked',null);blank()},
     byMail(){return R.user.providerData.some(p=>p.providerId==='password')},
-    find(){R.seeTop=false;R.finding=true;R.waiting=null;if(ws&&ws.readyState===1){push({k:'me'});push({k:'find'});ui.screen('find')}else{ui.screen('find');connect()}},
+    find(){quiet=false;R.goal='';R.finding=true;R.waiting=null;if(ws&&ws.readyState===1){push({k:'me'});push({k:'find'});ui.screen('find')}else{ui.screen('find');connect()}},
     stop(){R.finding=false;push({k:'stop'})},
     leave(){if(!R.ended){leaving=true;push({k:'leave'})}ls.set('arba-ranked',null);stopAll();ui.left('')},
-    close(){want=false;R.seeTop=false;stopAll();setTimeout(()=>{if(!want)drop()},300)},
+    close(){R.goal='';if(R.finding)push({k:'stop'});stopAll();quiet=true},   // still connected: friends see him online
     async out(){want=false;drop();stopAll();R.user=null;await (await fbAuth()).signOut();blank()},
     async google(){const a=firebase.auth();await a.signInWithPopup(new firebase.auth.GoogleAuthProvider())},
     async email(mail,pass,fresh){const a=firebase.auth();await (fresh?a.createUserWithEmailAndPassword(mail,pass):a.signInWithEmailAndPassword(mail,pass))},
     async reset(mail){const a=firebase.auth();a.languageCode='ar';await a.sendPasswordResetEmail(mail)}});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want&&(!ws||Date.now()-heard>25000)){clearTimeout(retry);connect()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want&&(!ws||Date.now()-heard>25000)){clearTimeout(retry);connect(quiet)}});
   return R;
 }

@@ -37,12 +37,18 @@ export default {
 
 const now=()=>Date.now();
 const FILL=60000;                                              // waited this long: the computer takes the empty seats
+const MAXPALS=100,CODE='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // friends: most per player, letters of a player's code
 const GRACE=15000,EMPTY=180000;                                // absent: the computer steps in; nobody left at all: the game is dropped
 export class Majlis extends DurableObject{
   constructor(ctx,env){
     super(ctx,env);this.sql=ctx.storage.sql;
     this.socks=new Map();this.line=[];this.since=new Map();this.games=new Map();this.where=new Map();
     this.sql.exec('CREATE TABLE IF NOT EXISTS players(uid TEXT PRIMARY KEY,name TEXT,pts INTEGER DEFAULT 0,wins INTEGER DEFAULT 0,losses INTEGER DEFAULT 0)');
+    if(!this.sql.exec('PRAGMA table_info(players)').toArray().some(c=>c.name==='code'))this.sql.exec('ALTER TABLE players ADD COLUMN code TEXT');
+    this.sql.exec('CREATE UNIQUE INDEX IF NOT EXISTS codes ON players(code)');
+    // a asked b. st: 0 waiting, 1 friends (then there is a row each way), 2 refused, 3 refused and a took it off his list
+    this.sql.exec('CREATE TABLE IF NOT EXISTS friends(a TEXT,b TEXT,st INTEGER,PRIMARY KEY(a,b))');
+    this.sql.exec('CREATE INDEX IF NOT EXISTS asked ON friends(b,st)');this.adds=new Map();this.calls=new Map();
     this.sql.exec('CREATE INDEX IF NOT EXISTS best ON players(pts DESC,wins DESC)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,data TEXT)');
     for(const r of this.sql.exec('SELECT data FROM games').toArray()){   // after a restart
@@ -73,16 +79,19 @@ export class Majlis extends DurableObject{
   }
   send(uid,o){const c=this.socks.get(uid);if(c)try{c.ws.send(JSON.stringify(o))}catch{}}
   drop(c,code,why){try{c.ws.close(code,why)}catch{}this.gone(c)}
-  me(uid){return this.sql.exec('SELECT name,pts,wins,losses FROM players WHERE uid=?',uid).toArray()[0]}
+  me(uid){return this.sql.exec('SELECT name,pts,wins,losses,code FROM players WHERE uid=?',uid).toArray()[0]}
 
   async hello(c,a){
     let uid=null;try{uid=await whoIs(a.token,this.env)}catch(e){if(String(e.message).startsWith('keys'))throw e}
     if(!uid)return c.ws.close(4003,'sign in');
+    if(a.bg&&this.where.has(uid))return c.ws.close(4006,'playing');   // a page open in the background must not take over a running game
     const old=this.socks.get(uid);if(old)this.drop(old,4001,'other device');
     c.uid=uid;this.socks.set(uid,c);
     const name=cleanName(a.name)||'لاعب',p=this.me(uid);
     if(!p)this.sql.exec('INSERT INTO players(uid,name) VALUES(?,?)',uid,name);
     else if(p.name!==name&&!this.where.has(uid))this.sql.exec('UPDATE players SET name=? WHERE uid=?',name,uid);
+    if(!this.me(uid).code){let code;do code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>CODE[x%32]).join('');while(this.byCode(code));
+      this.sql.exec('UPDATE players SET code=? WHERE uid=?',code,uid)}
     const m=this.games.get(this.where.get(uid));
     this.send(uid,{k:'me',...this.me(uid),playing:!!m});
     if(m){m.gone[m.uids.indexOf(uid)]=0;this.people(m);this.changed(m)}
@@ -102,6 +111,8 @@ export class Majlis extends DurableObject{
     else if(a.k==='stop')this.unline(uid);
     else if(a.k==='top')this.send(uid,{k:'top',...this.top(uid)});
     else if(a.k==='erase')this.erase(c);
+    else if(a.k==='friends')this.pals(uid);
+    else if(['add','yes','nope','unfriend','ask','no'].includes(a.k)&&typeof a.code==='string')this.pal(uid,a);
     else if(a.k==='leave'&&m)this.quit(m,m.uids.indexOf(uid));
     else if(a.k==='act'&&m){
       const s=m.uids.indexOf(uid);if(!(a.n>m.acks[s]))return;
@@ -115,12 +126,55 @@ export class Majlis extends DurableObject{
       if(p.pts!==last){at=i+1;last=p.pts}return {at,name:p.name,pts:p.pts,me:p.uid===uid}});
     return {list,at:mine.pts?above(mine.pts)+1:0,pts:mine.pts};
   }
+  // ---- friends ----
+  byCode(code){return this.sql.exec('SELECT uid,name,pts FROM players WHERE code=?',code).toArray()[0]}
+  rel(a,b){const r=this.sql.exec('SELECT st FROM friends WHERE a=? AND b=?',a,b).toArray()[0];return r?r.st:-1}
+  tie(a,b,st){this.sql.exec('INSERT INTO friends(a,b,st) VALUES(?,?,?) ON CONFLICT(a,b) DO UPDATE SET st=excluded.st',a,b,st)}
+  count(sql,uid){return this.sql.exec('SELECT COUNT(*) n FROM friends WHERE '+sql,uid).one().n}
+  pals(uid){
+    if(!this.socks.has(uid))return;
+    const mine=this.sql.exec('SELECT p.uid,p.name,p.pts,p.code,f.st FROM friends f JOIN players p ON p.uid=f.b WHERE f.a=? AND f.st<3 ORDER BY p.name',uid).toArray();
+    const ask=this.sql.exec('SELECT p.name,p.pts,p.code FROM friends f JOIN players p ON p.uid=f.a WHERE f.b=? AND f.st=0',uid).toArray(),out=({name,pts,code})=>({name,pts,code});
+    this.send(uid,{k:'friends',ask,list:mine.filter(p=>p.st===1).map(p=>({...out(p),on:this.where.has(p.uid)?2:this.socks.has(p.uid)?1:0})),sent:mine.filter(p=>p.st!==1).map(out)});
+  }
+  pal(uid,a){
+    const him=this.byCode(a.code),re=r=>this.send(uid,{k:'pal',r,name:him?him.name:''}),to=him&&him.uid;
+    if(a.k==='add'){
+      const t=now();let q=this.adds.get(uid);if(!q||t-q.t>3600e3)this.adds.set(uid,q={t,n:0});if(++q.n>30)return re('slow');
+      if(!him)return re('none');if(to===uid)return re('self');
+      const mine=this.rel(uid,to),his=this.rel(to,uid);
+      if(mine===1)return re('already');
+      if(his<0){                                               // he never asked me: ask him. A refusal is not told
+        if(mine<0&&(this.count('a=? AND st<3',uid)>=MAXPALS||this.count('b=? AND st=0',to)>=50))return re('full');
+        this.tie(uid,to,mine<0?0:mine===3?2:mine);re('sent')}
+      else if(!this.befriend(uid,to))return re('full');else re('friends');
+    }else if(!him)return this.pals(uid);
+    else if(a.k==='yes'){if(this.rel(to,uid)===0&&!this.befriend(uid,to))re('full')}
+    else if(a.k==='nope'){if(this.rel(to,uid)===0)this.tie(to,uid,2);return this.pals(uid)}
+    else if(a.k==='unfriend'){const r=this.rel(uid,to);
+      if(r===1)this.sql.exec('DELETE FROM friends WHERE (a=? AND b=?) OR (a=? AND b=?)',uid,to,to,uid);
+      else if(r===0)this.sql.exec('DELETE FROM friends WHERE a=? AND b=?',uid,to);
+      else if(r===2)this.tie(uid,to,3)}
+    else{                                                      // 'ask' him to my room, or 'no' to his invitation
+      if(this.rel(uid,to)!==1)return;
+      if(a.k==='no')return this.send(to,{k:'pal',r:a.busy?'busy':'no',name:this.me(uid).name});
+      if(!/^[A-Z2-9]{5}$/.test(a.room))return;
+      if(!this.socks.has(to))return re('off');if(this.where.has(to))return re('busy');
+      const key=uid+' '+to,t=now();if(t-(this.calls.get(key)||0)<10000)return re('asked');
+      if(this.calls.size>5000)this.calls.clear();this.calls.set(key,t);
+      const me=this.me(uid);this.send(to,{k:'invite',name:me.name,code:me.code,room:a.room});return re('asked')}
+    this.pals(uid);this.pals(to);
+  }
+  befriend(a,b){
+    if([a,b].some(u=>this.count('a=? AND st=1',u)>=MAXPALS))return false;
+    this.ctx.storage.transactionSync(()=>{this.tie(a,b,1);this.tie(b,a,1)});return true;
+  }
   // ---- the player deletes his account: nothing about him stays, not even in games that others are finishing ----
   erase(c){
     const uid=c.uid,now=this.games.get(this.where.get(uid));this.unline(uid);
     if(now)this.quit(now,now.uids.indexOf(uid));
     for(const m of [...this.games.values()]){const s=m.uids.indexOf(uid);if(s<0)continue;m.uids[s]=null;m.names[s]='لاعب';this.changed(m)}
-    this.sql.exec('DELETE FROM players WHERE uid=?',uid);
+    this.sql.exec('DELETE FROM friends WHERE a=? OR b=?',uid,uid);this.sql.exec('DELETE FROM players WHERE uid=?',uid);
     this.send(uid,{k:'erased'});this.drop(c,1000,'erased');
   }
 

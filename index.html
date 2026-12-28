@@ -128,8 +128,9 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 .it .pay,.cost{display:flex;align-items:center;justify-content:center;gap:12px}.it .pay{background:var(--gold);color:var(--ink)}.pay i,.cost i{font-style:normal;font-weight:800}.t3{grid-template-columns:repeat(3,1fr)}.t3 button{background:#1d111312}.trio{align-items:center;height:210px;--w:98px}.trio button{background:none;padding:0;min-height:0;width:auto;transition:transform .2s;transform:scale(.88)}.trio button+button{margin-left:-24px}.trio .top{transform:scale(1.22);z-index:2;position:relative}.trio .bk{transform:none!important}
 .wide{width:100%;margin-top:12px}.close{position:relative;--w:60px;aspect-ratio:1/1.05;margin:8px 0 12px}.close span{position:absolute;left:50%;top:50%;transform:translate(calc(-50% + var(--i)*38px),-50%) rotate(calc(var(--i)*8deg))}
 .way{background:none;color:var(--cream);padding:6px 0;font-size:15px;text-align:start}.way>span{display:flex;justify-content:space-between}.way>div{height:12px;border-radius:6px;background:#0005;margin-top:6px;overflow:hidden}.way>div>div{height:100%;min-width:12px;border-radius:6px;background:var(--gold)}
-.tp td:nth-child(2),.tp th:nth-child(2){text-align:start;overflow-wrap:anywhere}.tp small{display:block;font-size:13px;line-height:1.2}.tp td:first-child,.tp th:first-child{width:62px;text-align:center}.tp td b{display:inline-block;min-width:30px;font-weight:800;line-height:30px;border-radius:15px}.tp .m1{background:#ffb52e}.tp .m2{background:#cfd3da}.tp .m3{background:#dd9a63}.tme{background:#ffb52e33;font-weight:800}dialog .quiet{display:block;margin:10px auto 0;background:none;color:var(--red);font-size:15px}
-.foot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.foot button{display:flex;gap:8px;align-items:center;justify-content:center;background:#0004;color:var(--cream)}.foot svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tp td:nth-child(2),.tp th:nth-child(2){text-align:start;overflow-wrap:anywhere}.tp small{display:block;font-size:13px;line-height:1.2}.tp td:first-child,.tp th:first-child{width:62px;text-align:center}.tp td b{display:inline-block;min-width:30px;font-weight:800;line-height:30px;border-radius:15px}.tp .m1{background:#ffb52e}.tp .m2{background:#cfd3da}.tp .m3{background:#dd9a63}.tme{background:#ffb52e33;font-weight:800}.fr{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #1d111318}h3+.fr{border:0}.fr span{flex:1;min-width:0;overflow-wrap:anywhere}.fr b{display:block;font-size:17px;line-height:1.25}.fr small{display:block;font-size:14px;line-height:1.3}.fr button{flex:none;min-height:44px;padding:6px 14px;font-size:16px}.fr i{flex:none;width:12px;height:12px;border-radius:50%;background:#1d111333}.fr .o1{background:#2f9e44}.fr .o2{background:var(--gold)}.addp{display:flex;gap:8px;align-items:flex-start}.addp .in{flex:1;min-width:0;text-transform:uppercase}.addp button{flex:none;height:48px;min-height:0;margin-top:4px}.foot i{position:absolute;top:-6px;left:-2px;min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:var(--ink);font:700 14px/23px Tajawal,sans-serif}
+dialog .quiet{display:block;margin:10px auto 0;background:none;color:var(--red);font-size:15px}
+.foot{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.foot button{position:relative;display:flex;flex-direction:column;gap:2px;padding:7px 2px 5px;font-size:15px;line-height:1.2;align-items:center;justify-content:center;background:#0004;color:var(--cream)}.foot svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:600px){.four{min-height:236px}.one{padding:3px 14px}.one b{font-size:24px}.foot button{min-height:44px;padding:4px 8px;font-size:15px}.way{padding:2px 0;min-height:0}.hm header p{font-size:15px}.hm{gap:6px;padding-top:8px;padding-bottom:8px}.hm h2{font-size:44px}.you svg{width:82px;height:82px}.ace{padding:9px 12px}.ace b{margin-top:0;font-size:25px}.a2 i,.a3 i{margin-top:6px}.ace span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -320,7 +321,7 @@ function rankLine(){
 const dlg=$('dlg');
 let stopList=null;
 function open(html,kind=''){if(stopList&&kind!=='rooms'){stopList();stopList=null}
-  dk=kind;dlg.className=['set','rooms','newroom','shop'].includes(kind)?'full':'';$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+  dk=kind;dlg.className=['set','rooms','newroom','shop','pals'].includes(kind)?'full':'';$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 const pointRows=r=>{const line=(n,a)=>a[0]||a[1]?`<tr><td>${n}</td><td>${a[0]}</td><td>${a[1]}</td></tr>`:'';
   return `<tr><th></th><th>لنا</th><th>لهم</th></tr>${line('أبناط الورق',r.pts)}${line('أبناط المشاريع',r.pr)}${line('بلوت',r.bl)}<tr class="t"><td>النقاط</td><td>${r.out[0]}</td><td>${r.out[1]}</td></tr>`};
 function oneResult(){                                          // the single round: whoever scored more has won it
@@ -375,7 +376,7 @@ function settings(top=0){
 const privacy=()=>open(`<h2>الخصوصية</h2>
 <h3>اللي ينحفظ في جوالك</h3><p>اسمك، نقاطك، إعداداتك، وصكتك ضد الكمبيوتر. ما توصلنا.</p>
 <h3>إذا لعبت مع أصحابك</h3><p>الاسم اللي كتبته ورسائل الدردشة وأوراق الجلسة ولعبها تمر على سيرفر Firebase التابع لـ Google برقم عشوائي، بدون إيميل ولا رقم جوال. تنمسح الجلسة إذا آخر لاعب ضغط خروج، ولو انقفلت الصفحة فجأة ممكن تبقى بياناتها على السيرفر.<br>الجلسة العامة يشوف أسماءها ولعبها أي أحد يفتح قائمة الجلسات. الورق المخفي ما يطلع للمتفرجين.</p>
-<h3>إذا لعبت التصنيف</h3><p>إيميلك وكلمة السر ينحفظون في Firebase التابع لـ Google، وكلمة السر مشفّرة ما نشوفها. اسمك في اللعب ونقاطك وصكتك تنحفظ على سيرفرنا في Cloudflare. اسمك ونقاطك تطلع في لوحة الصدارة لكل اللي عندهم حساب، وإيميلك ما يشوفه أحد من اللاعبين.<br>تبي تحذف حسابك؟ من التصنيف اضغط "حذف حسابي"، ويروح إيميلك واسمك ونقاطك.</p>
+<h3>إذا لعبت التصنيف</h3><p>إيميلك وكلمة السر ينحفظون في Firebase التابع لـ Google، وكلمة السر مشفّرة ما نشوفها. اسمك في اللعب ونقاطك وصكتك تنحفظ على سيرفرنا في Cloudflare. اسمك ونقاطك تطلع في لوحة الصدارة لكل اللي عندهم حساب، وإيميلك ما يشوفه أحد من اللاعبين. أصحابك اللي وافقت عليهم يشوفون اسمك ونقاطك وإذا أنت متصل.<br>تبي تحذف حسابك؟ من التصنيف اضغط "حذف حسابي"، ويروح إيميلك واسمك ونقاطك.</p>
 <h3>خدمات ثانية</h3><p>صفحة اللعبة على GitHub وخطوطها من Google، فيوصلهم عنوان الإنترنت حقك مثل أي موقع. اللعبة نفسها ما فيها إعلانات ولا تتبّع.</p>
 <button data-x="set">رجوع للإعدادات</button>`);
 const cardOf=()=>open(`<h2>بطاقتك</h2><p>${RANKS[myRank()][0]}، ${points()||0} نقطة. فزت ${SERVER?RG.wins||0:opt.w} وخسرت ${SERVER?RG.losses||0:opt.l}.</p><label for="nm" style="min-height:0">اسمك، يشوفه أصحابك في الجلسات</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}"><div class="row"><button data-r="name">احفظ</button><button class="alt" data-x="close">رجوع</button></div>`);
@@ -407,7 +408,7 @@ dlg.addEventListener('close',()=>{if(stopList){stopList();stopList=null}
     else if((G.phase==='done'||G.phase==='over')&&!G.ok.includes(0))later(()=>{if(N.on&&['done','over'].includes(G.phase))showResult()},50);
     return}
   if(dk==='qaid'&&live())return showQaid();
-  if(dk==='rank')RG.close();
+  if(dk==='rank'||dk==='pals')RG.close();
   if(home){paused=false;return}
   if(paused){paused=false;next();return}
   if(G.phase==='done'||G.phase==='over')later(showResult,50)});
@@ -501,6 +502,7 @@ ${r.host&&r.long&&n<4?'<p>ما اكتمل العدد للحين. تنتظر، أ
   open(`<h2>${r.waiting?'لحظة، ندخلك الجلسة…':r.open?'جلسة عامة':'غرفة أصحابك'}</h2><p>${r.open?'طالعة في قائمة الجلسات، ويقدر أي أحد يدخلها. ':''}أرسل الرابط لأصحابك، أو عطهم الرمز:</p><div class="code">${r.code}</div>
 <div class="row"><button data-r="share">أرسل الرابط</button></div><p id="msg" role="status"></p>
 <div class="room">${r.seats.map((x,s)=>{const pos=(s-me+4)%4,st=`style="--a:${at[pos]}"`;return x?`<div ${st} class="${pos%2?'':'us'}">${x.name}${s===me?' (أنت)':pos===2?' (خويك)':''}${x.here?'':'<br>غايب'}</div>`:`<button ${st} data-sit="${s}">كرسي فاضي<br>${r.waiting?'':'اجلس هنا'}</button>`}).join('')}</div>
+<div id="linv">${r.waiting?'':lobbyPals()}</div>
 <p>اللي قدامك خويك. الكراسي الفاضية يلعبها الكمبيوتر.</p>
 ${r.host?`<label><input type="checkbox" id="rcut" ${r.cut?'checked':''}> جلسة القطع: قطع وقيد وسوا</label>`:`<p>${r.cut?'جلسة قطع: القطع والقيد والسوا مفتوحة.':'جلسة عادية بدون قطع.'}</p>`}
 <div class="row">${r.host?`<button data-r="begin">ابدأ (${n} من 4)</button>`:'<b style="flex:1">ننتظر صاحب الغرفة يبدأ…</b>'}<button class="alt" data-r="leave">خروج</button></div>`,'lobby');
@@ -578,6 +580,7 @@ function roomClick(b){
   const k=b.dataset.r;
   if(k==='again'){N.leave();rankScreen('find');return RG.find()}
   if(k.startsWith('k-'))return rankClick(k.slice(2));
+  if(k.startsWith('p-'))return palClick(k.slice(2),b);
   if(k==='friends')return friends();
   if(k==='begin')return N.begin();
   if(k==='leave'){N.leave();return}
@@ -586,7 +589,7 @@ function roomClick(b){
     else navigator.clipboard?.writeText(url).then(()=>done('انتسخ الرابط، الصقه لأصحابك.'),()=>done(url))??done(url);return}
   if(k==='quick'){if(N.on)N.leave();return oneRound()}
   if(k==='rooms')return rooms();
-  if(k==='new')return newRoom();
+  if(k==='new'){if(dk==='pals')RG.close();return newRoom()}
   if(k==='code')return friends();
   if(k==='look')return goRoom(()=>N.look(b.dataset.code),rooms);
   if(k==='sit'){const go=()=>goRoom(()=>N.enter(b.dataset.code,cleanName(ls.get('arba-name'))),rooms);if(cleanName(ls.get('arba-name')))return go();
@@ -599,20 +602,22 @@ function roomClick(b){
   goRoom(()=>N.enter(code,name));
 }
 function left(msg){
-  lastTalk=null;unread=0;talkL=[];talk=[];due=0;N=FR;chatBtn();NAME.splice(0,4,...BOTS);$('newb').textContent='جديدة';$('homeb').hidden=false;paused=false;tip=null;note='';room=null;ls.set('arba-in',null);
+  lastTalk=null;unread=0;talkL=[];talk=[];due=0;N=FR;chatBtn();NAME.splice(0,4,...BOTS);$('newb').textContent='جديدة';$('homeb').hidden=false;paused=false;tip=null;note='';room=null;ls.set('arba-in',null);lobbyMsg='';
   G=localG;dk='';if(dlg.open)dlg.close();if(!G)fresh();setHome(true);
   if(msg)later(()=>{paused=true;clearTimeout(timer);open(`<h2>${msg}</h2><button data-x="close">تمام</button>`)},100);
 }
 const FR=makeNet({show,lobby:r=>{ls.set('arba-in',r.code);if(dlg.open&&dk==='')return;lobby(r)},left,banner,hop(code){const name=cleanName(ls.get('arba-name'));N.leave();goRoom(()=>N.enter(code,name),oneRound)}});
 function banner(t){$('ban').textContent=t;$('ban').hidden=!t}
 // ---- ranked games: screens for ranked.js ----
-const RG=makeRanked({show,left,banner,screen:rankScreen,enter(){localG=G;N=RG;paused=false;clearTimeout(timer)}});
+const RG=makeRanked({show,left,banner,screen:rankScreen,pals:()=>drawPals(),pal:palNews,invite,enter(){localG=G;N=RG;paused=false;clearTimeout(timer)}});
 let N=FR,signing='';
 function rankScreen(s,msg=''){
-  if(N.on||(dk!=='rank'&&!['find','sign','load'].includes(s)))return;
+  if(N.on||(!(['rank','pals'].includes(dk)&&dlg.open)&&!['find','sign','load'].includes(s)))return;
   paused=true;clearTimeout(timer);const m=msg?`<p class="err" role="status">${msg}</p>`:'<p id="msg" role="status"></p>',back='<button class="alt" data-x="close">رجوع</button>';
-  if(s==='load')return open('<h2>لعب التصنيف</h2><p>لحظة…</p>','rank');
-  if(s==='sign')return open(`<h2>ادخل بحسابك</h2><p>عشان تنحفظ نقاطك وتصنيفك، وترجع لك من أي جوال.</p>${m}
+  if(s==='pals')return dk==='pals'?drawPals():palsScreen();
+  if(dk==='pals'&&s==='home')return;
+  if(s==='load')return open('<h2>لحظة…</h2><p>نتصل بالسيرفر.</p>','rank');
+  if(s==='sign')return open(`<h2>ادخل بحسابك</h2><p>عشان تنحفظ نقاطك وتصنيفك، وترجع لك من أي جوال، وتضيف أصحابك.</p>${m}
 ${GOOGLE?'<div class="row"><button data-r="k-google">الدخول بحساب Google</button></div><h3>أو بالإيميل</h3>':''}<label for="em" style="min-height:0">الإيميل</label><input class="in" id="em" type="email" dir="ltr" autocomplete="email" value="${cleanMail(signing)}">
 <label for="pw" style="min-height:0">كلمة السر (6 خانات أو أكثر)</label><input class="in" id="pw" type="password" dir="ltr" autocomplete="current-password">
 <div class="row"><button data-r="k-in">دخول</button><button class="alt" data-r="k-new">حساب جديد</button></div><div class="row" style="margin-top:8px"><button class="alt" data-r="k-reset">نسيت كلمة السر</button>${back}</div>`,'rank');
@@ -635,12 +640,12 @@ async function rankOpen(){
   rankScreen('load');
   try{await RG.auth()}catch{return rankScreen('sign','ما قدرنا نحمّل، تأكد من النت وجرّب مرة ثانية.')}
   if(dk!=='rank'||!dlg.open)return;
-  if(RG.user)RG.connect();else rankScreen('sign');
+  if(!RG.user)return rankScreen('sign');if(RG.linked()&&!RG.goal){rankScreen('home')}else RG.connect();
 }
 async function rankClick(k){
   if(k==='open')return rankOpen();
   if(k==='find'){const n=cleanName($('nm').value);if(!n)return $('nm').focus();const same=n===ls.get('arba-name')&&n===RG.name;ls.set('arba-name',n);RG.finding=true;if(same)return RG.find();rankScreen('find');return RG.connect()}
-  if(k==='home'){RG.seeTop=false;return rankScreen('home')}
+  if(k==='home'){RG.goal='';return rankScreen('home')}
   if(k==='del')return rankScreen('del');
   if(k==='top'){rankScreen('load');try{await RG.auth()}catch{return rankScreen('sign','ما قدرنا نحمّل، تأكد من النت وجرّب مرة ثانية.')}return RG.top()}
   if(k==='erase'){
@@ -660,8 +665,59 @@ async function rankClick(k){
   }catch(e){console.warn(e.code);return say(AUTH[e.code]??'ما ضبط الدخول، جرّب مرة ثانية.')}
   rankOpen();
 }
+// ---- friends: a list kept on our server, for people with an account ----
+let palMsg='',addCode='',lobbyMsg='';
+const PAL={none:'ما فيه لاعب بهذا الكود، تأكد منه.',self:'هذا كودك أنت، أرسله لأصحابك.',already:'هو من أصحابك من قبل.',full:'القائمة مليانة، ما نقدر نضيف أكثر.',slow:'محاولات كثيرة، جرّب بعد ساعة.'};
+const palText=m=>{const n=cleanName(m.name);return PAL[m.r]||({sent:`أرسلنا طلبك لـ ${n}. إذا وافق يطلع في قائمتك.`,friends:`صرتوا أصحاب، أنت و${n}.`,asked:`أرسلنا الدعوة لـ ${n}.`,off:`${n} مو متصل الحين، أرسل له الرابط.`,busy:`${n} يلعب الحين.`,no:`${n} ما يقدر يدخل الحين.`})[m.r]||''};
+const palCode=s=>String(s||'').toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,6);
+function openPals(){                                            // name first (friends see it), then the account, then the list
+  const go=()=>{RG.goal='pals';if(RG.linked()&&RG.user){palsScreen();RG.pal('friends')}else{rankScreen('load');RG.auth().then(()=>{if(dk!=='rank'||!dlg.open)return;if(RG.user)RG.connect();else rankScreen('sign')},()=>rankScreen('sign',WHY.load))}};
+  if(N.on)return;palMsg='';paused=true;clearTimeout(timer);
+  if(cleanName(ls.get('arba-name')))return go();
+  pending_=go;open('<h2>وش اسمك؟</h2><p>يشوفه أصحابك.</p><label for="nm" style="min-height:0">اسمك</label><input id="nm" maxlength="12" autocomplete="nickname"><div class="row"><button data-r="named">التالي</button><button class="alt" data-x="close">رجوع</button></div>','join');
+}
+function palsScreen(){
+  open(`<div class="bar"><h2>أصحابي</h2><button data-x="close">رجوع</button></div>
+<section><h3>كودك</h3><div class="code" style="user-select:all;-webkit-user-select:all">${RG.code}</div><button class="wide" data-r="p-share">أرسله لصاحبك</button></section>
+<section><h3>أضف صديق</h3><label for="ac" style="min-height:0">كود صاحبك</label><div class="addp"><input class="in" id="ac" maxlength="8" dir="ltr" autocapitalize="characters" autocomplete="off" value="${addCode}"><button data-r="p-add">أضف</button></div><p id="pm" role="status">${palMsg}</p></section><div id="pl"></div>`,'pals');
+  addCode='';drawPals();
+}
+const asks=()=>RG.pals?RG.pals.ask.length:0;
+function drawPals(){
+  if($('pb')){$('pb').textContent=asks();$('pb').hidden=!asks()}
+  if($('linv'))$('linv').innerHTML=lobbyPals();
+  if(!$('pl'))return;const P=RG.pals;if(!P)return $('pl').innerHTML='<p>لحظة…</p>';
+  const row=(p,st,acts,on)=>`<div class="fr"><i class="o${on??0}"></i><span><b>${cleanName(p.name)}</b><small>${st}</small></span>${acts}</div>`,bt=(k,p,t,c='')=>`<button class="${c}" data-r="p-${k}" data-code="${palCode(p.code)}" aria-label="${t} ${cleanName(p.name)}">${t}</button>`,rk=p=>`${RANKS[rankOf_(+p.pts||0)][0]}، ${+p.pts||0} نقطة`;
+  $('pl').innerHTML=`${P.ask.length?`<section><h3>يبون يضيفونك</h3>${P.ask.map(p=>row(p,rk(p),bt('yes',p,'قبول')+bt('nope',p,'رفض','alt'))).join('')}</section>`:''}
+<section><h3>أصحابك${P.list.length?` (${P.list.length})`:''}</h3>${P.list.length?[...P.list].sort((a,b)=>!!b.on-!!a.on).map(p=>row(p,`${['غير متصل','متصل الحين','في صكة تصنيف'][p.on]}<br>${rk(p)}`,bt('drop',p,'حذف','alt'),p.on)).join('')+'<button class="wide" data-r="new">سوّ جلسة وادعهم</button>':'<p>ما عندك أصحاب للحين. أرسل كودك لصاحبك، أو اكتب كوده فوق.</p>'}</section>
+${P.sent.length?`<section><h3>ننتظر موافقتهم</h3>${P.sent.map(p=>row(p,'ما رد للحين',bt('unfriend',p,'إلغاء','alt'))).join('')}</section>`:''}`;
+}
+function lobbyPals(){                                           // in my room, before it starts: call friends who are online
+  const L=RG.pals&&RG.linked()?RG.pals.list.filter(p=>p.on===1&&!(room&&room.seats.some(x=>x&&x.name===cleanName(p.name)))):[];
+  return L.length||lobbyMsg?`<h3>أصحابك المتصلين</h3>${L.map(p=>`<div class="fr"><i class="o1"></i><span><b>${cleanName(p.name)}</b></span><button data-r="p-ask" data-code="${palCode(p.code)}">ادعه</button></div>`).join('')}<p role="status">${lobbyMsg}</p>`:'';
+}
+function palNews(m){const t=palText(m);if(N.on){lobbyMsg=t;drawPals()}else{palMsg=t;if($('pm'))$('pm').textContent=t;if($('ac')&&['sent','friends'].includes(m.r))$('ac').value=''}}
+function invite(m){
+  const code=palCode(m.code),to=String(m.room);if(!/^[A-Z2-9]{5}$/.test(to))return;
+  if(N.on||RG.finding||dlg.open&&['join','qaid'].includes(dk))return RG.pal('no',code,{busy:true});
+  paused=true;clearTimeout(timer);
+  open(`<h2>${cleanName(m.name)} يدعوك تلعب</h2><p>عنده جلسة بلوت وينتظرك.</p><div class="row"><button data-r="p-go" data-room="${to}">ادخل الجلسة</button><button class="alt" data-r="p-no" data-code="${code}">مو الحين</button></div>`,'invite');
+}
+function palClick(k,b){
+  const code=b.dataset.code;
+  if(k==='share'){const url=location.origin+location.pathname+'#add-'+RG.code,ok=()=>{$('pm').textContent='انتسخ الرابط، الصقه لصاحبك.'};
+    if(navigator.share)return navigator.share({title:'أربع حراريف',text:'ضفني في أربع حراريف، كودي '+RG.code,url}).catch(()=>{});
+    return navigator.clipboard?.writeText(url).then(ok,()=>{$('pm').textContent=url})}
+  if(k==='add'){const c=palCode($('ac').value);if(c.length!==6){$('pm').textContent='الكود 6 خانات.';return $('ac').focus()}if(!RG.linked()){$('pm').textContent='انقطع الاتصال، جرّب بعد شوي.';return}$('pm').textContent='لحظة…';return RG.pal('add',c)}
+  if(k==='drop'){if(b.dataset.sure)return RG.pal('unfriend',code);b.dataset.sure=1;b.textContent='متأكد؟';b.classList.remove('alt');return}
+  if(k==='go')return goRoom(()=>N.enter(b.dataset.room,cleanName(ls.get('arba-name'))||RG.name));
+  if(k==='no'){RG.pal('no',code);return dlg.close()}
+  if(k==='ask')return RG.pal('ask',code,{room:N.code});
+  RG.pal(k,code);                                              // yes, nope, unfriend
+}
+setInterval(()=>{if(dlg.open&&(dk==='pals'||dk==='lobby')&&!document.hidden&&RG.linked())RG.pal('friends')},8000);
 // ---- home screen ----
-const ICON={shop:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-6h4v6"/>',
+const ICON={pals:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/>',shop:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-6h4v6"/>',
   set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',share:'<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>'};
 const ME=face('#8e1b20','#fff',3,'#1d1113',0),begun=()=>G.phase!=='over'&&(G.hist.length>0||G.played.length>0||!asking()&&G.phase!=='redeal');
 function drawHome(){                                          // four aces, one for each thing to do, and you in the middle
@@ -672,7 +728,7 @@ function drawHome(){                                          // four aces, one 
 <button class="you" data-g="name" aria-label="بطاقتك">${ME}<b>${RANKS[i][0]}</b></button></div>
 <button class="one" data-g="one"><b>جولة أربع حراريف</b></button>
 <button class="way" data-g="ranks"><span><b>${pts} نقطة</b>${n?`باقي ${n[1]-pts} على ${n[0]}`:'وصلت القمة'}</span><div><div style="width:${n?Math.round((pts-from)/(n[1]-from)*100):100}%"></div></div></button>
-<div class="foot">${[['shop','المتجر'],['set','الإعدادات'],['share','شارك']].map(([k,t])=>`<button data-g="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</div></div>`;
+<div class="foot">${[['pals','أصحابي'],['shop','المتجر'],['set','الإعدادات'],['share','شارك']].map(([k,t])=>`<button data-g="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}${k==='pals'?`<i id="pb" ${asks()?'':'hidden'}>${asks()}</i>`:''}</button>`).join('')}</div></div>`;
 }
 function setHome(on){                                         // the computer game stands still behind the home screen
   home=on;$('home').hidden=!on;for(const e of [document.querySelector('body>header'),$('table'),$('act'),$('hand')])e.inert=on;
@@ -683,16 +739,18 @@ $('home').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const k=
   if(k==='play'){setHome(false);if(G.phase==='over')fresh();else next()}
   else if(k==='one')oneRound();
   else if(k==='join')rooms();
-  else if(k==='rank'){if(SERVER)rankOpen();else open('<h2>لعب التصنيف قريب</h2><p>بتلعب أونلاين مع ناس من نفس تصنيفك وتجمع نقاط. الحين تقدر تلعب ضد الكمبيوتر، أو تسوي جلسة مع أصحابك.</p><button data-x="close">تمام</button>')}
+  else if(k==='rank'){RG.goal='';if(SERVER)rankOpen();else open('<h2>لعب التصنيف قريب</h2><p>بتلعب أونلاين مع ناس من نفس تصنيفك وتجمع نقاط. الحين تقدر تلعب ضد الكمبيوتر، أو تسوي جلسة مع أصحابك.</p><button data-x="close">تمام</button>')}
   else if(k==='rules')rules();
   else if(k==='ranks')open(`<h2>التصنيفات</h2><table>${RANKS.map((r,i)=>`<tr><td>${i===myRank()?`<b>${r[0]} (أنت)</b>`:r[0]}</td><td>${r[1]} نقطة</td></tr>`).join('')}</table><p>عندك ${points()} نقطة. الفوز بالصكة +${WIN} والخسارة −${LOSS}.</p><div class="row">${SERVER?'<button data-r="k-top">لوحة الصدارة</button>':''}<button class="alt" data-x="close">تمام</button></div>`);
   else if(k==='set')settings();
   else if(k==='shop')shop();
+  else if(k==='pals')openPals();
   else if(k==='name')cardOf();
   else if(k==='share'){const url=location.origin+location.pathname,ok=()=>open(`<h2>انتسخ الرابط</h2><p>الصقه لأصحابك:</p><p dir="ltr" style="user-select:all;-webkit-user-select:all">${url}</p><button data-x="close">تمام</button>`);
     if(navigator.share)navigator.share({title:'أربع حراريف',text:'تعال نلعب بلوت',url}).catch(()=>{});else navigator.clipboard?navigator.clipboard.writeText(url).then(ok,ok):ok()}
 };
 function invited(){                                            // opened from an invitation link, or reloaded inside a room
+  const f=(location.hash.match(/^#add-([A-Z2-9]{6})$/)||[])[1];if(f&&!N.on){addCode=f;history.replaceState(null,'',location.pathname);return openPals()}
   const c=hashCode_(),name=cleanName(ls.get('arba-name'));if(!c||N.on)return;
   paused=true;clearTimeout(timer);
   if(name&&ls.get('arba-in')===c)goRoom(()=>N.enter(c,name));else friends();
@@ -706,6 +764,7 @@ function start(d){
     opt={...opt,...s.opt};look();sndIcon();note=s.note||'';next()}else fresh();
   if(!N.on)setHome(true);invited();
   if(SERVER&&!hashCode_()&&ls.get('arba-ranked')){rankScreen('load');RG.connect()}   // reloaded in the middle of a ranked game
+  else setTimeout(()=>RG.stay(),1500);                         // signed in before: friends see him online
 }
 window.claude?.hot?.snapshot(state);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
