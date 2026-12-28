@@ -3,7 +3,7 @@ const SERVER='wss://baloot-majlis.arba-harareef.workers.dev/';  // the Cloudflar
 const GOOGLE=false;                                            // show Google sign-in: turn on after enabling it in Firebase
 
 function makeRanked(ui){
-  const R={on:false,ranked:true,started:true,host:false,finding:false,ended:null,pts:0,user:null};
+  const R={on:false,ranked:true,started:true,host:false,finding:false,ended:null,pts:0,coins:0,user:null};
   try{R.pts=+ls.get('arba-rank')||0}catch{}
   let ws=null,want=false,tries=0,retry=0,beat=0,heard=0,sent=0,sentAt=0,view=null,gone=false,erased=null,quiet=false,leaving=false;   // leaving: walked out, the server has not confirmed yet
   // quiet: connected in the background, only to be seen by friends and to get their invitations
@@ -30,7 +30,7 @@ function makeRanked(ui){
   function again(){if(R.on&&!R.ended)ui.banner('انقطع اتصالك، نحاول نرجّعك…');else ui.screen(R.finding?'find':'home','انقطع الاتصال بالسيرفر، نحاول مرة ثانية…');
     retry=setTimeout(()=>connect(quiet),Math.min(1500*++tries,8000))}
   function got(m){
-    if(m.k==='me'){tries=0;ui.banner('');Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,name:m.name,code:m.code});save();ls.set('arba-acct','1');
+    if(m.k==='me'){tries=0;ui.banner('');Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,name:m.name,code:m.code,coins:+m.coins||0});save();ls.set('arba-acct','1');ui.coins();
       if(leaving&&m.playing)return push({k:'leave'});leaving=false;
       if(m.playing)return;                                     // the table follows
       if(R.on&&!R.ended){stopAll();ls.set('arba-ranked',null);return ui.left('انتهت الصكة وأنت غايب. نقاطك الحين '+m.pts+'.')}
@@ -58,7 +58,7 @@ function makeRanked(ui){
   }
   function send(a){sent=Math.max(Date.now(),sent+1);sentAt=Date.now();push({k:'act',n:sent,a});setTimeout(render,6100)}
   function stopAll(){R.on=R.finding=false;R.ended=null;view=null;sent=0;ui.banner('')}
-  const blank=()=>{R.user=null;Object.assign(R,{pts:0,wins:0,losses:0,name:'',board:null,code:'',pals:null});save();ls.set('arba-acct',null);ui.pals()};
+  const blank=()=>{R.user=null;Object.assign(R,{pts:0,wins:0,losses:0,name:'',board:null,code:'',coins:0,pals:null});save();ls.set('arba-acct',null);ui.pals();ui.coins()};
   Object.assign(R,{auth,connect,send,
     stay(){if(!ws&&!want&&ls.get('arba-acct'))connect(true)},
     linked:()=>!!ws&&ws.readyState===1&&!!R.code,

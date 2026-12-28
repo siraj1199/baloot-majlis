@@ -4,6 +4,9 @@ import {DurableObject} from 'cloudflare:workers';
 import E from '../engine.js';
 import Table from '../table.js';
 import Ranks from '../ranks.js';
+import Prices from '../prices.js';
+import Backs from '../backs.js';
+import Scenes from '../scenes.js';
 const {newTable,act,pending,view,turnLeft,kicked}=Table,{WIN,LOSS,HALF,rankOf_,cleanName}=Ranks;
 
 // Deal with cryptographic randomness, so the cards cannot be predicted.
@@ -39,7 +42,7 @@ const now=()=>Date.now();
 const FILL=60000;                                              // waited this long: the computer takes the empty seats
 const MAXPALS=100,CODE='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // friends: most per player, letters of a player's code
 const GRACE=15000,EMPTY=180000;                                // absent: the computer steps in; nobody left at all: the game is dropped
-export class Majlis extends DurableObject{
+export class Majlis extends DurableObject{                     // coins are added only by a confirmed payment (not built yet): no message can do it
   constructor(ctx,env){
     super(ctx,env);this.sql=ctx.storage.sql;
     this.socks=new Map();this.line=[];this.since=new Map();this.games=new Map();this.where=new Map();
@@ -49,6 +52,10 @@ export class Majlis extends DurableObject{
     // a asked b. st: 0 waiting, 1 friends (then there is a row each way), 2 refused, 3 refused and a took it off his list
     this.sql.exec('CREATE TABLE IF NOT EXISTS friends(a TEXT,b TEXT,st INTEGER,PRIMARY KEY(a,b))');
     this.sql.exec('CREATE INDEX IF NOT EXISTS asked ON friends(b,st)');this.adds=new Map();this.calls=new Map();
+    if(!this.sql.exec('PRAGMA table_info(players)').toArray().some(c=>c.name==='coins'))this.sql.exec('ALTER TABLE players ADD COLUMN coins INTEGER NOT NULL DEFAULT 0');
+    // every change of a balance is written down once; ref names what it was for, so repeating it changes nothing
+    this.sql.exec('CREATE TABLE IF NOT EXISTS coins(id INTEGER PRIMARY KEY,uid TEXT,n INTEGER,why TEXT,ref TEXT UNIQUE,at INTEGER)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS owned(uid TEXT,item TEXT,until INTEGER,PRIMARY KEY(uid,item))');
     this.sql.exec('CREATE INDEX IF NOT EXISTS best ON players(pts DESC,wins DESC)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,data TEXT)');
     for(const r of this.sql.exec('SELECT data FROM games').toArray()){   // after a restart
@@ -79,7 +86,7 @@ export class Majlis extends DurableObject{
   }
   send(uid,o){const c=this.socks.get(uid);if(c)try{c.ws.send(JSON.stringify(o))}catch{}}
   drop(c,code,why){try{c.ws.close(code,why)}catch{}this.gone(c)}
-  me(uid){return this.sql.exec('SELECT name,pts,wins,losses,code FROM players WHERE uid=?',uid).toArray()[0]}
+  me(uid){return this.sql.exec('SELECT name,pts,wins,losses,code,coins FROM players WHERE uid=?',uid).toArray()[0]}
 
   async hello(c,a){
     let uid=null;try{uid=await whoIs(a.token,this.env)}catch(e){if(String(e.message).startsWith('keys'))throw e}
@@ -113,6 +120,7 @@ export class Majlis extends DurableObject{
     else if(a.k==='erase')this.erase(c);
     else if(a.k==='friends')this.pals(uid);
     else if(['add','yes','nope','unfriend','ask','no'].includes(a.k)&&typeof a.code==='string')this.pal(uid,a);
+    else if(a.k==='rent'||a.k==='open')this.buy(uid,a);
     else if(a.k==='leave'&&m)this.quit(m,m.uids.indexOf(uid));
     else if(a.k==='act'&&m){
       const s=m.uids.indexOf(uid);if(!(a.n>m.acks[s]))return;
@@ -125,6 +133,29 @@ export class Majlis extends DurableObject{
     const list=this.sql.exec('SELECT uid,name,pts FROM players WHERE pts>0 ORDER BY pts DESC,wins DESC LIMIT 20').toArray().map((p,i)=>{
       if(p.pts!==last){at=i+1;last=p.pts}return {at,name:p.name,pts:p.pts,me:p.uid===uid}});
     return {list,at:mine.pts?above(mine.pts)+1:0,pts:mine.pts};
+  }
+  // ---- gold coins: the balance lives only here ----
+  coins(uid,n,why,ref){                                        // 'ok', 'again' (this ref was already counted) or 'poor'
+    return this.ctx.storage.transactionSync(()=>{
+      if(this.sql.exec('SELECT 1 FROM coins WHERE ref=?',ref).toArray().length)return 'again';
+      if(this.me(uid).coins+n<0)return 'poor';
+      this.sql.exec('INSERT INTO coins(uid,n,why,ref,at) VALUES(?,?,?,?,?)',uid,n,why,ref,Date.now());
+      this.sql.exec('UPDATE players SET coins=coins+? WHERE uid=?',n,uid);return 'ok'});
+  }
+  owned(uid){return this.sql.exec('SELECT item,until FROM owned WHERE uid=? AND until>?',uid,Date.now()).toArray()}
+  buy(uid,a){                                                  // rent an item, or open a session. The prices are ours, never the phone's
+    const re=r=>this.send(uid,{k:'bought',r,id:a.id,coins:this.me(uid).coins,owned:this.owned(uid)});
+    if(this.env.SHOP!=='on')return re('closed');               // until coins can be bought, nothing is charged
+    if(typeof a.id!=='string'||!/^[\w-]{8,40}$/.test(a.id))return;   // the phone's own number for this purchase: asked twice, charged once
+    const ref=uid+':'+a.id;
+    if(a.k==='open')return re(this.coins(uid,-(a.pub?Prices.OPEN_PRICE:Prices.ROOM_PRICE),a.pub?'public':'private',ref));
+    const [kind,id]=String(a.item).split(':'),x=(kind==='back'?Backs.BACKS:kind==='scene'?Scenes.SCENES:[]).find(x=>x.id===id);
+    if(!x||x.free)return re('none');
+    re(this.ctx.storage.transactionSync(()=>{
+      const r=this.coins(uid,-(x.price||Prices.RENT),a.item,ref);
+      if(r==='ok'){const had=this.owned(uid).find(o=>o.item===a.item);   // renting again adds days
+        this.sql.exec('INSERT INTO owned(uid,item,until) VALUES(?,?,?) ON CONFLICT(uid,item) DO UPDATE SET until=excluded.until',uid,a.item,(had?had.until:Date.now())+Prices.RENT_DAYS*864e5)}
+      return r}));
   }
   // ---- friends ----
   byCode(code){return this.sql.exec('SELECT uid,name,pts FROM players WHERE code=?',code).toArray()[0]}
@@ -174,6 +205,7 @@ export class Majlis extends DurableObject{
     const uid=c.uid,now=this.games.get(this.where.get(uid));this.unline(uid);
     if(now)this.quit(now,now.uids.indexOf(uid));
     for(const m of [...this.games.values()]){const s=m.uids.indexOf(uid);if(s<0)continue;m.uids[s]=null;m.names[s]='لاعب';this.changed(m)}
+    for(const t of ['coins','owned'])this.sql.exec(`DELETE FROM ${t} WHERE uid=?`,uid);
     this.sql.exec('DELETE FROM friends WHERE a=? OR b=?',uid,uid);this.sql.exec('DELETE FROM players WHERE uid=?',uid);
     this.send(uid,{k:'erased'});this.drop(c,1000,'erased');
   }

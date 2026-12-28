@@ -146,6 +146,7 @@ dialog .quiet{display:block;margin:10px auto 0;background:none;color:var(--red);
 <script src="sound.js"></script>
 <script src="table.js"></script>
 <script src="ranks.js"></script>
+<script src="prices.js"></script>
 <script src="backs.js"></script>
 <script src="scenes.js"></script>
 <script src="net.js"></script>
@@ -376,7 +377,7 @@ function settings(top=0){
 const privacy=()=>open(`<h2>الخصوصية</h2>
 <h3>اللي ينحفظ في جوالك</h3><p>اسمك، نقاطك، إعداداتك، وصكتك ضد الكمبيوتر. ما توصلنا.</p>
 <h3>إذا لعبت مع أصحابك</h3><p>الاسم اللي كتبته ورسائل الدردشة وأوراق الجلسة ولعبها تمر على سيرفر Firebase التابع لـ Google برقم عشوائي، بدون إيميل ولا رقم جوال. تنمسح الجلسة إذا آخر لاعب ضغط خروج، ولو انقفلت الصفحة فجأة ممكن تبقى بياناتها على السيرفر.<br>الجلسة العامة يشوف أسماءها ولعبها أي أحد يفتح قائمة الجلسات. الورق المخفي ما يطلع للمتفرجين.</p>
-<h3>إذا لعبت التصنيف</h3><p>إيميلك وكلمة السر ينحفظون في Firebase التابع لـ Google، وكلمة السر مشفّرة ما نشوفها. اسمك في اللعب ونقاطك وصكتك تنحفظ على سيرفرنا في Cloudflare. اسمك ونقاطك تطلع في لوحة الصدارة لكل اللي عندهم حساب، وإيميلك ما يشوفه أحد من اللاعبين. أصحابك اللي وافقت عليهم يشوفون اسمك ونقاطك وإذا أنت متصل.<br>تبي تحذف حسابك؟ من التصنيف اضغط "حذف حسابي"، ويروح إيميلك واسمك ونقاطك.</p>
+<h3>إذا لعبت التصنيف</h3><p>إيميلك وكلمة السر ينحفظون في Firebase التابع لـ Google، وكلمة السر مشفّرة ما نشوفها. اسمك في اللعب ونقاطك وأصحابك ورصيد عملاتك وصكتك تنحفظ على سيرفرنا في Cloudflare. اسمك ونقاطك تطلع في لوحة الصدارة لكل اللي عندهم حساب، وإيميلك ما يشوفه أحد من اللاعبين. أصحابك اللي وافقت عليهم يشوفون اسمك ونقاطك وإذا أنت متصل.<br>تبي تحذف حسابك؟ من التصنيف اضغط "حذف حسابي"، ويروح إيميلك واسمك ونقاطك وعملاتك وأصحابك.</p>
 <h3>خدمات ثانية</h3><p>صفحة اللعبة على GitHub وخطوطها من Google، فيوصلهم عنوان الإنترنت حقك مثل أي موقع. اللعبة نفسها ما فيها إعلانات ولا تتبّع.</p>
 <button data-x="set">رجوع للإعدادات</button>`);
 const cardOf=()=>open(`<h2>بطاقتك</h2><p>${RANKS[myRank()][0]}، ${points()||0} نقطة. فزت ${SERVER?RG.wins||0:opt.w} وخسرت ${SERVER?RG.losses||0:opt.l}.</p><label for="nm" style="min-height:0">اسمك، يشوفه أصحابك في الجلسات</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}"><div class="row"><button data-r="name">احفظ</button><button class="alt" data-x="close">رجوع</button></div>`);
@@ -539,13 +540,13 @@ function drawList(){
 // ---- gold coins ----
 // Nothing is charged yet: buying needs accounts, and a balance kept on the server (a balance on the phone could be edited).
 // Until then the prices are shown, everybody has 0, and sessions stay free.
-const ROOM_PRICE=2500,OPEN_PRICE=1800,COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#b9780c"/><circle cx="12" cy="11.200" r="10.200" fill="#ffc940"/><circle cx="12" cy="11.200" r="7.600" fill="none" stroke="#b9780c" stroke-width="1.300"/><path d="M12 5.800c2 2.700 4.700 3.900 4.700 6.300a2.300 2.300 0 0 1-3.900 1.500l.8 2.400h-3.200l.8-2.400a2.300 2.300 0 0 1-3.900-1.500c0-2.400 2.700-3.600 4.700-6.300z" fill="#8a5606"/></svg>',num=n=>n.toLocaleString('en-US');
-const SHOP=[['scenes','الخلفيات'],['backs','ظهور الورق'],['coins','العملات'],['sub','الاشتراك']],RENT=500,PACKS=[[550,7.99],[1500,19.99],[4000,49.99],[12000,89.99]];
+const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#b9780c"/><circle cx="12" cy="11.200" r="10.200" fill="#ffc940"/><circle cx="12" cy="11.200" r="7.600" fill="none" stroke="#b9780c" stroke-width="1.300"/><path d="M12 5.800c2 2.700 4.700 3.900 4.700 6.300a2.300 2.300 0 0 1-3.900 1.500l.8 2.400h-3.200l.8-2.400a2.300 2.300 0 0 1-3.900-1.500c0-2.400 2.700-3.600 4.700-6.300z" fill="#8a5606"/></svg>',num=n=>n.toLocaleString('en-US');
+const SHOP=[['scenes','الخلفيات'],['backs','ظهور الورق'],['coins','العملات'],['sub','الاشتراك']],money=()=>num(RG.coins),drawCoins=()=>{for(const e of document.querySelectorAll('[data-coins]'))e.textContent=money()};
 let shopTab='scenes',shopTop=0;
 const rent=x=>`<i>7 أيام</i><i>${COIN} ${num(x.price||RENT)}</i>`,TIERS=['','العادي','الفاخر','الأسطوري'],goods=t=>t==='scenes'?SCENES:BACKS,pic=(t,x)=>t==='scenes'?`<div class="scn sc-${x.id}"></div>`:`<div class="scn plain">${backCard(x.id)}</div>`;
 function shop(tab=shopTab,top=0){                              // everything is on display; only the free things can be taken so far
   shopTab=tab;const key=tab==='scenes'?'scene':'back',list=()=>goods(tab).filter(x=>!x.of).map(x=>`<article class="it">${pic(tab,x)}<b>${x.name}</b>${x.free?`<button data-use="${key}:${x.id}" aria-pressed="${opt[key]===x.id}">${opt[key]===x.id?'مستخدمة':'استخدمها'}</button>`:`<button class="pay" data-see="${x.id}">${rent(x)}</button>`}</article>`).join('');
-  open(`<div class="bar"><h2>المتجر</h2><span class="have" aria-label="رصيدك">${COIN} 0</span><button data-x="close">رجوع</button></div>
+  open(`<div class="bar"><h2>المتجر</h2><span class="have" aria-label="رصيدك">${COIN} <span data-coins>${money()}</span></span><button data-x="close">رجوع</button></div>
 <div class="tabs" role="group" aria-label="أقسام المتجر">${SHOP.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>
 ${tab==='scenes'?`<p>خلفية جلستك. إذا سويت جلسة، كل اللي فيها يشوفونها.</p><div class="goods">${list()}</div>${opt.scene?'<button class="alt wide" data-use="scene:">بدون خلفية</button>':''}`
 :tab==='backs'?`<p>ظهر ورقك، يشوفه اللي يلعبون معك.</p><div class="goods">${list()}</div>`
@@ -609,7 +610,7 @@ function left(msg){
 const FR=makeNet({show,lobby:r=>{ls.set('arba-in',r.code);if(dlg.open&&dk==='')return;lobby(r)},left,banner,hop(code){const name=cleanName(ls.get('arba-name'));N.leave();goRoom(()=>N.enter(code,name),oneRound)}});
 function banner(t){$('ban').textContent=t;$('ban').hidden=!t}
 // ---- ranked games: screens for ranked.js ----
-const RG=makeRanked({show,left,banner,screen:rankScreen,pals:()=>drawPals(),pal:palNews,invite,enter(){localG=G;N=RG;paused=false;clearTimeout(timer)}});
+const RG=makeRanked({show,left,banner,screen:rankScreen,pals:()=>drawPals(),coins:()=>drawCoins(),pal:palNews,invite,enter(){localG=G;N=RG;paused=false;clearTimeout(timer)}});
 let N=FR,signing='';
 function rankScreen(s,msg=''){
   if(N.on||(!(['rank','pals'].includes(dk)&&dlg.open)&&!['find','sign','load'].includes(s)))return;
@@ -623,7 +624,7 @@ ${GOOGLE?'<div class="row"><button data-r="k-google">الدخول بحساب Goo
 <div class="row"><button data-r="k-in">دخول</button><button class="alt" data-r="k-new">حساب جديد</button></div><div class="row" style="margin-top:8px"><button class="alt" data-r="k-reset">نسيت كلمة السر</button>${back}</div>`,'rank');
   const i=myRank(),n=RANKS[i+1];
   if(s==='find'){const w=RG.waiting;return open(`<h2>ندوّر لك لاعبين…</h2>${m}<p>تصنيفك <b>${RANKS[i][0]}</b>، وتبدأ الصكة أول ما يكتملون أربعة من نفس تصنيفك. إذا ما اكتملوا خلال دقيقة، يكمّل الكمبيوتر الباقي والنقاط بالنص (+${HALF[0]} / −${HALF[1]}).</p><div class="code">${w?w.n:1} / 4</div>${w?`<p>المتصلين الحين: ${w.online}</p>`:''}<p>خل الصفحة مفتوحة.</p><div class="row"><button class="alt" data-r="k-stop">وقّف البحث</button></div>`,'rank')}
-  if(s==='del')return open(`<h2>تحذف حسابك؟</h2><p>ينحذف إيميلك واسمك ونقاطك (${RG.pts} نقطة) نهائياً، وما نقدر نرجّعها.</p>${m}
+  if(s==='del')return open(`<h2>تحذف حسابك؟</h2><p>ينحذف إيميلك واسمك ونقاطك (${RG.pts} نقطة) وعملاتك (${money()}) وأصحابك نهائياً، وما نقدر نرجّعها.</p>${m}
 ${RG.byMail()?'<label for="pw" style="min-height:0">اكتب كلمة السر للتأكيد</label><input class="in" id="pw" type="password" dir="ltr" autocomplete="current-password">':''}
 <div class="row"><button data-r="k-erase">احذف حسابي نهائياً</button><button class="alt" data-r="k-home">رجوع</button></div>`,'rank');
   if(s==='top'){const B=RG.board,row=p=>`<tr${p.me?' class="tme"':''}><td><b class="m${p.at}">${p.at}</b></td><td>${p.me?`${cleanName(p.name)} (أنت)`:cleanName(p.name)}<small>${RANKS[rankOf_(p.pts)][0]}</small></td><td>${p.pts}</td></tr>`;
@@ -723,7 +724,7 @@ const ME=face('#8e1b20','#fff',3,'#1d1113',0),begun=()=>G.phase!=='over'&&(G.his
 function drawHome(){                                          // four aces, one for each thing to do, and you in the middle
   const i=myRank(),n=RANKS[i+1],pts=points()||0,from=RANKS[i][1],name=cleanName(ls.get('arba-name')),go=begun();
   const ace=(k,s,at,title,sub)=>`<button class="ace a${at} ${s&1?'r':''}" data-g="${k}">${sv(s)}<i aria-hidden="true">A${sv(s)}</i><b>${title}</b><span>${sub}</span></button>`;
-  $('home').innerHTML=`<div class="hm"><button class="gold" data-g="shop" aria-label="العملات الذهبية، رصيدك 0">${COIN}0</button><header><h2>أربع حراريف</h2><p>${name?`هلا ${name}، المجلس مجلسك`:'المجلس مجلسك'}</p></header>
+  $('home').innerHTML=`<div class="hm"><button class="gold" data-g="shop" aria-label="العملات الذهبية، رصيدك ${money()}">${COIN}<span data-coins>${money()}</span></button><header><h2>أربع حراريف</h2><p>${name?`هلا ${name}، المجلس مجلسك`:'المجلس مجلسك'}</p></header>
 <div class="four">${ace('join',1,1,'الجلسات','مع أصحابك أو أي أحد')}${ace('play',0,0,go?'كمّل صكتك':'العب الحين',go?`لنا ${G.score[0]}، لهم ${G.score[1]}`:'ضد الكمبيوتر')}${ace('rules',2,2,'تعلّم','القوانين والحساب')}${ace('rank',3,3,'التصنيف',SERVER?'نافس ناس من مستواك':'أونلاين، قريب')}
 <button class="you" data-g="name" aria-label="بطاقتك">${ME}<b>${RANKS[i][0]}</b></button></div>
 <button class="one" data-g="one"><b>جولة أربع حراريف</b></button>
