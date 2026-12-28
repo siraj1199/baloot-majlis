@@ -91,7 +91,7 @@ dialog button{background:var(--red);color:var(--cream)}dialog .alt{background:#1
 label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;height:22px;accent-color:var(--red)}
 #chatb{position:relative}#chatb i{position:absolute;top:-4px;left:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:var(--ink);font:700 14px/22px Tajawal,sans-serif;padding:0 5px}[hidden]{display:none!important}
 .msg{position:absolute;top:58px;right:0;width:max-content;max-width:42vw;background:#fffdf8;color:var(--ink);font:500 15px/1.3 Tajawal,sans-serif;padding:7px 11px;border-radius:14px;box-shadow:0 2px 8px #0006;z-index:7;overflow-wrap:anywhere;text-align:start;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}.s3 .msg{right:auto;left:0}.s2 .msg{right:auto;left:50%;transform:translateX(-50%);max-width:60vw}.s0 .msg{top:auto;bottom:calc(100% + 4px);right:auto;left:50%;transform:translateX(-50%);max-width:60vw}
-#chat{position:fixed;z-index:7;top:62px;inset-inline:8px;max-width:520px;margin:auto;height:min(46dvh,400px);background:var(--cream);color:var(--ink);border-radius:16px;box-shadow:0 6px 24px #0009;display:flex;flex-direction:column;overflow:hidden}
+#talk{position:fixed;z-index:7;top:62px;inset-inline:8px;max-width:520px;margin:auto;height:min(46dvh,400px);background:var(--cream);color:var(--ink);border-radius:16px;box-shadow:0 6px 24px #0009;display:flex;flex-direction:column;overflow:hidden}
 #chatl{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;user-select:text;-webkit-user-select:text}#chatl p{margin:auto;text-align:center}#chatl div{align-self:flex-start;max-width:82%;background:#1d111314;border-radius:12px;padding:5px 11px;overflow-wrap:anywhere}#chatl .me{align-self:flex-end;background:var(--red);color:var(--cream)}#chatl small{display:block;font-size:13px;font-weight:700;opacity:.8}
 #quick{display:flex;gap:6px;overflow-x:auto;padding:4px 12px;flex:none}#quick button{flex:none;background:#1d111314;color:var(--ink);font-size:15px;padding:6px 12px}
 #chatf{display:flex;gap:8px;padding:6px 10px 10px;flex:none}#chatf input{flex:1;height:44px;font:500 17px Tajawal,sans-serif;border:2px solid #1d111344;border-radius:12px;padding:0 12px;background:#fff;color:var(--ink)}#chatf button{background:var(--red);color:var(--cream)}
@@ -117,7 +117,7 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 </style></head><body>
 <header><h1>أربع حراريف</h1><div class="sc" id="score"></div><button id="sndb"></button><button id="homeb">الرئيسية</button><button id="chatb" hidden aria-expanded="false">دردشة</button><button id="rulesb">القوانين</button><button id="newb">جديدة</button></header>
 <main id="table"></main><div id="ban" role="status" hidden></div>
-<section id="chat" aria-label="دردشة الجلسة" hidden><div id="chatl" role="log"></div><div id="quick"></div><form id="chatf"><input id="chati" maxlength="100" placeholder="رسالتك للجلسة…" aria-label="رسالتك للجلسة" autocomplete="off" enterkeyhint="send"><button>أرسل</button></form></section>
+<section id="talk" aria-label="دردشة الجلسة" hidden><div id="chatl" role="log"></div><div id="quick"></div><form id="chatf"><input id="chati" maxlength="100" placeholder="رسالتك للجلسة…" aria-label="رسالتك للجلسة" autocomplete="off" enterkeyhint="send"><button>أرسل</button></form></section>
 <section id="act" aria-live="polite"><p>اللعبة ما اشتغلت هنا. إذا فتحتها من ملف أو من داخل تطبيق ثاني، افتح الرابط في سفاري نفسه.</p></section>
 <script>addEventListener('error',e=>{if(e.message)document.getElementById('act').textContent='صار خطأ، صوّر هذي الرسالة: '+e.message+' ('+e.lineno+')'})</script>
 <section id="hand" aria-label="أوراقك"></section>
@@ -411,20 +411,20 @@ function drawChat(){
   $('chatl').scrollTop=1e6;
 }
 function chatBtn(){
-  const has=N.on&&!N.ranked&&N.started&&opt.chat;$('chatb').hidden=!has;if(!has&&!$('chat').hidden)chatOpen(false);
+  const has=N.on&&!N.ranked&&N.started&&opt.chat;$('chatb').hidden=!has;if(!has&&!$('talk').hidden)chatOpen(false);
   $('chatb').innerHTML='دردشة'+(unread?`<i>${unread>9?'9+':unread}</i>`:'');
 }
-function chatOpen(on){$('chat').hidden=!on;$('chatb').setAttribute('aria-expanded',on);if(on){unread=0;drawChat()}else $('chati').blur();chatBtn()}
+function chatOpen(on){$('talk').hidden=!on;$('chatb').setAttribute('aria-expanded',on);if(on){unread=0;drawChat()}else $('chati').blur();chatBtn()}
 function heard(L){                                             // messages that came with a view of the table
   const first=lastTalk===null,now=L.filter(m=>m.i>(lastTalk||0));lastTalk=L.length?L[L.length-1].i:0;
-  if(now.length||first){talkL=L;if(!$('chat').hidden)drawChat()}
+  if(now.length||first){talkL=L;if(!$('talk').hidden)drawChat()}
   if(!first&&opt.chat&&now.length){
-    for(const m of now){talk[m.p]={t:m.t,till:Date.now()+5000};if(!m.me&&$('chat').hidden)unread++}
+    for(const m of now){talk[m.p]={t:m.t,till:Date.now()+5000};if(!m.me&&$('talk').hidden)unread++}
     if(now.some(m=>!m.me))ring('say');setTimeout(()=>{if(N.on)draw()},5050);
   }
   chatBtn();
 }
-$('chatb').onclick=()=>chatOpen($('chat').hidden);
+$('chatb').onclick=()=>chatOpen($('talk').hidden);
 $('quick').innerHTML=QUICK.map(t=>`<button type="button">${t}</button>`).join('');
 $('quick').onclick=e=>{const b=e.target.closest('button');if(b)N.chat(b.textContent)};
 $('chatf').onsubmit=e=>{e.preventDefault();const t=$('chati').value;if(!t.trim())return;$('chati').value='';N.chat(t)};
