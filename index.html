@@ -117,7 +117,7 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 .a2,.a3{justify-content:flex-end}.a2>svg,.a3>svg{bottom:auto;top:-6%}.a2 i,.a3 i{order:3;margin-top:10px}.a0>svg,.a3>svg{left:auto;right:-9%}
 @keyframes deal{from{opacity:0;transform:translateY(60px) rotate(12deg)}}
 .you{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:none;padding:0;text-align:center}.you svg{width:104px;height:104px;border-radius:50%;box-shadow:0 0 0 5px var(--red),0 0 0 8px var(--gold);display:block}.you b{position:relative;display:inline-block;margin-top:-16px;background:var(--red);color:var(--cream);border:2px solid var(--gold);border-radius:12px;padding:6px 14px 3px;font:400 19px/1 Lalezar,sans-serif;white-space:nowrap}
-.one{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gold);color:var(--ink);border-radius:16px;padding:8px 16px;text-align:start;box-shadow:0 5px 12px #0005}.one b{flex:none;font:400 27px/1.2 Lalezar,sans-serif;white-space:nowrap}.one span{font-size:14px;font-weight:500;line-height:1.3;text-align:end}
+.one{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--gold);color:var(--ink);border-radius:16px;padding:8px 16px;text-align:start;box-shadow:0 5px 12px #0005}.one b{flex:none;font:400 27px/1.2 Lalezar,sans-serif;white-space:nowrap}.one span{font-size:14px;font-weight:500;line-height:1.3;text-align:end}
 .way{background:none;color:var(--cream);padding:6px 0;font-size:15px;text-align:start}.way>span{display:flex;justify-content:space-between}.way>div{height:12px;border-radius:6px;background:#0005;margin-top:6px;overflow:hidden}.way>div>div{height:100%;min-width:12px;border-radius:6px;background:var(--gold)}
 .foot{display:grid;grid-template-columns:1fr 1fr;gap:10px}.foot button{display:flex;gap:8px;align-items:center;justify-content:center;background:#0004;color:var(--cream)}.foot svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:600px){.four{min-height:236px}.one{padding:3px 14px}.one b{font-size:24px}.foot button{min-height:44px;padding:4px 8px;font-size:15px}.way{padding:2px 0;min-height:0}.hm header p{font-size:15px}.hm{gap:6px;padding-top:8px;padding-bottom:8px}.hm h2{font-size:44px}.you svg{width:82px;height:82px}.ace{padding:9px 12px}.ace b{margin-top:0;font-size:25px}.a2 i,.a3 i{margin-top:6px}.ace span{font-size:14px}}
@@ -511,7 +511,7 @@ function drawList(){
   if(dk!=='rooms'||!$('lst'))return;
   const free=r=>r.names.filter(n=>!n).length,L=listL.filter(r=>listF==='all'||(listF==='free'?free(r):listF==='cut'?r.cut:!r.cut));
   const who=(r,i)=>`<span class="${r.names[i]?'':'no1'}">${r.names[i]||(r.on?'كمبيوتر':'فاضي')}</span>`;
-  $('lst').innerHTML=L.length?L.map(r=>`<article class="ses"><header><b>${r.names.find(n=>n)?`جلسة ${r.names.find(n=>n)}`:'جلسة'}</b><small>${r.one?'جولة وحدة':r.cut?'قطع':'بدون قطع'}، ${r.on?'يلعبون الحين':'تنتظر لاعبين'}</small></header>
+  $('lst').innerHTML=L.length?L.map(r=>`<article class="ses"><header><b>${r.names.find(n=>n)?`جلسة ${r.names.find(n=>n)}`:'جلسة'}</b><small>${r.one?'جولة أربع حراريف':r.cut?'قطع':'بدون قطع'}، ${r.on?'يلعبون الحين':'تنتظر لاعبين'}</small></header>
 <div class="vs"><div>${who(r,0)}${who(r,2)}</div><b>${r.on?`${r.score[0]} : ${r.score[1]}`:'ضد'}</b><div>${who(r,1)}${who(r,3)}</div></div>
 <div class="row">${free(r)?`<button data-r="sit" data-code="${r.code}">ادخل (${free(r)} ${free(r)===1?'كرسي':'كراسي'})</button>`:''}${r.on?`<button class="alt" data-r="look" data-code="${r.code}">تفرّج</button>`:''}</div></article>`).join('')
     :`<p class="none"><b>${listL.length?'ما فيه جلسة بهذا الفلتر.':'ما فيه جلسات مفتوحة الحين.'}</b><br>سوّ جلسة عامة وخل الناس يدخلون عليك.</p>`;
@@ -526,7 +526,7 @@ async function goRoom(f,back=friends){
   try{await f();paused=false}catch(e){console.warn(e);if(e.message==='gone')history.replaceState(null,'',location.pathname);back(WHY[e.message]||'ما قدرنا نتصل بالسيرفر، جرّب بعد شوي.')}
 }
 function oneRound(){                                              // one round with real people: join whoever is waiting, or open a room and wait
-  const go=()=>goRoom(()=>FR.quick(cleanName(ls.get('arba-name'))),()=>{paused=true;open(`<h2>جولة وحدة</h2><p>${WHY.load}</p><div class="row"><button data-r="quick">جرّب مرة ثانية</button><button class="alt" data-x="close">رجوع</button></div>`)});
+  const go=()=>goRoom(()=>FR.quick(cleanName(ls.get('arba-name'))),()=>{paused=true;open(`<h2>جولة أربع حراريف</h2><p>${WHY.load}</p><div class="row"><button data-r="quick">جرّب مرة ثانية</button><button class="alt" data-x="close">رجوع</button></div>`)});
   if(cleanName(ls.get('arba-name')))return go();
   pending_=go;paused=true;open('<h2>وش اسمك؟</h2><p>يشوفه اللي يلعبون معك.</p><label for="nm" style="min-height:0">اسمك</label><input id="nm" maxlength="12" autocomplete="nickname"><div class="row"><button data-r="named">دوّر لي لاعبين</button><button class="alt" data-x="close">رجوع</button></div>','join');
 }
@@ -614,7 +614,7 @@ function drawHome(){                                          // four aces, one 
   $('home').innerHTML=`<div class="hm"><header><h2>أربع حراريف</h2><p>${name?`هلا ${name}، المجلس مجلسك`:'المجلس مجلسك'}</p></header>
 <div class="four">${ace('join',1,1,'الجلسات','مع أصحابك أو أي أحد')}${ace('play',0,0,go?'كمّل صكتك':'العب الحين',go?`لنا ${G.score[0]}، لهم ${G.score[1]}`:'ضد الكمبيوتر')}${ace('rules',2,2,'تعلّم','القوانين والحساب')}${ace('rank',3,3,'التصنيف',SERVER?'نافس ناس من مستواك':'أونلاين، قريب')}
 <button class="you" data-g="name" aria-label="بطاقتك">${ME}<b>${RANKS[i][0]}</b></button></div>
-<button class="one" data-g="one"><b>جولة وحدة</b><span>سريعة مع ناس حقيقيين</span></button>
+<button class="one" data-g="one"><b>جولة أربع حراريف</b></button>
 <button class="way" data-g="ranks"><span><b>${pts} نقطة</b>${n?`باقي ${n[1]-pts} على ${n[0]}`:'وصلت القمة'}</span><div><div style="width:${n?Math.round((pts-from)/(n[1]-from)*100):100}%"></div></div></button>
 <div class="foot">${[['set','الإعدادات'],['share','شارك اللعبة']].map(([k,t])=>`<button data-g="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</div></div>`;
 }
