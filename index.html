@@ -121,8 +121,13 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 .coin{width:22px;height:22px;flex:none;vertical-align:-5px}.hm{position:relative}.gold{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));display:flex;gap:6px;align-items:center;background:#0005;color:#ffd98a;border-radius:22px;padding:0 12px;min-height:44px;font-size:18px;font-weight:800;z-index:3}
 .bal{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--gold);border-radius:16px;padding:12px 16px;margin:10px 0}.bal .coin{width:38px;height:38px}.bal b{font:400 36px/1.1 Lalezar,sans-serif;padding-top:5px}.bal span{color:var(--cream);margin-inline-start:auto}
 .kind{border:0;padding:0;margin:14px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}.kind legend{font-weight:700;padding:0 0 6px}.kind label{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#1d11130f;border-radius:14px;padding:12px;min-height:0;margin:0;cursor:pointer}.kind label:has(:checked){box-shadow:0 0 0 3px var(--red);background:#fffdf8}.kind label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:4px}.kind input{position:absolute;opacity:0;width:1px;height:1px}.kind b{font:400 24px/1.2 Lalezar,sans-serif}.kind small{font-size:14px;line-height:1.4}.kind i{font-style:normal;font-weight:800;margin-top:auto;padding-top:4px}
+.on-sc{--tink:#fff6e6;--tred:#ffcf7a}.on-sc .brand{display:none}.on-sc .seat b,.on-sc .info{background:#1d1113d9;border-radius:9px;padding:3px 7px 1px;width:max-content;margin:auto}.on-sc .seat small{background:#1d1113d9;border-radius:9px;padding:1px 7px;width:max-content;margin:2px auto 0}.on-sc .seat small:empty{display:none}.on-sc .s1 b,.on-sc .s1 small{margin-right:0}.on-sc .s3 b,.on-sc .s3 small{margin-left:0}.on-sc .up>b{background:#1d1113d9;border-radius:9px;padding:3px 9px 1px}.on-sc .seat svg{box-shadow:0 2px 8px #0008}
+.have{display:flex;gap:6px;align-items:center;margin-inline-start:auto;margin-inline-end:10px;font-weight:800;font-size:18px}.tabs{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin-bottom:12px}.tabs button{background:var(--cream);color:var(--ink);padding:8px 4px;font-size:15px;white-space:nowrap}.tabs [aria-pressed=true]{background:var(--ink);color:var(--gold)}
+.goods{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{grid-template-columns:repeat(3,1fr);gap:8px}.it{background:var(--cream);border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 0 #1d111322;min-width:0}.it>b{font:400 23px/1.2 Lalezar,sans-serif;margin:7px 0 5px}.it small{font-size:14px;margin:-6px 0 6px}.it button{width:100%;padding:8px 6px}.it button *{pointer-events:none}.it [aria-pressed=true]{background:#1d111318;color:var(--ink)}.it :disabled,#dlgc section>:disabled{color:var(--ink);opacity:1;background:#1d111318}.goods+h3{margin-top:18px}.foot button{gap:6px}.foot svg{flex:none}.it :disabled{background:#1d111318;color:var(--ink);opacity:1}
+.scn{width:100%;aspect-ratio:1/1.1;border-radius:12px}.plain{display:grid;place-items:center;background:#1d11130f;--w:84px;aspect-ratio:1/.95}.pile{height:62px;display:flex;align-items:center;justify-content:center}.pile .coin{width:40px;height:40px}.pile .coin+.coin{margin-inline-start:-22px}
+.it .pay,.cost{display:flex;align-items:center;justify-content:center;gap:12px}.it .pay{background:var(--gold);color:var(--ink)}.pay i,.cost i{font-style:normal;font-weight:800}.wide{width:100%;margin-top:12px}.close{position:relative;--w:60px;aspect-ratio:1/1.05;margin:8px 0 12px}.close span{position:absolute;left:50%;top:50%;transform:translate(calc(-50% + var(--i)*38px),-50%) rotate(calc(var(--i)*8deg))}
 .way{background:none;color:var(--cream);padding:6px 0;font-size:15px;text-align:start}.way>span{display:flex;justify-content:space-between}.way>div{height:12px;border-radius:6px;background:#0005;margin-top:6px;overflow:hidden}.way>div>div{height:100%;min-width:12px;border-radius:6px;background:var(--gold)}
-.foot{display:grid;grid-template-columns:1fr 1fr;gap:10px}.foot button{display:flex;gap:8px;align-items:center;justify-content:center;background:#0004;color:var(--cream)}.foot svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.foot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.foot button{display:flex;gap:8px;align-items:center;justify-content:center;background:#0004;color:var(--cream)}.foot svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:600px){.four{min-height:236px}.one{padding:3px 14px}.one b{font-size:24px}.foot button{min-height:44px;padding:4px 8px;font-size:15px}.way{padding:2px 0;min-height:0}.hm header p{font-size:15px}.hm{gap:6px;padding-top:8px;padding-bottom:8px}.hm h2{font-size:44px}.you svg{width:82px;height:82px}.ace{padding:9px 12px}.ace b{margin-top:0;font-size:25px}.a2 i,.a3 i{margin-top:6px}.ace span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -139,6 +144,7 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 <script src="table.js"></script>
 <script src="ranks.js"></script>
 <script src="backs.js"></script>
+<script src="scenes.js"></script>
 <script src="net.js"></script>
 <script src="ranked.js"></script>
 <script>
@@ -162,7 +168,7 @@ const HINT_RANKS=2,points=()=>SERVER?RG.pts:opt.pts;            // with the serv
 const myRank=()=>rankOf_(points()),canHint=()=>myRank()<HINT_RANKS;
 let paused=false,pick=null,home=false,talk=[];
 const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const OPT={coach:true,snd:true,fx:true,voice:true,each:true,tone:'1',cut:false,shade:true,steps:false,mark:true,chat:true,pre:false,sure:false,table:'beige',deck:'plain',back:'sadu',pts:0,gain:0,w:0,l:0};
+const OPT={coach:true,snd:true,fx:true,voice:true,each:true,tone:'1',cut:false,shade:true,steps:false,mark:true,chat:true,pre:false,sure:false,table:'beige',deck:'plain',back:'sadu',scene:'',pts:0,gain:0,w:0,l:0};
 let G,saidIkka=false,early=null,opt={...OPT},tip=null,note='',due=0,timer=0,seen=-1;
 const store=()=>{try{localStorage.setItem('majlis-baloot-1',JSON.stringify({G:N.on?localG:G,opt}))}catch{}};
 const state=()=>({G:N.on?localG:G,opt,note});
@@ -202,6 +208,7 @@ const allowed=()=>legal(G.hands[0],G.trick,G.t,0,G.lock);
 
 const backOf=p=>{const b=G.backs?G.backs[p]:p?['','palm','sea','palm'][p]:opt.back;return BACKS.some(x=>x.id===b)?b:'sadu'};
 function draw(){
+  const sc=N.on&&G.scene||opt.scene,ok=SCENES.some(s=>s.id===sc);$('table').className=ok?'on-sc sc-'+sc:'';   // the room owner's background, else my own
   $('score').innerHTML=`<div><b>${G.score[0]}</b><span>${N.watching?'الأول':'لنا'}</span></div><div><b>${G.score[1]}</b><span>${N.watching?'الثاني':'لهم'}</span></div>`;
   const playing=!asking()&&G.phase!=='redeal';
   const w=G.phase==='trick'?best(G.trick,G.t).p:-1;
@@ -311,7 +318,7 @@ function rankLine(){
 const dlg=$('dlg');
 let stopList=null;
 function open(html,kind=''){if(stopList&&kind!=='rooms'){stopList();stopList=null}
-  dk=kind;dlg.className=['set','rooms','newroom'].includes(kind)?'full':'';$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+  dk=kind;dlg.className=['set','rooms','newroom','shop'].includes(kind)?'full':'';$('dlgc').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 const pointRows=r=>{const line=(n,a)=>a[0]||a[1]?`<tr><td>${n}</td><td>${a[0]}</td><td>${a[1]}</td></tr>`:'';
   return `<tr><th></th><th>لنا</th><th>لهم</th></tr>${line('أبناط الورق',r.pts)}${line('أبناط المشاريع',r.pr)}${line('بلوت',r.bl)}<tr class="t"><td>النقاط</td><td>${r.out[0]}</td><td>${r.out[1]}</td></tr>`};
 function oneResult(){                                          // the single round: whoever scored more has won it
@@ -342,18 +349,19 @@ function qaidLine(q){
   return `<p>${who} ${did} ${him}: <b>${FOULS[q.type]}</b> بورقة ${RK[q.card&7]} ${SN[q.card>>3]}. ${q.right?'القيد صحيح.':q.real?`القيد غلط، المخالفة كانت: ${FOULS[q.real]}.`:'القيد غلط، اللعب كان نظامي.'}</p>`+mineHand;
 }
 // ---- settings ----
-document.head.append(Object.assign(document.createElement('style'),{textContent:backCss()}));
+document.head.append(Object.assign(document.createElement('style'),{textContent:backCss()+sceneCss()}));
 const backCard=id=>`<span class="bk b-${BACKS.some(b=>b.id===id)?id:'sadu'}"></span>`;
 const TABLES=[['beige','بيج'],['red','أحمر'],['green','أخضر'],['night','ليلي']],DECKS=[['plain','كلاسيك'],['four','أربع ألوان'],['dark','ليلي']],TONES=[['.65','غليظ'],['1','عادي'],['1.35','رفيع']];
 function look(){                                              // table, cards and voice follow the settings
   document.body.dataset.table=opt.table;document.body.dataset.deck=opt.deck;VOICE.base=+opt.tone;VOICE.each=opt.each;
   if(!freeBack(opt.back))opt.back='sadu';FR.back=opt.back;
+  if(!freeScene(opt.scene))opt.scene='';FR.scene=opt.scene;
 }
 function settings(top=0){
   const sw=(k,t,d='')=>`<label class="sw"><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><input type="checkbox" role="switch" id="${k}" data-o="${k}" ${opt[k]?'checked':''}></label>`;
   const pick=(k,L,pre=()=>'')=>`<div class="pick">${L.map(([v,t])=>`<button data-set="${k}:${v}" aria-pressed="${opt[k]===v}">${pre(v)}${t}</button>`).join('')}</div>`;
   open(`<div class="bar"><h2>الإعدادات</h2><button data-x="close">رجوع</button></div>
-<section><h3>لون الجلسة</h3>${pick('table',TABLES,v=>`<i class="tb" data-table="${v}"></i>`)}</section>
+<section><h3>لون الجلسة</h3>${pick('table',TABLES,v=>`<i class="tb" data-table="${v}"></i>`)}<button class="alt wide" data-tab="scenes">خلفيات من المتجر</button></section>
 <section><h3>شكل الورق</h3>${pick('deck',DECKS,v=>`<i class="dk" data-deck="${v}">${[15,23,31].map(card).join('')}</i>`)}</section>
 <section><h3>ظهر ورقك</h3><p>يشوفه اللي يلعبون معك واللي يتفرجون.</p><div class="backs">${BACKS.map(b=>`<button ${b.free?`data-set="back:${b.id}" aria-pressed="${opt.back===b.id}"`:`data-soon="${b.id}"`}>${backCard(b.id)}<b>${b.name}</b><small>${b.free?'مجاني':'قريب'}</small></button>`).join('')}</div></section>
 <section><h3>اللعب</h3>${sw('shade','تظليل الأوراق','تغمّق الورقة اللي ما تقدر تلعبها')}${sw('steps','رفع الأوراق حسب النوع','كل نوع بارتفاع عشان تفرّق بينهم')}${sw('mark','توضيح دورك','ترتفع أوراقك إذا وصلك الدور')}${sw('pre','تحديد الشراء مسبقًا','تختار بس أو صن أو حكم قبل ما يوصلك الدور')}${sw('sure','تأكيد السوا','يسألك قبل ما ينحسب السوا')}${sw('coach','المدرّب','ينبّهك إذا لعبت ورقة ضعيفة ضد الكمبيوتر')}${N.on?'':sw('cut','جلسة القطع','قطع وقيد وسوا، من التوزيعة الجاية')}</section>
@@ -408,12 +416,15 @@ dlg.addEventListener('change',e=>{if(e.target.id==='rcut')N.setCut(e.target.chec
 dlg.addEventListener('click',e=>{const qb=e.target.closest('[data-q],[data-k]');
   if(qb){if(qb.dataset.k)pick.type=qb.dataset.k;else [pick.i,pick.p]=qb.dataset.q.split(',').map(Number);return showQaid()}
   const b=e.target.closest('[data-sit],[data-r]');if(b)return roomClick(b);
-  const sn=e.target.closest('[data-soon]');if(sn){const d=BACKS.find(x=>x.id===sn.dataset.soon);return open(`<h2>${d.name}</h2><div class="big">${backCard(d.id).repeat(3)}</div><p>هذا الظهر بينباع بمبلغ رمزي، والبيع ما فتح للحين.</p><button data-x="set">رجوع للإعدادات</button>`)}
+  const sn=e.target.closest('[data-soon]');if(sn){shopTab='backs';return see(sn.dataset.soon)}
   const lf=e.target.closest('[data-lf]');if(lf){listF=lf.dataset.lf;for(const x of $('lf').children)x.setAttribute('aria-pressed',x===lf);if(listL)drawList();return}
   const st=e.target.closest('[data-set]');
-  if(st){const [k,v]=st.dataset.set.split(':');opt[k]=v;look();store();if(!home)draw();settings(dlg.scrollTop);dlg.querySelector(`[data-set="${k}:${v}"]`).focus({preventScroll:true});if(k==='tone'&&opt.snd&&opt.voice)speak('حكم',0);return}
+  const tb=e.target.closest('[data-tab]');if(tb){shop(tb.dataset.tab);dlg.querySelector(`[data-tab=${shopTab}]`).focus({preventScroll:true});return}
+  const se=e.target.closest('[data-see]');if(se)return see(se.dataset.see);
+  const us=e.target.closest('[data-use]');if(us){const [k,v]=us.dataset.use.split(':');opt[k]=v;look();store();if(!home)draw();return shop(shopTab,dlg.scrollTop)}
+  if(st){const [k,v]=st.dataset.set.split(':');opt[k]=v;if(k==='table')opt.scene='';look();store();if(!home)draw();settings(dlg.scrollTop);dlg.querySelector(`[data-set="${k}:${v}"]`).focus({preventScroll:true});if(k==='tone'&&opt.snd&&opt.voice)speak('حكم',0);return}
   const x=e.target.dataset.x;if(!x)return;
-  if(x==='set')return settings();if(x==='rules')return rules();if(x==='privacy')return privacy();if(x==='name')return cardOf();
+  if(x==='set')return settings();if(x==='shop')return shop(shopTab,shopTop);if(x==='rules')return rules();if(x==='privacy')return privacy();if(x==='name')return cardOf();
   if(x==='wipe')return open('<h2>تمسح بياناتك؟</h2><p>بيروح اسمك ونقاطك وإعداداتك وصكتك من هذا الجوال، وما ترجع.</p><div class="row"><button data-x="wipe2">امسح</button><button class="alt" data-x="set">رجوع</button></div>');
   if(x==='wipe2')return wipe();
   if(x==='sawa'){dlg.close();return sawaNow()}
@@ -523,9 +534,25 @@ function drawList(){
 // Nothing is charged yet: buying needs accounts, and a balance kept on the server (a balance on the phone could be edited).
 // Until then the price is shown, everybody has 0, and private sessions stay free.
 const ROOM_PRICE=2500,COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#b9780c"/><circle cx="12" cy="11.200" r="10.200" fill="#ffc940"/><circle cx="12" cy="11.200" r="7.600" fill="none" stroke="#b9780c" stroke-width="1.300"/><path d="M12 5.800c2 2.700 4.700 3.900 4.700 6.300a2.300 2.300 0 0 1-3.900 1.500l.8 2.400h-3.200l.8-2.400a2.300 2.300 0 0 1-3.900-1.500c0-2.400 2.700-3.600 4.700-6.300z" fill="#8a5606"/></svg>',num=n=>n.toLocaleString('en-US');
-const shop=()=>open(`<h2>العملات الذهبية</h2><div class="bal">${COIN}<b>0</b><span>رصيدك</span></div>
-<table><tr><td>جلسة خاصة مع أصحابك</td><td>${COIN} ${num(ROOM_PRICE)}</td></tr><tr><td>الجلسات العامة والجولات</td><td>مجانية</td></tr></table>
-<p><b>شراء العملات ما فتح للحين.</b> لين يفتح، الجلسات الخاصة مجانية.</p><button data-x="close">تمام</button>`,'shop');
+const SHOP=[['scenes','الخلفيات'],['backs','ظهور الورق'],['coins','العملات'],['sub','الاشتراك']],RENT=500,PACKS=[2500,7500,15000];
+let shopTab='scenes',shopTop=0;
+const rent=`<i>7 أيام</i><i>${COIN} ${RENT}</i>`,goods=t=>t==='scenes'?SCENES:BACKS,pic=(t,x)=>t==='scenes'?`<div class="scn sc-${x.id}"></div>`:`<div class="scn plain">${backCard(x.id)}</div>`;
+function shop(tab=shopTab,top=0){                              // everything is on display; only the free things can be taken so far
+  shopTab=tab;const key=tab==='scenes'?'scene':'back',list=()=>goods(tab).map(x=>`<article class="it">${pic(tab,x)}<b>${x.name}</b>${x.free?`<button data-use="${key}:${x.id}" aria-pressed="${opt[key]===x.id}">${opt[key]===x.id?'مستخدمة':'استخدمها'}</button>`:`<button class="pay" data-see="${x.id}">${rent}</button>`}</article>`).join('');
+  open(`<div class="bar"><h2>المتجر</h2><span class="have" aria-label="رصيدك">${COIN} 0</span><button data-x="close">رجوع</button></div>
+<div class="tabs" role="group" aria-label="أقسام المتجر">${SHOP.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>
+${tab==='scenes'?`<p>خلفية جلستك. إذا سويت جلسة، كل اللي فيها يشوفونها.</p><div class="goods">${list()}</div>${opt.scene?'<button class="alt wide" data-use="scene:">بدون خلفية</button>':''}`
+:tab==='backs'?`<p>ظهر ورقك، يشوفه اللي يلعبون معك.</p><div class="goods">${list()}</div>`
+:tab==='coins'?`<p><b>شراء العملات ما فتح للحين.</b> لين يفتح، الجلسات الخاصة مجانية.</p><div class="goods g3">${PACKS.map((n,i)=>`<article class="it"><div class="pile">${COIN.repeat(i+1)}</div><b>${num(n)}</b><small>عملة ذهبية</small><button disabled>قريب</button></article>`).join('')}</div>
+<h3>وش تسوي فيها؟</h3><table><tr><td>جلسة خاصة مع أصحابك</td><td>${COIN} ${num(ROOM_PRICE)}</td></tr><tr><td>خلفية أو ظهر ورق، 7 أيام</td><td>${COIN} ${RENT}</td></tr><tr><td>الجلسات العامة والجولات</td><td>مجانية</td></tr></table>`
+:`<section><h3>اشتراك أربع حراريف</h3><p>يفتح لك القطع والقيد والسوا في لعب التصنيف. الاشتراك بيفتح مع التصنيف.</p><button disabled>قريب</button></section>`}`,'shop');
+  dlg.scrollTop=top;
+}
+function see(id){                                              // a closer look at something that is not free
+  const t=shopTab,x=goods(t).find(x=>x.id===id);shopTop=dlg.scrollTop;
+  open(`<h2>${x.name}</h2>${t==='scenes'?`<div class="scn sc-${x.id} close">${[14,31,21].map((c,i)=>`<span style="--i:${i-1}">${card(c)}</span>`).join('')}</div>`:`<div class="big">${backCard(x.id).repeat(3)}</div>`}
+<p class="cost">${rent}</p><p>الشراء ما فتح للحين. أول ما يفتح تقدر تاخذها.</p><div class="row"><button data-x="shop">رجوع للمتجر</button></div>`,'see');
+}
 const newRoom=()=>open(`<div class="bar"><h2>جلسة جديدة</h2><button data-r="rooms">رجوع</button></div><section><label for="nm" style="min-height:0">اسمك</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}">
 <fieldset class="kind"><legend>نوع الجلسة</legend>
 <label><input type="radio" name="kind" checked><b>خاصة</b><small>تدخلونها بالرابط أو الرمز بس</small><i>${COIN} ${num(ROOM_PRICE)}</i><small>مجانية لين يفتح الشراء</small></label>
@@ -617,7 +644,7 @@ async function rankClick(k){
   rankOpen();
 }
 // ---- home screen ----
-const ICON={
+const ICON={shop:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-6h4v6"/>',
   set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',share:'<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>'};
 const ME=face('#8e1b20','#fff',3,'#1d1113',0),begun=()=>G.phase!=='over'&&(G.hist.length>0||G.played.length>0||!asking()&&G.phase!=='redeal');
 function drawHome(){                                          // four aces, one for each thing to do, and you in the middle
@@ -628,7 +655,7 @@ function drawHome(){                                          // four aces, one 
 <button class="you" data-g="name" aria-label="بطاقتك">${ME}<b>${RANKS[i][0]}</b></button></div>
 <button class="one" data-g="one"><b>جولة أربع حراريف</b></button>
 <button class="way" data-g="ranks"><span><b>${pts} نقطة</b>${n?`باقي ${n[1]-pts} على ${n[0]}`:'وصلت القمة'}</span><div><div style="width:${n?Math.round((pts-from)/(n[1]-from)*100):100}%"></div></div></button>
-<div class="foot">${[['set','الإعدادات'],['share','شارك اللعبة']].map(([k,t])=>`<button data-g="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</div></div>`;
+<div class="foot">${[['shop','المتجر'],['set','الإعدادات'],['share','شارك']].map(([k,t])=>`<button data-g="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</div></div>`;
 }
 function setHome(on){                                         // the computer game stands still behind the home screen
   home=on;$('home').hidden=!on;for(const e of [document.querySelector('body>header'),$('table'),$('act'),$('hand')])e.inert=on;
