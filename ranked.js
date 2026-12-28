@@ -30,7 +30,7 @@ function makeRanked(ui){
   function again(){if(R.on&&!R.ended)ui.banner('انقطع اتصالك، نحاول نرجّعك…');else ui.screen(R.finding?'find':'home','انقطع الاتصال بالسيرفر، نحاول مرة ثانية…');
     retry=setTimeout(()=>connect(quiet),Math.min(1500*++tries,8000))}
   function got(m){
-    if(m.k==='me'){tries=0;ui.banner('');Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,name:m.name,code:m.code,coins:+m.coins||0});save();ls.set('arba-acct','1');ui.coins();
+    if(m.k==='me'){tries=0;ui.banner('');Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,name:m.name,code:m.code,coins:+m.coins||0,shop:!!m.shop});save();ls.set('arba-acct','1');ui.coins();
       if(leaving&&m.playing)return push({k:'leave'});leaving=false;
       if(m.playing)return;                                     // the table follows
       if(R.on&&!R.ended){stopAll();ls.set('arba-ranked',null);return ui.left('انتهت الصكة وأنت غايب. نقاطك الحين '+m.pts+'.')}
@@ -41,6 +41,7 @@ function makeRanked(ui){
     else if(m.k==='friends'){R.pals=m;ui.pals()}
     else if(m.k==='pal')ui.pal(m);
     else if(m.k==='invite')ui.invite(m);
+    else if(m.k==='bought'||m.k==='gifted'){R.coins=+m.coins||0;ui.coins(m)}
     else if(m.k==='top'){R.board=m;if(R.goal==='top')ui.screen('top')}
     else if(m.k==='erased'){want=false;gone=true;drop();if(erased)erased()}
     else if(m.k==='wait'){R.waiting=m;if(R.finding)ui.screen('find')}

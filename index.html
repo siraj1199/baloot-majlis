@@ -129,6 +129,7 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 .wide{width:100%;margin-top:12px}.close{position:relative;--w:60px;aspect-ratio:1/1.05;margin:8px 0 12px}.close span{position:absolute;left:50%;top:50%;transform:translate(calc(-50% + var(--i)*38px),-50%) rotate(calc(var(--i)*8deg))}
 .way{background:none;color:var(--cream);padding:6px 0;font-size:15px;text-align:start}.way>span{display:flex;justify-content:space-between}.way>div{height:12px;border-radius:6px;background:#0005;margin-top:6px;overflow:hidden}.way>div>div{height:100%;min-width:12px;border-radius:6px;background:var(--gold)}
 .tp td:nth-child(2),.tp th:nth-child(2){text-align:start;overflow-wrap:anywhere}.tp small{display:block;font-size:13px;line-height:1.2}.tp td:first-child,.tp th:first-child{width:62px;text-align:center}.tp td b{display:inline-block;min-width:30px;font-weight:800;line-height:30px;border-radius:15px}.tp .m1{background:#ffb52e}.tp .m2{background:#cfd3da}.tp .m3{background:#dd9a63}.tme{background:#ffb52e33;font-weight:800}.fr{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #1d111318}h3+.fr{border:0}.fr span{flex:1;min-width:0;overflow-wrap:anywhere}.fr b{display:block;font-size:17px;line-height:1.25}.fr small{display:block;font-size:14px;line-height:1.3}.fr button{flex:none;min-height:44px;padding:6px 14px;font-size:16px}.fr i{flex:none;width:12px;height:12px;border-radius:50%;background:#1d111333}.fr .o1{background:#2f9e44}.fr .o2{background:var(--gold)}.addp{display:flex;gap:8px;align-items:flex-start}.addp .in{flex:1;min-width:0;text-transform:uppercase}.addp button{flex:none;height:48px;min-height:0;margin-top:4px}.foot i{position:absolute;top:-6px;left:-2px;min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:var(--ink);font:700 14px/23px Tajawal,sans-serif}
+.fr button svg,.giftb svg{width:20px;height:20px;display:inline-block;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.fr button{padding:6px 12px}.giftb svg{margin-inline-end:8px}.amts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.amts button{background:#1d11130f;color:var(--ink);font-size:19px;font-weight:800}.amts button[aria-pressed=true]{box-shadow:0 0 0 3px var(--red)}
 dialog .quiet{display:block;margin:10px auto 0;background:none;color:var(--red);font-size:15px}
 .foot{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.foot button{position:relative;display:flex;flex-direction:column;gap:2px;padding:7px 2px 5px;font-size:15px;line-height:1.2;align-items:center;justify-content:center;background:#0004;color:var(--cream)}.foot svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:600px){.four{min-height:236px}.one{padding:3px 14px}.one b{font-size:24px}.foot button{min-height:44px;padding:4px 8px;font-size:15px}.way{padding:2px 0;min-height:0}.hm header p{font-size:15px}.hm{gap:6px;padding-top:8px;padding-bottom:8px}.hm h2{font-size:44px}.you svg{width:82px;height:82px}.ace{padding:9px 12px}.ace b{margin-top:0;font-size:25px}.a2 i,.a3 i{margin-top:6px}.ace span{font-size:14px}}
@@ -409,7 +410,7 @@ dlg.addEventListener('close',()=>{if(stopList){stopList();stopList=null}
     else if((G.phase==='done'||G.phase==='over')&&!G.ok.includes(0))later(()=>{if(N.on&&['done','over'].includes(G.phase))showResult()},50);
     return}
   if(dk==='qaid'&&live())return showQaid();
-  if(dk==='rank'||dk==='pals')RG.close();
+  if(['rank','pals','gift'].includes(dk))RG.close();
   if(home){paused=false;return}
   if(paused){paused=false;next();return}
   if(G.phase==='done'||G.phase==='over')later(showResult,50)});
@@ -551,7 +552,7 @@ function shop(tab=shopTab,top=0){                              // everything is 
 ${tab==='scenes'?`<p>خلفية جلستك. إذا سويت جلسة، كل اللي فيها يشوفونها.</p><div class="goods">${list()}</div>${opt.scene?'<button class="alt wide" data-use="scene:">بدون خلفية</button>':''}`
 :tab==='backs'?`<p>ظهر ورقك، يشوفه اللي يلعبون معك.</p><div class="goods">${list()}</div>`
 :tab==='coins'?`<p><b>شراء العملات ما فتح للحين.</b> لين يفتح، كل الجلسات مجانية.</p><div class="goods">${PACKS.map(([n,sar],i)=>`<article class="it pack">${i===PACKS.length-1?'<em>الأوفر</em>':''}<div class="pile">${COIN.repeat(i+1)}</div><b>${num(n)}</b><small>عملة ذهبية</small><strong>${sar} ريال</strong><button disabled>قريب</button></article>`).join('')}</div>
-<h3>وش تسوي فيها؟</h3><table><tr><td>جلسة خاصة مع أصحابك</td><td>${COIN} ${num(ROOM_PRICE)}</td></tr><tr><td>خلفية أو ظهر ورق، 7 أيام</td><td>${COIN} من ${RENT}</td></tr><tr><td>جلسة عامة</td><td>${COIN} ${num(OPEN_PRICE)}</td></tr><tr><td>دخول جلسات غيرك، والجولة</td><td>مجاني</td></tr></table><p>العملات على اللي يسوي الجلسة بس، وأصحابه يدخلون مجاناً.</p>`
+<button class="wide alt giftb" data-r="p-open"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.gift}</svg>أهدِ صديق عملات</button><h3>وش تسوي فيها؟</h3><table><tr><td>جلسة خاصة مع أصحابك</td><td>${COIN} ${num(ROOM_PRICE)}</td></tr><tr><td>خلفية أو ظهر ورق، 7 أيام</td><td>${COIN} من ${RENT}</td></tr><tr><td>جلسة عامة</td><td>${COIN} ${num(OPEN_PRICE)}</td></tr><tr><td>دخول جلسات غيرك، والجولة</td><td>مجاني</td></tr></table><p>العملات على اللي يسوي الجلسة بس، وأصحابه يدخلون مجاناً.</p>`
 :`<section><h3>اشتراك أربع حراريف</h3><p>يفتح لك القطع والقيد والسوا في لعب التصنيف. الاشتراك بيفتح مع التصنيف.</p><button disabled>قريب</button></section>`}`,'shop');
   dlg.scrollTop=top;
 }
@@ -610,7 +611,7 @@ function left(msg){
 const FR=makeNet({show,lobby:r=>{ls.set('arba-in',r.code);if(dlg.open&&dk==='')return;lobby(r)},left,banner,hop(code){const name=cleanName(ls.get('arba-name'));N.leave();goRoom(()=>N.enter(code,name),oneRound)}});
 function banner(t){$('ban').textContent=t;$('ban').hidden=!t}
 // ---- ranked games: screens for ranked.js ----
-const RG=makeRanked({show,left,banner,screen:rankScreen,pals:()=>drawPals(),coins:()=>drawCoins(),pal:palNews,invite,enter(){localG=G;N=RG;paused=false;clearTimeout(timer)}});
+const RG=makeRanked({show,left,banner,screen:rankScreen,pals:()=>drawPals(),coins:m=>{drawCoins();if(m)m.k==='gifted'?gifted(m):giftDone(m)},pal:palNews,invite,enter(){localG=G;N=RG;paused=false;clearTimeout(timer)}});
 let N=FR,signing='';
 function rankScreen(s,msg=''){
   if(N.on||(!(['rank','pals'].includes(dk)&&dlg.open)&&!['find','sign','load'].includes(s)))return;
@@ -690,7 +691,7 @@ function drawPals(){
   if(!$('pl'))return;const P=RG.pals;if(!P)return $('pl').innerHTML='<p>لحظة…</p>';
   const row=(p,st,acts,on)=>`<div class="fr"><i class="o${on??0}"></i><span><b>${cleanName(p.name)}</b><small>${st}</small></span>${acts}</div>`,bt=(k,p,t,c='')=>`<button class="${c}" data-r="p-${k}" data-code="${palCode(p.code)}" aria-label="${t} ${cleanName(p.name)}">${t}</button>`,rk=p=>`${RANKS[rankOf_(+p.pts||0)][0]}، ${+p.pts||0} نقطة`;
   $('pl').innerHTML=`${P.ask.length?`<section><h3>يبون يضيفونك</h3>${P.ask.map(p=>row(p,rk(p),bt('yes',p,'قبول')+bt('nope',p,'رفض','alt'))).join('')}</section>`:''}
-<section><h3>أصحابك${P.list.length?` (${P.list.length})`:''}</h3>${P.list.length?[...P.list].sort((a,b)=>!!b.on-!!a.on).map(p=>row(p,`${['غير متصل','متصل الحين','في صكة تصنيف'][p.on]}<br>${rk(p)}`,bt('drop',p,'حذف','alt'),p.on)).join('')+'<button class="wide" data-r="new">سوّ جلسة وادعهم</button>':'<p>ما عندك أصحاب للحين. أرسل كودك لصاحبك، أو اكتب كوده فوق.</p>'}</section>
+<section><h3>أصحابك${P.list.length?` (${P.list.length})`:''}</h3>${P.list.length?[...P.list].sort((a,b)=>!!b.on-!!a.on).map(p=>row(p,`${['غير متصل','متصل الحين','في صكة تصنيف'][p.on]}<br>${rk(p)}`,`<button data-r="p-gift" data-code="${palCode(p.code)}" aria-label="أهدِ ${cleanName(p.name)} عملات"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.gift}</svg></button>`+bt('drop',p,'حذف','alt'),p.on)).join('')+'<button class="wide" data-r="new">سوّ جلسة وادعهم</button>':'<p>ما عندك أصحاب للحين. أرسل كودك لصاحبك، أو اكتب كوده فوق.</p>'}</section>
 ${P.sent.length?`<section><h3>ننتظر موافقتهم</h3>${P.sent.map(p=>row(p,'ما رد للحين',bt('unfriend',p,'إلغاء','alt'))).join('')}</section>`:''}`;
 }
 function lobbyPals(){                                           // in my room, before it starts: call friends who are online
@@ -704,8 +705,30 @@ function invite(m){
   paused=true;clearTimeout(timer);
   open(`<h2>${cleanName(m.name)} يدعوك تلعب</h2><p>عنده جلسة بلوت وينتظرك.</p><div class="row"><button data-r="p-go" data-room="${to}">ادخل الجلسة</button><button class="alt" data-r="p-no" data-code="${code}">مو الحين</button></div>`,'invite');
 }
+// ---- a gift of coins to a friend, out of my own balance ----
+let gift=null;
+function giftScreen(msg=''){
+  const {code,name,n}=gift;
+  open(`<h2>أهدِ ${name}</h2><p class="cost">رصيدك ${COIN} <b data-coins>${money()}</b></p>
+<div class="amts" role="group" aria-label="كم عملة">${GIFTS.map(x=>`<button data-r="p-amt" data-n="${x}" aria-pressed="${n===x}">${COIN} ${num(x)}</button>`).join('')}</div>
+<p>${RG.shop?`تنخصم من رصيدك وتروح لرصيده على طول، وما ترجع. الحد ${num(GIFT_DAY)} عملة في اليوم.`:'<b>الإهداء يفتح مع شراء العملات.</b>'}</p><p class="err" id="gm" role="status">${msg}</p>
+<div class="row"><button data-r="p-give" ${RG.shop&&n?'':'disabled'}>${!RG.shop?'قريب':n?`أهدِ ${num(n)} عملة`:'اختر كم عملة'}</button><button class="alt" data-r="p-open">رجوع</button></div>`,'gift');
+}
+function giftDone(m){
+  if(!gift||m.id!==gift.id||dk!=='gift')return;
+  if(m.r==='ok'||m.r==='again'){const t=`وصلت هديتك لـ ${gift.name}: ${num(gift.n)} عملة.`;gift=null;return open(`<h2>كفو!</h2><p>${t}</p><p class="cost">باقي في رصيدك ${COIN} <b>${money()}</b></p><button data-x="close">تمام</button>`,'gift')}
+  gift.id=crypto.randomUUID();giftScreen({poor:'رصيدك ما يكفي.',limit:`وصلت حد الإهداء اليوم (${num(GIFT_DAY)} عملة).`,none:'ما هو في قائمة أصحابك.'}[m.r]||'الإهداء ما فتح للحين.');
+}
+function gifted(m){                                             // never on top of a game or of something he is doing
+  if(N.on||dlg.open)return setTimeout(()=>gifted(m),3000);
+  paused=true;clearTimeout(timer);open(`<h2>جتك هدية!</h2><p><b>${cleanName(m.name)}</b> أهداك ${COIN} <b>${num(+m.n||0)}</b> عملة ذهبية.</p><p class="cost">رصيدك الحين ${COIN} <b>${money()}</b></p><button data-x="close">تسلم</button>`,'gift');
+}
 function palClick(k,b){
   const code=b.dataset.code;
+  if(k==='open')return openPals();
+  if(k==='gift'){const p=RG.pals.list.find(p=>palCode(p.code)===code);if(!p)return;gift={code,name:cleanName(p.name),n:0,id:crypto.randomUUID()};return giftScreen()}
+  if(k==='amt'){gift.n=+b.dataset.n;giftScreen();dlg.querySelector(`[data-n="${gift.n}"]`).focus({preventScroll:true});return}
+  if(k==='give'){if(!RG.linked()){$('gm').textContent='انقطع الاتصال، جرّب بعد شوي.';return}b.disabled=true;$('gm').textContent='لحظة…';return RG.pal('gift',gift.code,{id:gift.id,n:gift.n})}
   if(k==='share'){const url=location.origin+location.pathname+'#add-'+RG.code,ok=()=>{$('pm').textContent='انتسخ الرابط، الصقه لصاحبك.'};
     if(navigator.share)return navigator.share({title:'أربع حراريف',text:'ضفني في أربع حراريف، كودي '+RG.code,url}).catch(()=>{});
     return navigator.clipboard?.writeText(url).then(ok,()=>{$('pm').textContent=url})}
@@ -718,7 +741,7 @@ function palClick(k,b){
 }
 setInterval(()=>{if(dlg.open&&(dk==='pals'||dk==='lobby')&&!document.hidden&&RG.linked())RG.pal('friends')},8000);
 // ---- home screen ----
-const ICON={pals:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/>',shop:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-6h4v6"/>',
+const ICON={gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.500S10 2 12 7c2-5 5-4 5-2.500S15 7 12 7z"/>',pals:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/>',shop:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-6h4v6"/>',
   set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',share:'<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>'};
 const ME=face('#8e1b20','#fff',3,'#1d1113',0),begun=()=>G.phase!=='over'&&(G.hist.length>0||G.played.length>0||!asking()&&G.phase!=='redeal');
 function drawHome(){                                          // four aces, one for each thing to do, and you in the middle
