@@ -548,7 +548,7 @@ function shop(tab=shopTab,top=0){                              // everything is 
 ${tab==='scenes'?`<p>خلفية جلستك. إذا سويت جلسة، كل اللي فيها يشوفونها.</p><div class="goods">${list()}</div>${opt.scene?'<button class="alt wide" data-use="scene:">بدون خلفية</button>':''}`
 :tab==='backs'?`<p>ظهر ورقك، يشوفه اللي يلعبون معك.</p><div class="goods">${list()}</div>`
 :tab==='coins'?`<p><b>شراء العملات ما فتح للحين.</b> لين يفتح، كل الجلسات مجانية.</p><div class="goods">${PACKS.map(([n,sar],i)=>`<article class="it pack">${i===PACKS.length-1?'<em>الأوفر</em>':''}<div class="pile">${COIN.repeat(i+1)}</div><b>${num(n)}</b><small>عملة ذهبية</small><strong>${sar} ريال</strong><button disabled>قريب</button></article>`).join('')}</div>
-<h3>وش تسوي فيها؟</h3><table><tr><td>جلسة خاصة مع أصحابك</td><td>${COIN} ${num(ROOM_PRICE)}</td></tr><tr><td>خلفية أو ظهر ورق، 7 أيام</td><td>${COIN} من ${RENT}</td></tr><tr><td>جلسة عامة</td><td>${COIN} ${num(OPEN_PRICE)}</td></tr><tr><td>دخول جلسات غيرك، والجولة</td><td>مجاني</td></tr></table>`
+<h3>وش تسوي فيها؟</h3><table><tr><td>جلسة خاصة مع أصحابك</td><td>${COIN} ${num(ROOM_PRICE)}</td></tr><tr><td>خلفية أو ظهر ورق، 7 أيام</td><td>${COIN} من ${RENT}</td></tr><tr><td>جلسة عامة</td><td>${COIN} ${num(OPEN_PRICE)}</td></tr><tr><td>دخول جلسات غيرك، والجولة</td><td>مجاني</td></tr></table><p>العملات على اللي يسوي الجلسة بس، وأصحابه يدخلون مجاناً.</p>`
 :`<section><h3>اشتراك أربع حراريف</h3><p>يفتح لك القطع والقيد والسوا في لعب التصنيف. الاشتراك بيفتح مع التصنيف.</p><button disabled>قريب</button></section>`}`,'shop');
   dlg.scrollTop=top;
 }
@@ -560,7 +560,7 @@ function see(id,keep){                                              // a closer 
 const newRoom=()=>open(`<div class="bar"><h2>جلسة جديدة</h2><button data-r="rooms">رجوع</button></div><section><label for="nm" style="min-height:0">اسمك</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}">
 <fieldset class="kind"><legend>نوع الجلسة</legend>
 <label><input type="radio" name="kind" checked><b>خاصة</b><small>تدخلونها بالرابط أو الرمز بس</small><i>${COIN} ${num(ROOM_PRICE)}</i><small>مجانية لين يفتح الشراء</small></label>
-<label><input type="radio" name="kind" id="nopen"><b>عامة</b><small>تطلع في القائمة، وأي أحد يدخل أو يتفرج ويشوف أسماءكم</small><i>${COIN} ${num(OPEN_PRICE)}</i><small>مجانية لين يفتح الشراء</small></label></fieldset>
+<label><input type="radio" name="kind" id="nopen"><b>عامة</b><small>تطلع في القائمة، وأي أحد يدخل أو يتفرج ويشوف أسماءكم</small><i>${COIN} ${num(OPEN_PRICE)}</i><small>مجانية لين يفتح الشراء</small></label></fieldset><p>العملات على اللي يسوي الجلسة بس، وأصحابه يدخلون مجاناً.</p>
 <label class="sw"><span><b>جلسة القطع</b><small>قطع وقيد وسوا</small></span><input type="checkbox" role="switch" id="ncut" ${opt.cut?'checked':''}></label></section><div class="row"><button data-r="create">سوّ الجلسة</button></div>`,'newroom');
 const WHY={soon:'هذي الجلسة ما بدأت للحين، جرّب بعد شوي.',gone:'هذي الغرفة ما هي موجودة أو انقفلت.',full:'الغرفة مليانة، فيها أربعة.',load:'ما قدرنا نحمّل، تأكد من النت وجرّب مرة ثانية.'};
 async function goRoom(f,back=friends){
