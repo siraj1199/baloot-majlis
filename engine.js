@@ -215,10 +215,11 @@ function findFoul(g,by){
 // "Sawa": the leader claims every remaining trick. House rule: every card he holds must already be
 // the highest left in its suit (nobody holds a bigger one, his partner included, even if it would fall under another card first),
 // he himself must be able to take all the tricks against any legal defence,
-// and in hokum no opponent may still hold a trump, not even a smaller one that would fall.
+// and in hokum no opponent may still hold a trump, not even a smaller one that would fall,
+// unless the claimer has nothing but trumps, all bigger than what the others hold.
 function sawaOk(g,p=g.turn){
   const t=g.t,m=p&1,H=g.hands.map(h=>h.slice());
-  if(t>=0&&[1,3].some(i=>H[(p+i)%4].some(x=>(x>>3)===t)))return false;
+  if(t>=0&&H[p].some(c=>(c>>3)!==t)&&[1,3].some(i=>H[(p+i)%4].some(x=>(x>>3)===t)))return false;
   if(H[p].some(c=>[1,2,3].some(i=>H[(p+i)%4].some(x=>(x>>3)===(c>>3)&&ord(x,t)>ord(c,t)))))return false;
   const go=(turn,trick)=>{
     if(trick.length===4){const w=best(trick,t).p;return w===p&&(!H[w].length||go(w,[]))}
