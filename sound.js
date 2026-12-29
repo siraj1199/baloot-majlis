@@ -31,8 +31,8 @@ function soundsFor(a,b){
   return o;
 }
 // The calls, read aloud by the phone's own Arabic voice. Vowel marks help it say them the way players do.
-const SPOKEN={'بس':'بَسّ','ولا':'وَلا','صن':'صَنّ','حكم':'حُكُم','أشكل':'أَشْكَل','دبل':'دَبَلْ','ثري':'ثْري','فور':'فور','قهوة':'قَهْوَة','سرا':'سِرا','خمسين':'خَمْسين','مية':'مِيَّة','أربعمية':'أَرْبَعْ مِيَّة','بلوت':'بَلوت','إكه':'إِكَّه','سوا':'سَوا','قيد':'قَيْد'};
-const spokenText=s=>s.replace(/!/g,'').split(' و').map(w=>SPOKEN[w]||w).join(' وْ ');
+const SPOKEN={'بس':'بَسّ','ولا':'وَلا','صن':'صَنّ','حكم':'حُكُم','أشكل':'أَشْكَل','دبل':'دَبَلْ','ثري':'ثْري','فور':'فور','قهوة':'قَهْوَة','سرا':'سِرا','خمسين':'خَمْسين','مية':'مِيَّة','أربعمية':'أَرْبَعْ مِيَّة','بلوت':'بَلوت','إكه':'إِكَّه','سوا':'سَوا','قيد':'قَيْد','سبيت':'سْبيت','هاص':'هاصْ','شريا':'شِرِيَّا','ديمن':'دَيْمَنْ'};
+const spokenText=s=>s.replace(/!/g,'').split(' و').map(p=>p.split(' ').map(w=>SPOKEN[w]||w).join(' ')).join(' وْ ');
 const arabicVoice=()=>{const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));return v.find(x=>/^ar[-_](SA|001)/i.test(x.lang))||v[0]||null};
 const VOICE={base:1,each:true};                                // pitch, and whether every seat sounds different
 function speak(text,seat){                                     // false when this device has no Arabic voice

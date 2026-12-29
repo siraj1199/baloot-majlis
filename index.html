@@ -210,11 +210,13 @@ const ring=n=>{if(opt.snd&&opt.fx&&ac&&ac.state==='running'&&!document.hidden)tr
 for(const e of ['pointerup','touchend','click','keydown'])addEventListener(e,wake,true);
 function sounds(){
   const r=G.result,now={n:G.played.length,tr:G.trick.length,hand:G.hands[0].length,say:G.say.slice(),phase:G.phase,
+    suit:G.phase!=='bid'&&G.t>=0&&G.buyer!==null?G.t:-1,
     turn:G.turn===0&&['bid','dbl','play'].includes(G.phase),good:!!r&&(G.phase==='over'?G.score[0]>G.score[1]:r.out[0]>r.out[1])};
   let spoke=false;
   if(was&&opt.snd&&opt.voice&&!document.hidden){
     const q=now.phase!==was.phase&&r&&r.q&&was.say[r.q.by]!=='قيد!'&&['done','over'].includes(now.phase);
-    if(q)spoke=speak('قيد',r.q.by);else now.say.forEach((x,i)=>{if(x&&x!==was.say[i])spoke=speak(x,i)||spoke});
+    if(q)spoke=speak('قيد',r.q.by);else{const set=was.phase==='bid'&&now.suit>=0;                // hokum is settled: the buyer names the suit
+      now.say.forEach((x,i)=>{if(x&&x!==was.say[i]&&!(set&&i===G.buyer))spoke=speak(x,i)||spoke});if(set)spoke=speak('حكم '+SN[now.suit],G.buyer)||spoke}
   }
   soundsFor(was,now).forEach(n=>{if(n!=='say'||!spoke)ring(n)});was=now;
 }
@@ -434,7 +436,7 @@ function settings(top=0){
 <section><h3>ظهر ورقك</h3><p>يشوفه اللي يلعبون معك واللي يتفرجون.</p><div class="backs">${BACKS.filter(b=>!b.of).map(b=>`<button ${b.free?`data-set="back:${b.id}" aria-pressed="${opt.back===b.id}"`:`data-soon="${b.id}"`}>${backCard(b.id)}<b>${b.name}</b><small>${b.free?'مجاني':'قريب'}</small></button>`).join('')}</div></section>
 <section><h3>اللعب</h3>${sw('shade','تظليل الأوراق','تغمّق الورقة اللي ما تقدر تلعبها')}${sw('steps','رفع الأوراق حسب النوع','كل نوع بارتفاع عشان تفرّق بينهم')}${sw('mark','توضيح دورك','ترتفع أوراقك إذا وصلك الدور')}${sw('pre','تحديد الشراء مسبقًا','تختار بس أو صن أو حكم قبل ما يوصلك الدور')}${sw('sure','تأكيد السوا','يسألك قبل ما ينحسب السوا')}${sw('coach','المدرّب','ينبّهك إذا لعبت ورقة ضعيفة ضد الكمبيوتر')}${N.on?'':sw('cut','جلسة القطع','قطع وقيد وسوا، من التوزيعة الجاية')}</section>
 <section><h3>الدردشة</h3>${sw('chat','رسائل الجلسة','تكتب لأصحابك وتشوف رسايلهم وأنتم تلعبون')}</section>
-<section><h3>الصوت</h3>${sw('snd','كل الأصوات')}${sw('fx','المؤثرات','صوت الورق والتنبيهات')}${sw('voice','نطق الكلام','صن، حكم، بلوت…')}${sw('each','صوت مختلف لكل لاعب')}<h4>نبرة الصوت</h4>${pick('tone',TONES)}</section>
+<section><h3>الصوت</h3>${sw('snd','كل الأصوات')}${sw('fx','المؤثرات','صوت الورق والتنبيهات')}${sw('voice','نطق الكلام','صن، حكم هاص، بلوت…')}${sw('each','صوت مختلف لكل لاعب')}<h4>نبرة الصوت</h4>${pick('tone',TONES)}</section>
 <section><h3>حسابك</h3><div class="col"><button data-x="name">اسمك وبطاقتك</button><button data-x="rules">القوانين</button><button data-x="letter">راسلنا</button><button data-x="blocked">المحظورين</button><button data-x="terms">شروط الاستخدام</button><button data-x="privacy">الخصوصية</button>${RG.boss!==undefined&&!N.on?`<button data-x="cases">البلاغات (${RG.boss})</button>`:''}${N.on?'':'<button class="del" data-x="wipe">امسح بياناتي</button>'}</div></section>`,'set');
   dlg.scrollTop=top;
 }
@@ -963,7 +965,7 @@ function newsClick(k,b){
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
 // A phone may keep an old copy of the page, most of all when it is opened from its icon. If a newer one is out, load it, but only from
 // the quiet home screen. The scripts are fetched again first, so that the new page never runs with old ones.
-const VER='20261229020235';                                                // written by release.sh, together with version.txt
+const VER='20261229020423';                                                // written by release.sh, together with version.txt
 let freshing=false;
 async function freshen(){
   const idle=()=>home&&!dlg.open&&!N.on&&!RG.finding&&!document.hidden;if(freshing||!idle()||!/^https?:/.test(location.protocol))return;freshing=true;
