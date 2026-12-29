@@ -125,6 +125,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     else if(p.name!==name&&!this.where.has(uid))this.sql.exec('UPDATE players SET name=? WHERE uid=?',name,uid);
     if(!this.me(uid).code){let code;do code=this.newCode();while(this.byCode(code));
       this.sql.exec('UPDATE players SET code=? WHERE uid=?',code,uid)}
+    if(uid===this.boss)this.coins(uid,100000,'owner','owner:1');   // the owner's own coins, once: the ref is counted a single time
     const m=this.games.get(this.where.get(uid));
     this.send(uid,{k:'me',...this.me(uid),playing:!!m,shop:this.env.SHOP==='on',boss:uid===this.boss?this.waiting():undefined});if(!m)this.presents(uid);
     if(m){m.gone[m.uids.indexOf(uid)]=0;this.people(m);this.changed(m)}
