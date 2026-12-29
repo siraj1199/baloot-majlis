@@ -17,7 +17,7 @@ export default {
   tourKeep(t){this.sql.exec('INSERT INTO tours(code,data) VALUES(?,?) ON CONFLICT(code) DO UPDATE SET data=excluded.data',t.code,JSON.stringify(t))},
   tourSee(uid,t=this.tourOf(uid)){
     if(!this.socks.has(uid))return;if(!t)return this.send(uid,{k:'tour',t:null});
-    this.send(uid,{k:'tour',cups:this.me(uid).cups,t:{code:t.code,host:t.host===uid,teams:t.teams,pub:t.pub,on:t.on,me:t.seats.indexOf(uid),names:t.names,there:t.seats.map(u=>!!u&&this.socks.has(u)&&!t.out.includes(u)),
+    this.send(uid,{k:'tour',cups:this.me(uid).cups,t:{code:t.code,lg:!!t.lg,host:t.host===uid,teams:t.teams,pub:t.pub,on:t.on,me:t.seats.indexOf(uid),names:t.names,there:t.seats.map(u=>!!u&&this.socks.has(u)&&!t.out.includes(u)),
       rounds:t.rounds.map(R=>R.map(({a,b,w,s,g,at})=>({a,b,w,s,live:!!g,left:at&&!g&&w===null?Math.max(0,at-Date.now()):0})))}});
   },
   tourTell(t){this.tourKeep(t);for(const u of new Set(t.seats))if(u&&!t.out.includes(u))this.tourSee(u,t)},
@@ -54,7 +54,7 @@ export default {
     const order=E.shuffle(real),half=2**Math.ceil(Math.log2(order.length))/2;   // the draw; without enough teams some go through without playing
     t.on=true;t.rounds=[Array.from({length:half},(_,i)=>({a:order[i],b:order[half+i]??-1,w:null,s:[0,0],g:null,at:0}))];
     for(let n=half/2;n>=1;n/=2)t.rounds.push(Array.from({length:n},()=>({a:null,b:null,w:null,s:[0,0],g:null,at:0})));
-    t.seats.forEach(u=>u&&this.unline(u));this.tourNext(t,FIRST);
+    t.seats.forEach(u=>u&&this.unline(u));this.tourNext(t,t.lg?15000:FIRST);
   },
   tourNext(t,wait=NEXT){                                       // carry winners forward, and set a time for every match whose teams are known
     const here=x=>[2*x,2*x+1].some(s=>t.seats[s]&&!t.out.includes(t.seats[s]));
@@ -67,7 +67,8 @@ export default {
     const last=t.rounds.at(-1)[0];
     if(last.w===null)return this.tourTell(t);
     const cup=t.seats.filter(Boolean).length>=4;               // a cup counts only with four real players or more
-    if(cup)for(const u of [t.seats[2*last.w],t.seats[2*last.w+1]])if(u&&!t.out.includes(u))this.sql.exec('UPDATE players SET cups=cups+1 WHERE uid=?',u);
+    if(cup)for(const u of [t.seats[2*last.w],t.seats[2*last.w+1]])if(u&&!t.out.includes(u)){this.sql.exec('UPDATE players SET cups=cups+1 WHERE uid=?',u);if(!t.lg)this.diwNote(u,'cup')}
+    if(t.lg)this.leaguePay(t);
     this.tourTell(t);this.tourEnd(t);
   },
   tourPlay(t,r,i){

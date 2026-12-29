@@ -1,9 +1,7 @@
 // The public chat: one room for everybody with an account. Its messages are in the diwaniyas' table under the name '*',
 // so reporting, blocking and the owner's decisions work the same way for both.
-import {cleanTalk} from './diwaniya.js';
+import {cleanTalk,LINK} from './diwaniya.js';
 const KEEP=100,DAY=864e5,GAP=3000,HALL='*',ENOUGH=3;           // ENOUGH: this many different people report a message and it goes at once
-// links and phone numbers, also in Arabic digits: this is how strangers are cheated
-const LINK=/https?:|www\.|\b[a-z0-9-]+\.(?:com|net|org|sa|me|io|co|app|link|xyz|info|shop|store|site|online|ly|gg)\b|(?:[0-9٠-٩][\s.\-_]*){8,}/i;
 
 export default {
   hallInit(){

@@ -1,5 +1,6 @@
 // Card backs: everyone picks one and the others see it on his cards. Drawn in code, so there is nothing to download.
 // free: false = for sale later; until there are accounts and payment nobody can use it, and the room owner's phone refuses it.
+let EMBLEMS;                                                   // round badges for the diwaniyas, from the same drawings: name, size, drawing(colour, dark)
 const BACKS=(()=>{
   const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),star=(x,y,r,c)=>`<path d="M${x} ${y-r}l${r*.3} ${r*.7} ${r*.7} ${r*.3}-${r*.7} ${r*.3}-${r*.3} ${r*.7}-${r*.3}-${r*.7}-${r*.7}-${r*.3} ${r*.7}-${r*.3}z" fill="${c}"/>`;
   const tri=(y,a,b)=>rep(5,i=>`<path d="M${4+i*10.4} ${y}l5.2-9 5.2 9z" fill="${a}"/><path d="M${6.4+i*10.4} ${y}l2.8-4.800 2.800 4.800z" fill="${b}"/>`);
@@ -45,6 +46,12 @@ const BACKS=(()=>{
     +(t>1?`<rect x="3" y="3" width="54" height="79" rx="3" fill="none" stroke="${DEEP}" stroke-width="3"/><rect x="3" y="3" width="54" height="79" rx="3" fill="none" stroke="${GOLD}" stroke-width="2"/>`:'')
     +(t===2?[[7,7],[53,7],[7,78],[53,78]].map(([x,y])=>gem(x,y,g)).join(''):'')
     +(t===3?[[0,0,1,1],[60,0,-1,1],[0,85,1,-1],[60,85,-1,-1]].map(([x,y,p,q])=>`<g transform="translate(${x} ${y}) scale(${p} ${q})"><path d="M2 2h22q-3 7-9 5 2 6-4 6 1 7-9 11z" fill="${GOLD}" stroke="${DEEP}" stroke-width=".8"/><path d="M6 6q8-1 13-1M6 6q-1 7-1 12" stroke="${PALE}" stroke-width="1.200" fill="none"/></g>`).join('')+gem(8,8,g)+gem(52,8,g)+gem(8,77,g)+gem(52,77,g)+star(30,11,6.500,PALE)+star(30,75,6.500,PALE):'')}));
+  EMBLEMS={
+    swords:['سيفين',1,MOTIF.swords],falcon:['صقر',1.050,MOTIF.falcon],horse:['خيل',1,MOTIF.horse],lion:['أسد',.78,()=>LION],tiger:['نمر',.86,()=>TIGER],crown:['تاج',1.150,MOTIF.crown],
+    fire:['نار',.6,()=>FIRE],bolt:['برق',1.050,MOTIF.bolt],sun:['شمس',1.100,MOTIF.sun],
+    palm:['نخلة',1,(c,d)=>`<path d="M28.500 58q2-10 .8-18h2.400q1.400 9 .8 18z" fill="${c}"/>`+[-78,-42,0,42,78].map(a=>`<path d="M30 41q-6-7-1-17 7 9 1 17z" fill="${c}" stroke="${d}" stroke-width=".7" transform="rotate(${a} 30 41)"/>`).join('')+`<circle cx="26.500" cy="43" r="2" fill="#c9732b"/><circle cx="33.500" cy="43" r="2" fill="#c9732b"/>`],
+    dallah:['دلة',.82,(c,d)=>`<path d="M24 32q6-5 12 0l2 5q8 13 3 23H19q-5-10 3-23zM30 28v-6M27 22h6" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M38 42q10-3 14-13-9 1-16 6z" fill="${c}"/><path d="M21 41q-13-2-10 9 2 8 9 7" fill="none" stroke="${c}" stroke-width="3.500"/><path d="M20 50h20" stroke="${d}" stroke-width="2"/>`],
+    star:['نجمة',1.150,(c,d)=>star(30,42,17,c)+star(30,42,8,d)]};
   return [
     {id:'sadu',name:'سدو',free:true,bg:'#a3262c',art:tri(18,'#fff6e6','#1d1113')+tri(34,'#ffb52e','#8e1b20')+tri(50,'#fff6e6','#1d1113')+tri(66,'#ffb52e','#8e1b20')+tri(80,'#fff6e6','#1d1113')},
     {id:'sea',name:'بحر',free:true,bg:'#1f5a86',art:rep(9,i=>`<path d="M2 ${8+i*9}q7-7 14 0t14 0 14 0 14 0" fill="none" stroke="${i%2?'#bfe3f5':'#6fb3d9'}" stroke-width="2.500"/>`)},
@@ -70,6 +77,11 @@ const BACKS=(()=>{
     ...crest('royal-white','التاج','crown','#f1eee6','#a9a394','#ffffff','#7d1230','#ffd45e','#c81e4a'),
   ].map(b=>({...b,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 85"><rect width="60" height="85" fill="${b.bg}"/>${b.art}</svg>`}));
 })();
+const RIMS=[['#8e1b20','#4a0a0e'],['#1f5a86','#0c2b45'],['#1d5a3e','#0a2b1c'],['#232326','#050506'],['#5a2d82','#2a0f42'],['#b4631b','#5a2a08']];   // background, shade
+function emblem(id){                                           // 'falcon-2' is the falcon on the third background
+  let [k,n]=String(id||'').split('-');if(!Object.hasOwn(EMBLEMS,k))k='star';const [a,d]=RIMS[+n]||RIMS[0],[name,z,draw]=EMBLEMS[k],R=(r,f)=>`<circle cx="30" cy="42" r="${r}" fill="${f}"/>`;
+  return `<svg class="emb" viewBox="3 15 54 54" role="img" aria-label="${name}">${R(27,'#6d4510')}${R(26,'#e9b23a')}${R(23.5,'#ffe9a6')}${R(22.5,d)}${R(21.5,a)}<g transform="translate(${30-30*z*.92} ${42-42*z*.92}) scale(${z*.92})">${draw('#ffe9c2',d)}</g></svg>`;
+}
 const freeBack=id=>BACKS.some(b=>b.id===id&&b.free);
 const backCss=()=>BACKS.map(b=>`.b-${b.id}{background-image:url("data:image/svg+xml,${encodeURIComponent(b.svg)}")${b.tier===3?';border-color:#ffd566':''}}`).join('');
-if(typeof module!=='undefined')module.exports={BACKS,freeBack};
+if(typeof module!=='undefined')module.exports={BACKS,EMBLEMS,freeBack};

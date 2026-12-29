@@ -10,6 +10,7 @@ import Scenes from '../scenes.js';
 import Diwaniya from './diwaniya.js';
 import Hall from './hall.js';
 import Tours from './tours.js';
+import League from './league.js';
 import Guard from './guard.js';
 import News from './news.js';
 const {newTable,act,pending,view,turnLeft,kicked,restLeft}=Table,{WIN,LOSS,HALF,rankOf_,cleanName}=Ranks;
@@ -77,7 +78,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     this.sql.exec('CREATE TABLE IF NOT EXISTS gifts(id INTEGER PRIMARY KEY,uid TEXT,name TEXT,n INTEGER)');   // not told to the receiver yet
     this.sql.exec('CREATE TABLE IF NOT EXISTS owned(uid TEXT,item TEXT,until INTEGER,PRIMARY KEY(uid,item))');
     this.sql.exec('CREATE INDEX IF NOT EXISTS best ON players(pts DESC,wins DESC)');
-    this.diwInit();this.tourInit();this.guardInit();this.newsInit();this.hallInit();
+    this.diwInit();this.tourInit();this.guardInit();this.newsInit();this.hallInit();this.leagueInit();
     this.sql.exec('CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,data TEXT)');
     for(const r of this.sql.exec('SELECT data FROM games').toArray()){   // after a restart
       const m=JSON.parse(r.data);m.T.key=null;m.T.holdAt=Date.now();m.gone=[0,1,2,3].map(()=>Date.now());this.games.set(m.id,m);
@@ -148,6 +149,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     else if(a.k==='diw')this.diw(uid,a);
     else if(a.k==='hall')this.hall(uid,a);
     else if(a.k==='tour')this.tour(uid,a);
+    else if(a.k==='league')this.league(uid,a);
     else if(['add','yes','nope','unfriend','ask','no'].includes(a.k)&&typeof a.code==='string')this.pal(uid,a);
     else if(a.k==='news')this.announce(uid,a);
     else if(a.k==='block'||a.k==='unblock')this.block(uid,a);
@@ -257,7 +259,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     const uid=c.uid,now=this.games.get(this.where.get(uid));this.unline(uid);
     if(now)this.quit(now,now.uids.indexOf(uid));
     for(const m of [...this.games.values()]){const s=m.uids.indexOf(uid);if(s<0)continue;m.uids[s]=null;m.names[s]='لاعب';this.changed(m)}
-    this.guardErase(uid);this.tourErase(uid);this.diwLeave(uid);this.sql.exec('DELETE FROM talk WHERE uid=?',uid);this.hallIn.delete(uid);
+    this.guardErase(uid);this.tourErase(uid);this.leagueErase(uid);this.sql.exec('DELETE FROM dnews WHERE uid=?',uid);this.diwLeave(uid);this.sql.exec('DELETE FROM talk WHERE uid=?',uid);this.hallIn.delete(uid);
     for(const t of ['coins','owned','gifts'])this.sql.exec(`DELETE FROM ${t} WHERE uid=?`,uid);
     this.sql.exec('DELETE FROM friends WHERE a=? OR b=?',uid,uid);this.sql.exec('DELETE FROM players WHERE uid=?',uid);
     this.hallAll();this.send(uid,{k:'erased'});this.drop(c,1000,'erased');
@@ -310,4 +312,4 @@ export class Majlis extends DurableObject{                     // coins are adde
     m.uids.forEach(u=>{if(this.where.get(u)===m.id)this.where.delete(u)});if(m.tour)this.tourDone(m);
   }
 }
-Object.assign(Majlis.prototype,Diwaniya,Hall,Tours,Guard,News);
+Object.assign(Majlis.prototype,Diwaniya,Hall,Tours,League,Guard,News);

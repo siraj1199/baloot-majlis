@@ -36,6 +36,7 @@ export default {
     const why=WHY.includes(a.why)?a.why:'other';let r=null;
     if(a.kind==='talk'&&Number.isInteger(a.id)){const m=this.talker(uid,a.id);if(m)r={who:m.uid,name:m.name,text:m.text,ref:a.id}}
     else if(a.kind==='player'&&typeof a.code==='string'){const p=this.byCode(a.code);if(p)r={who:p.uid,name:p.name,text:''}}
+    else if(a.kind==='diw'&&typeof a.code==='string'){const d=this.sql.exec('SELECT name,owner,about,rules FROM diws WHERE code=?',a.code).toArray()[0];if(d)r={who:d.owner,name:d.name,text:[d.about,d.rules].filter(Boolean).join(' / ')}}
     else if(a.kind==='room'){                                  // the room is not on this server: this is only what the reporter's phone says
       const p=typeof a.uid==='string'?this.me(a.uid):null;r={who:p?a.uid:null,name:cleanName(a.name,12),text:tidy(a.text,100)}}
     else if(a.kind==='letter'){const text=tidy(a.text,600);if(text.length>2)r={who:null,name:tidy(a.mail,80),text}}
@@ -58,6 +59,7 @@ export default {
       const r=Number.isInteger(a.id)?this.sql.exec('SELECT * FROM reports WHERE id=?',a.id).toArray()[0]:null;
       if(a.do==='unban'&&typeof a.code==='string')this.sql.exec('UPDATE players SET ban=0,mute=0 WHERE code=?',a.code);
       if(r){
+        if(r.kind==='diw'&&a.do!=='skip'){const d=this.diwOf(r.who);if(d&&d.owner===r.who)this.diwWipe(d)}
         if(r.ref&&a.do!=='skip'){const m=this.sql.exec('SELECT diw FROM talk WHERE id=? AND uid=?',r.ref,r.who).toArray()[0];
           if(m){this.sql.exec('DELETE FROM talk WHERE id=?',r.ref);if(m.diw==='*')this.hallGone(r.ref);else for(const p of this.diwIn(m.diw))this.send(p.uid,{k:'dtalk',gone:r.ref})}}
         const sure=r.who&&r.who!==uid;
