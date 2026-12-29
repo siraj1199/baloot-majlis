@@ -457,7 +457,7 @@ function rules(){open(`<h2>كيف تلعب</h2>
 <h3>ترتيب الأوراق</h3><p>في الصن: A ثم 10، K، Q، J، 9، 8، 7.<br>في الحكم: J ثم 9، A، 10، K، Q، 8، 7.</p>
 <h3>اللعب</h3><p>لازم تلعب من نفس النوع. إذا ما عندك في الحكم واللمة مع الخصم، لازم تقطع بحكم أكبر إن وُجد. وإذا انلعب الحكم لازم تكبّر إذا تقدر.</p>
 <h3>المشاريع</h3><p>لازم تختار مشروعك قبل ما تلعب أول ورقة، وإذا نسيته راح عليك. والبلوت تضغط زره قبل ما تلعب الثانية من K و Q الحكم.<br>المشروع ينذكر في اللمة الأولى، وفي اللمة الثانية تنفرد أوراق الفريق صاحب المشروع الأقوى قدام الكل.<br>في الحكم، اللي يفتح بأكبر ورقة باقية من نوع غير الحكم (وما هي A) يضغط زر "إكه" قبل ما يلعبها، عشان خويه ما يقطعها.<br>سرا 3 متتالية، خمسين 4، مية 5 أو أربع متشابهة من 10 وفوق، وأربعمية أربع A في الصن. البلوت: K و Q الحكم في يد وحدة.</p>
-<h3>القطع والقيد والسوا</h3><p>في جلسة القطع تقدر تلعب أي ورقة، والخصم يقدر يقطع عليك. اضغط "قيد" وتنكشف لك أوراق الكل بدون تراجع، ثم حدد الورقة والمخالفة بالضبط: ${Object.values(FOULS).join('، ')}. القيد الصحيح ياخذ التوزيعة كاملة، والغلط يخسّرها.<br>السوا: إذا الدور لك تفتح وباقي ${SAWA_MAX} أوراق أو أقل، تقول كل الباقي لنا. لازم كل ورقة في يدك تكون الأكبر في نوعها، وتاكل بنفسها. فلو مع أي لاعب ورقة أكبر من وحدة منها، حتى خويك، فالسوا غلط ولو كانت بتطيح. إذا كان غلط وقيّدك الخصم تخسر، وإذا سكت يمشي.</p>
+<h3>القطع والقيد والسوا</h3><p>في جلسة القطع تقدر تلعب أي ورقة، والخصم يقدر يقطع عليك. اضغط "قيد" وتنكشف لك أوراق الكل بدون تراجع، ثم حدد الورقة والمخالفة بالضبط: ${Object.values(FOULS).join('، ')}. القيد الصحيح ياخذ التوزيعة كاملة، والغلط يخسّرها.<br>السوا: إذا الدور لك تفتح وباقي ${SAWA_MAX} أوراق أو أقل، تقول كل الباقي لنا. لازم كل ورقة في يدك تكون الأكبر في نوعها، وتاكل بنفسها. فلو مع أي لاعب ورقة أكبر من وحدة منها، حتى خويك، فالسوا غلط ولو كانت بتطيح. وفي الحكم، إذا باقي مع الخصم أي ورقة حكم، حتى لو صغيرة، فالسوا غلط. إذا كان غلط وقيّدك الخصم تخسر، وإذا سكت يمشي.</p>
 <h3>الحساب</h3><p>الصن 26 نقطة والحكم 16. إذا جاب المشتري أقل من خصمه راحت كلها للخصم. الكبوت 44 في الصن و25 في الحكم.</p>
 <button data-x="close">تمام</button>`)}
 function fresh(){G=newGame();delete grades.me;ls.set('arba-grade',JSON.stringify(grades));G.cut=!!opt.cut;G.manual=true;paused=false;tip=null;note='';seen=-1;if(home)return next();vsOf='';draw();versus('me',()=>{if(!home&&!N.on)next()})}
@@ -965,7 +965,7 @@ function newsClick(k,b){
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
 // A phone may keep an old copy of the page, most of all when it is opened from its icon. If a newer one is out, load it, but only from
 // the quiet home screen. The scripts are fetched again first, so that the new page never runs with old ones.
-const VER='20261229020423';                                                // written by release.sh, together with version.txt
+const VER='20261229021529';                                                // written by release.sh, together with version.txt
 let freshing=false;
 async function freshen(){
   const idle=()=>home&&!dlg.open&&!N.on&&!RG.finding&&!document.hidden;if(freshing||!idle()||!/^https?:/.test(location.protocol))return;freshing=true;

@@ -49,7 +49,8 @@ A(E.sayBaloot({t:0,baloot:0,hands:[[5,9]]}));A(!E.sayBaloot({t:0,baloot:0,hands:
  A(!sw(0,[[7,8],[2,5],[16,17],[24,25]]));A(!sw(0,[[8,9],[2,5],[7,17],[24,25]]));   // 9+Q of trump against the lone ace: wrong
  A(sw(0,[[8,9],[2,5],[16,17],[24,25]]));A(!sw(0,[[8,9],[2,5],[16,17],[24,7]]));    // right once the ace is gone; wrong while the partner holds it
  A(!sw(0,[[8,9],[4,15],[17,18],[1,2]]));                                          // the partner has only trumps left and must take a trick himself
- A(sw(0,[[1,16],[4,15],[17,18],[24,25]]));                                         // J of trump draws the last small trump, then the ace
+ A(!sw(0,[[1,16],[4,15],[17,18],[24,25]]));                                        // house rule: an opponent still holds a trump, though it would fall
+ A(sw(0,[[17,16],[4,15],[18,19],[1,25]]));                                         // no trump with the opponents; the partner's small one does not matter
  A(!sw(0,[[0,1],[4,15],[17,18],[24,25]]));                                         // two small trumps out: the ace gets ruffed
  A(!sw(-1,[[11,16],[15,14],[17,18],[24,25]]));A(sw(-1,[[8,16],[15,14],[17,18],[24,25]]))}  // sun: A+K against the 10
 if(process.argv[2]==='cut'){let hands=0,f=0,caught=0,wrong=0,sawa=0,ok=0,slow=0;const t0=Date.now();
