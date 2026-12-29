@@ -24,11 +24,11 @@ export default {
       if(this.sql.exec('SELECT COUNT(*) n FROM blocks WHERE a=?',uid).one().n>=200)return;
       this.sql.exec('INSERT OR IGNORE INTO blocks(a,b) VALUES(?,?)',uid,him.uid);
       this.sql.exec('DELETE FROM friends WHERE (a=? AND b=?) OR (a=? AND b=?)',uid,him.uid,him.uid,uid);this.pals(him.uid)}
-    this.pals(uid);this.diwSee(uid);
+    this.pals(uid);this.diwSee(uid);if(this.hallIn.has(uid))this.hallSee(uid);
   },
-  talker(uid,id){                                              // who wrote this message, if it is in my own diwaniya
-    const d=this.diwOf(uid);if(!d||d.st!==1)return null;
-    return this.sql.exec('SELECT t.uid,t.text,p.name FROM talk t JOIN players p ON p.uid=t.uid WHERE t.id=? AND t.diw=?',id,d.code).toArray()[0]||null},
+  talker(uid,id){                                              // who wrote this message, if it is in my own diwaniya or in the public chat
+    if(!this.me(uid))return null;const d=this.diwOf(uid);
+    return this.sql.exec("SELECT t.uid,t.text,p.name FROM talk t JOIN players p ON p.uid=t.uid WHERE t.id=? AND t.diw IN ('*',?)",id,d&&d.st===1?d.code:'*').toArray()[0]||null},
 
   report(uid,ip,a){                                            // called by the worker after checking who is asking. Returns 'ok','slow' or 'bad'
     const t=Date.now();if(this.told.size>5000)this.told.clear();
@@ -43,6 +43,7 @@ export default {
     this.sql.exec('DELETE FROM reports WHERE at<?',t-KEEP);
     if(this.sql.exec('SELECT 1 FROM reports WHERE by=? AND kind=? AND who IS ? AND text=?',uid,a.kind,r.who,r.text).toArray().length)return 'ok';
     this.sql.exec('INSERT INTO reports(by,who,kind,why,name,text,ref,at) VALUES(?,?,?,?,?,?,?,?)',uid,r.who,a.kind,why,r.name,r.text,r.ref??null,t);
+    if(r.ref)this.hallTold(r.ref);
     this.sql.exec('DELETE FROM reports WHERE id<=(SELECT id FROM reports ORDER BY id DESC LIMIT 1 OFFSET 1000)');
     if(this.boss)this.send(this.boss,{k:'boss',n:this.waiting()});
     return 'ok';
@@ -58,7 +59,7 @@ export default {
       if(a.do==='unban'&&typeof a.code==='string')this.sql.exec('UPDATE players SET ban=0,mute=0 WHERE code=?',a.code);
       if(r){
         if(r.ref&&a.do!=='skip'){const m=this.sql.exec('SELECT diw FROM talk WHERE id=? AND uid=?',r.ref,r.who).toArray()[0];
-          if(m){this.sql.exec('DELETE FROM talk WHERE id=?',r.ref);for(const p of this.diwIn(m.diw))this.send(p.uid,{k:'dtalk',gone:r.ref})}}
+          if(m){this.sql.exec('DELETE FROM talk WHERE id=?',r.ref);if(m.diw==='*')this.hallGone(r.ref);else for(const p of this.diwIn(m.diw))this.send(p.uid,{k:'dtalk',gone:r.ref})}}
         const sure=r.who&&r.who!==uid;
         if(a.do==='mute'&&sure)this.sql.exec('UPDATE players SET mute=? WHERE uid=?',Date.now()+MUTE,r.who);
         if(a.do==='ban'&&sure){this.ban(r.who);this.sql.exec('DELETE FROM reports WHERE who=?',r.who)}
@@ -70,7 +71,7 @@ export default {
     this.sql.exec('UPDATE players SET ban=1 WHERE uid=?',uid);
     const m=this.games.get(this.where.get(uid));if(m)this.quit(m,m.uids.indexOf(uid));
     this.unline(uid);this.tourLeave(uid);
-    const d=this.diwOf(uid);this.diwLeave(uid);this.sql.exec('DELETE FROM talk WHERE uid=?',uid);if(d&&d.st===1)this.diwAll(d.code,true);
+    const d=this.diwOf(uid);this.diwLeave(uid);this.sql.exec('DELETE FROM talk WHERE uid=?',uid);this.hallIn.delete(uid);this.hallAll();if(d&&d.st===1)this.diwAll(d.code,true);
     const c=this.socks.get(uid);if(c)this.drop(c,4007,'banned');
   },
   guardErase(uid){

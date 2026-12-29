@@ -1,9 +1,10 @@
 // One online table, run on the room owner's phone. No DOM and no network here, so it can be tested in Node.
 // T = {g: the real game, occ: seat taken by a person, hum: that person is connected, host: owner's seat, cut,
-//      out: put out for not playing; the computer plays there and the seat stays his}
+//      out: put out for not playing; the computer plays there and the seat stays his,
+//      secs: time for each turn, 0 = no limit, rest: until when a silent person's seat waits for him, intro: extra ms for the very first turn}
 if(typeof module!=='undefined')Object.assign(globalThis,require('./engine.js'));
 
-function newTable(occ,host,cut){const T={g:newGame(),occ:occ.slice(),hum:occ.slice(),host,cut,miss:[0,0,0,0],out:[false,false,false,false]};setHand(T);return T}
+function newTable(occ,host,cut,secs=10){const T={secs,rest:[0,0,0,0],g:newGame(),occ:occ.slice(),hum:occ.slice(),host,cut,miss:[0,0,0,0],out:[false,false,false,false]};setHand(T);return T}
 function setHand(T){Object.assign(T.g,{cut:T.cut,manual:T.occ.slice(),ok:[],hold:null})}
 function nextHand(T){deal(T.g);setHand(T)}
 const isLast=g=>g.cut&&g.phase==='trick'&&!g.hands[0].length;
@@ -41,6 +42,7 @@ function spectate(g){
 function act(T,s,a){
   const g=T.g,ph=g.phase,my=g.turn===s,foe=p=>((p^s)&1)===1,live=['play','trick','sawa'].includes(ph);
   if(!a||typeof a!=='object')return false;
+  if(a.k==='here'){T.miss[s]=0;rests(T)[s]=0;return true}        // back at the table after his time ran out
   if(g.hold!==null&&!(g.hold===s&&a.k==='qaid'))return false;
   let done=false;
   if(a.k==='bid'&&my&&(ph==='bid'||ph==='dbl')){
@@ -55,7 +57,7 @@ function act(T,s,a){
   else if(a.k==='hold'&&a.on&&g.cut&&live&&allTricks(g).some(R=>R.some(x=>foe(x.p)))){g.hold=s;T.holdAt=Date.now();g.say[s]='قيد!';done=true}   // shows him every card, so there is no way back
   else if(a.k==='qaid'&&g.hold===s&&Object.hasOwn(FOULS,a.type)&&foe(a.p)&&allTricks(g)[a.i]?.some(x=>x.p===a.p)){g.hold=null;qaid(g,s,{i:a.i,p:a.p,type:a.type});done=true}
   if(g.phase!==ph)g.ok=[];
-  if(done&&(a.k==='bid'||a.k==='play'))T.miss[s]=0;
+  if(done&&(a.k==='bid'||a.k==='play'))T.miss[s]=rests(T)[s]=0;
   return done;
 }
 
@@ -71,23 +73,31 @@ function botMove(T){
   if(!T.occ[p]&&canSawa(g)&&(sawaOk(g)?Math.random()<.7:botTeam(T,p)&&Math.random()<.05))return claim(g);
   const x=g.cut&&botTeam(T,p)?cheat(g):null;play(g,x===null?rate(g)[0].c:x);
 }
-// Each turn has a fixed end; other people's messages do not extend it. 10 seconds, plus one for the network.
+// Each turn has a fixed end; other people's messages do not extend it. The seconds of the table, plus one for the network.
 const HOLD=60000;                                              // to name the violation after calling a challenge
-const TURN=11000,MISSES=3;
+const MISSES=3,BACK=60000,LOST=30000;                          // LOST: the turn of someone who is not connected, where there is no limit
+const rests=T=>T.rest=T.rest||[0,0,0,0],limited=T=>T.secs!==0||!T.hum[T.g.turn];
 function turnLeft(T){                                          // ms left for the person whose turn it is, 0 when nobody is on the clock
   const g=T.g,p=g.turn;T.miss=T.miss||[0,0,0,0];
-  if(g.hold!==null||!['bid','dbl','play'].includes(g.phase)||!T.occ[p])return 0;
+  if(g.hold!==null||!['bid','dbl','play'].includes(g.phase)||!T.occ[p]||rests(T)[p]||!limited(T))return 0;
   const key=[g.phase,g.round,g.cnt,g.mult,p,g.played.length,g.score].join('|');
-  if(T.key!==key){T.key=key;T.at=Date.now()}
-  return Math.max(1,T.at+TURN-Date.now());
+  if(T.key!==key){T.key=key;T.at=Date.now()+(T.intro||0);T.intro=0}
+  return Math.max(1,T.at+(T.secs===0?LOST:(T.secs||10)*1000+1000)-Date.now());
 }
-const kicked=T=>[0,1,2,3].filter(p=>T.occ[p]&&T.miss[p]>=MISSES);   // the computer played for them three turns in a row
-// What should happen by itself next: {ms, run}, or null to wait for a person.
+const ended=T=>T.g.phase==='over'||(T.one&&T.g.phase==='done');
+// The computer played for him three turns in a row: from then on it plays at once, and his seat waits a minute for him to press "back".
+const restLeft=(T,p)=>T.occ[p]&&rests(T)[p]&&!ended(T)?Math.max(1,T.rest[p]-Date.now()):0;
+const kicked=T=>[0,1,2,3].filter(p=>T.occ[p]&&rests(T)[p]&&Date.now()>=T.rest[p]);   // he did not
 function pending(T){
-  const g=T.g,all=f=>[0,1,2,3].every(p=>!T.hum[p]||!f(p)||g.ok.includes(p)),any=()=>true;
+  const p=nextStep(T),r=Math.min(...[0,1,2,3].map(s=>restLeft(T,s)||Infinity));
+  return r<(p?p.ms:Infinity)?{ms:r,run(){}}:p;
+}
+// What should happen by itself next: {ms, run}, or null to wait for a person.
+function nextStep(T){
+  const g=T.g,all=f=>[0,1,2,3].every(p=>!T.hum[p]||rests(T)[p]||!f(p)||g.ok.includes(p)),any=()=>true;
   const wrap=(ms,f)=>({ms,run(){const ph=g.phase;f();if(T.g===g&&g.phase!==ph)g.ok=[]}});
   if(g.hold!==null)return wrap(Math.max(0,(T.holdAt||Date.now())+HOLD-Date.now()),()=>{const s=g.hold;g.hold=null;giveUp(g,s)});
-  if(g.phase==='over'||(T.one&&g.phase==='done'))return null;   // a single round ends here
+  if(ended(T))return null;   // a single round ends here
   if(g.phase==='redeal')return wrap(1500,()=>nextHand(T));
   if(g.phase==='done')return wrap(all(any)?200:30000,()=>nextHand(T));
   if(g.cut&&(g.phase==='play'||g.phase==='trick')){
@@ -101,6 +111,7 @@ function pending(T){
     return wrap(all(foe)?([0,1,2,3].some(p=>foe(p)&&T.hum[p])?1500:4000):25000,()=>answerSawa(g,null));
   }
   const p=g.turn,left=turnLeft(T);
-  return left?wrap(left,()=>{T.miss[p]++;botMove(T)}):wrap(800,()=>botMove(T));
+  if(!left&&T.occ[p]&&!T.rest[p])return null;                  // no limit here, and he is connected: wait for him
+  return left?wrap(left,()=>{if(++T.miss[p]>=MISSES)T.rest[p]=Date.now()+BACK;botMove(T)}):wrap(800+(T.intro||0),()=>{T.intro=0;botMove(T)});
 }
-if(typeof module!=='undefined')module.exports={spectate,turnLeft,kicked,newTable,nextHand,view,act,pending,isLast};
+if(typeof module!=='undefined')module.exports={restLeft,spectate,turnLeft,kicked,newTable,nextHand,view,act,pending,isLast};

@@ -16,22 +16,26 @@ const fbUser=async()=>{const a=await fbAuth();return new Promise(r=>{const off=a
 
 const cleanTalk=t=>typeof t==='string'?decent(t.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,100)):'';
 const QUICK=['كفو 👏','يا سلام عليك','العب يا رجال','حظكم اليوم','معليش يا خوي','لحظة بس','😂😂','🔥'];   // in public rooms only these can be sent
+// What the maker of a session chose: its name, the seconds for a turn (0 = no limit) and the lowest rank that may join. Kept in the
+// room's "watch" text until the game starts, and inside the onlookers' view afterwards. The rank is what the joining phone says about itself.
+const SPEEDS=[5,10,30,0],tidySet=x=>({t:cleanName(x&&typeof x.t==='string'?x.t:'',18),s:x&&SPEEDS.includes(x.s)?x.s:10,r:x&&Number.isInteger(x.r)&&x.r>0&&x.r<RANKS.length?x.r:0});
 function makeNet(ui){
-  const N={on:false,code:null,seat:-1,host:false,started:false,watching:false,open:false,one:false,back:'sadu',scene:''};
+  const N={set:tidySet(),on:false,code:null,seat:-1,host:false,started:false,watching:false,open:false,one:false,back:'sadu',scene:''};
   let db,uid,room,meta=null,seats={},here={},T=null,acks={},gone={},timer=0,graceTimer=0,tick=0,claiming=false,saves=false,beatAt=0,goneAt=0,tickAt=0,beats=0,hostOffs=[],adKey='',adAt=0,adHook=false,backAt=0,since=0,lookAt=0,longSaid=false,absent={},sent=0,sentAt=0,lastView=null,offs=[],online=true;
   async function connect(){
     const a=await fbAuth(),u=await fbUser()||(await a.signInAnonymously()).user;
     uid=u.uid;db=firebase.database();
   }
   const listen=(ref,ev,f)=>{ref.on(ev,f,()=>{});offs.push(()=>ref.off(ev,f))};
-  const KICKED='خرجت من الغرفة لأن الكمبيوتر لعب بدالك 3 مرات ورا بعض. تقدر ترجع من رابط الغرفة.';
+  const KICKED='خرجت من الغرفة لأن وقتك خلص 3 مرات وما رجعت خلال دقيقة. تقدر ترجع من رابط الغرفة.';
   const others=()=>[0,1,2,3].some(s=>seats[s]&&seats[s].uid!==uid&&!(T&&T.out[s]));
   const seatOf=u=>[0,1,2,3].find(s=>seats[s]&&seats[s].uid===u)??-1;
 
-  async function create(name,cut,open=false,one=false){
+  async function create(name,cut,open=false,one=false,set=null){
     await connect();
     const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',code=[...crypto.getRandomValues(new Uint8Array(5))].map(x=>A[x%32]).join('');
     await db.ref(`rooms/${code}/meta`).set({host:uid,at:firebase.database.ServerValue.TIMESTAMP,cut:!!cut,on:false,...(open?{open:true}:{})});
+    if(set)await db.ref(`rooms/${code}/watch`).set(JSON.stringify({set:tidySet(set)}));
     if(one)ls.set('arba-one',code);
     await enter(code,name);
   }
@@ -40,7 +44,9 @@ function makeNet(ui){
     room=db.ref('rooms/'+code);
     const m=(await room.child('meta').get()).val();if(!m)throw new Error('gone');
     meta=m;seats=(await room.child('seats').get()).val()||{};N.host=m.host===uid;
+    try{N.set=tidySet(JSON.parse((await room.child('watch').get()).val()).set)}catch{N.set=tidySet()}
     if(seatOf(uid)<0){
+      if(m.open&&!N.host&&ui.rank()<N.set.r){const e=new Error('rank');e.r=N.set.r;throw e}
       let ok=false;
       for(const s of N.host?[0]:[2,1,3,0]){if(seats[s])continue;
         try{await room.child('seats/'+s).set({uid,name});ok=true;break}catch{}}
@@ -51,7 +57,7 @@ function makeNet(ui){
     since=Date.now();longSaid=false;absent={};N.on=true;N.code=code;lastView=null;sent=0;history.replaceState(null,'','#r-'+code);
     if(!N.host)ls.set('arba-room',null);
     else{
-      try{const s=JSON.parse(ls.get('arba-room'));if(s&&s.code===code&&s.T){T=s.T;T.out=T.out||[];T.key=null;T.holdAt=Date.now();acks=s.acks||{}}}catch{}
+      try{const s=JSON.parse(ls.get('arba-room'));if(s&&s.code===code&&s.T){T=wake(s.T);acks=s.acks||{}}}catch{}
       if(!T&&m.on)await load();
       if(!T&&m.on)await room.child('meta/on').set(false);
     }
@@ -72,14 +78,15 @@ function makeNet(ui){
   function advertise(){                                        // owner: keep my room's line in the list fresh
     if(!meta.open)return;
     if(N.one&&T&&['done','over'].includes(T.g.phase)){if(adKey!=='end'){adKey='end';db.ref('list/'+N.code).remove().catch(()=>{})}return}   // the round is finished
-    const i=JSON.stringify({...(N.one?{o:1}:{}),c:!!meta.cut,on:!!(meta.on&&T),s:T?T.g.score:[0,0],n:[0,1,2,3].map(s=>seats[s]?cleanName(seats[s].name):0)}),now=Date.now();
+    const i=JSON.stringify({...(N.one?{o:1}:{}),c:!!meta.cut,...(N.set.t?{t:N.set.t}:{}),v:N.set.s,...(N.set.r?{r:N.set.r}:{}),on:!!(meta.on&&T),s:T?T.g.score:[0,0],n:[0,1,2,3].map(s=>seats[s]?cleanName(seats[s].name):0)}),now=Date.now();
     if(i===adKey&&now-adAt<15000)return;
     const ref=db.ref('list/'+N.code);if(!adHook){adHook=true;ref.onDisconnect().remove()}
     adKey=i;adAt=now;ref.set({i,at:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{adKey=''});
   }
   function parse(code,x){                                      // one line of the list, or null when it is damaged
     try{const d=JSON.parse(x.i);if(!/^[A-Z2-9]{5}$/.test(code)||!Array.isArray(d.n)||d.n.length!==4)return null;
-      return {code,one:!!d.o,cut:!!d.c,on:!!d.on,score:[0,1].map(k=>Number(d.s&&d.s[k])||0),names:d.n.map(n=>n?cleanName(n)||'لاعب':''),at:x.at}}catch{return null}
+      const o=tidySet({t:d.t,s:d.v,r:d.r});
+      return {code,title:o.t,secs:o.s,rank:o.r,one:!!d.o,cut:!!d.c,on:!!d.on,score:[0,1].map(k=>Number(d.s&&d.s[k])||0),names:d.n.map(n=>n?cleanName(n)||'لاعب':''),at:x.at}}catch{return null}
   }
   // ---- a single round with whoever else is looking for one ----
   const count=r=>r.names.filter(Boolean).length;
@@ -122,13 +129,13 @@ function makeNet(ui){
     await connect();room=db.ref('rooms/'+code);
     const m=(await room.child('meta').get()).val();if(!m||!m.open)throw new Error('gone');
     meta=m;seats=(await room.child('seats').get()).val()||{};
-    const first=(await room.child('watch').get()).val();if(!m.on||!first)throw new Error('soon');
+    const first=(await room.child('watch').get()).val();if(!m.on||!first||!JSON.parse(first).phase)throw new Error('soon');
     N.on=N.watching=N.started=N.open=true;N.seat=0;N.code=code;lastView=JSON.parse(first);
     listen(db.ref('.info/connected'),'value',s=>{online=!!s.val();refresh()});
     listen(room.child('meta'),'value',s=>{if(!s.exists()||!s.val().on){if(N.on)quit('خلصت الجلسة.');return}meta=s.val();refresh()});
     listen(room.child('seats'),'value',s=>{seats=s.val()||{};refresh()});
     listen(room.child('here'),'value',s=>{here=s.val()||{};refresh()});
-    listen(room.child('watch'),'value',s=>{if(!s.exists())return;try{lastView=JSON.parse(s.val())}catch{return}refresh()});
+    listen(room.child('watch'),'value',s=>{if(!s.exists())return;let v;try{v=JSON.parse(s.val())}catch{return}if(!v.phase)return;lastView=v;refresh()});
   }
   let moving=false;
   async function sit(s){
@@ -138,8 +145,10 @@ function makeNet(ui){
   }
 
   // ---- passing the table on ----
+  // a saved table: the times in it may come from another phone's clock
+  const wake=t=>Object.assign(t,{out:t.out||[],key:null,holdAt:Date.now(),rest:(t.rest||[0,0,0,0]).map(x=>x?Date.now()+60000:0)});
   async function load(){                                       // the saved table, if there is one
-    try{const s=JSON.parse((await room.child('save').get()).val());if(s&&s.T){T=s.T;T.out=T.out||[];T.key=null;T.holdAt=Date.now();acks=s.acks||{}}}catch{}
+    try{const s=JSON.parse((await room.child('save').get()).val());if(s&&s.T){T=wake(s.T);acks=s.acks||{}}}catch{}
   }
   const save=()=>room.child('save').set(JSON.stringify(T?{T,acks}:{})).then(()=>{saves=true;N.closes=false},()=>{});
   function own(){                                              // from here on this phone runs the table
@@ -147,7 +156,7 @@ function makeNet(ui){
     const ref=room.child('act'),f=s=>{let a;try{a=JSON.parse(s.val())}catch{return}
         if(!a||!(a.n>(acks[s.key]||0)))return;acks[s.key]=a.n;const seat=seatOf(s.key);if(T&&seat>=0){if(a.k==='chat')return say(seat,s.key,a.t);               // must not restart anybody's clock
           if(a.k==='skin'){if(freeBack(a.d)){(T.skins=T.skins||{})[s.key]=a.d}return push()}
-          if(a.k==='back'){T.out[seat]=false;T.miss[seat]=0;people()}else act(T,seat,a)}changed()};
+          if(a.k==='back'){T.out[seat]=false;act(T,seat,{k:'here'});people()}else act(T,seat,a)}changed()};
     for(const ev of ['child_added','child_changed']){ref.on(ev,f,()=>{});hostOffs.push(()=>ref.off(ev,f))}
     if(T){people();changed()}
   }
@@ -195,8 +204,9 @@ function makeNet(ui){
     timer=setTimeout(()=>{
       if(Date.now()-due>3000){T.key=null;T.holdAt=Date.now();return changed()}       // this phone was asleep: nobody's time ran out
       p.run();
-      if(kicked(T).includes(N.seat)&&saves&&others()){T.miss[N.seat]=0;return leave(KICKED,true)}
-      for(const s of kicked(T))if(s!==N.seat&&seats[s]){T.miss[s]=0;T.occ[s]=T.hum[s]=false;T.out[s]=true}   // his seat is kept: nobody else gets it
+      if(kicked(T).includes(N.seat)){                          // I did not come back. With nobody to take the table over, my seat keeps waiting
+        if(saves&&others()){act(T,N.seat,{k:'here'});return leave(KICKED,true)}T.rest[N.seat]=Date.now()+60000}
+      for(const s of kicked(T))if(s!==N.seat){T.miss[s]=T.rest[s]=0;T.occ[s]=T.hum[s]=false;T.out[s]=true}   // his seat is kept: nobody else gets it
       changed()},p.ms);
   }
   // The computer's seats get different free designs; a person's choice is kept by his id.
@@ -204,11 +214,11 @@ function makeNet(ui){
   function push(){                                             // save the table and send each person his view
     save();
     for(let s=0;s<4;s++){const u=seats[s]&&seats[s].uid;if(!u)continue;
-      const v=view(T.g,s);v.ack=acks[u]||0;v.left=turnLeft(T);v.miss=T.miss[s];v.outs=T.out;
+      const v=view(T.g,s);v.ack=acks[u]||0;v.left=turnLeft(T);v.miss=T.miss[s];v.rest=restLeft(T,s);v.outs=T.out;
       v.backs=backsFor(s);v.scene=T.scene||'';
       v.chat=(T.chat||[]).map(m=>({i:m.i,p:(m.p-s+4)%4,n:m.n,t:m.t,me:m.u===u,u:m.u}));
       if(u===uid){lastView=v}else room.child('view/'+u).set(JSON.stringify(v)).catch(()=>{})}
-    if(meta.open){const v=spectate(T.g);v.backs=backsFor(0);v.scene=T.scene||'';v.left=turnLeft(T);room.child('watch').set(JSON.stringify(v)).catch(()=>{})}
+    if(meta.open){const v=spectate(T.g);v.backs=backsFor(0);v.scene=T.scene||'';v.left=turnLeft(T);v.set=N.set;room.child('watch').set(JSON.stringify(v)).catch(()=>{})}
     ls.set('arba-room',JSON.stringify({code:N.code,T,acks}));
     refresh();
   }
@@ -226,7 +236,7 @@ function makeNet(ui){
   }
   async function begin(){
     if(T)return;
-    T=newTable([0,1,2,3].map(s=>!!seats[s]),N.seat,meta.cut);T.one=N.one;T.scene=freeScene(N.scene)?N.scene:'';people();
+    T=newTable([0,1,2,3].map(s=>!!seats[s]),N.seat,meta.cut,N.set.s);T.intro=3000;T.one=N.one;T.scene=freeScene(N.scene)?N.scene:'';people();
     await room.child('meta/on').set(true);changed();
   }
 
@@ -246,7 +256,7 @@ function makeNet(ui){
     N.started=meta.on&&!!lastView;
     const hostHere=N.host||here[meta.host];
     ui.banner(!online?'انقطع اتصالك، نحاول نرجّعك…':!hostHere?'صاحب الغرفة طلع، لحظة ونكمل…':'');
-    if(!N.started)return ui.lobby({code:N.code,host:N.host,seat:N.seat,cut:meta.cut,waiting:meta.on,open:N.open,one:N.one,long:Date.now()-since>=60000,
+    if(!N.started)return ui.lobby({code:N.code,host:N.host,seat:N.seat,cut:meta.cut,waiting:meta.on,open:N.open,one:N.one,set:N.set,long:Date.now()-since>=60000,
       seats:[0,1,2,3].map(s=>seats[s]&&{name:cleanName(seats[s].name),here:!!here[seats[s].uid]})});
     // Ignore a view that was made before the owner saw my last move (unless it is taking too long).
     if(!N.host&&sent&&lastView.ack<sent&&Date.now()-sentAt<6000)return;
@@ -255,7 +265,7 @@ function makeNet(ui){
   }
   function quit(msg){
     offs.concat(hostOffs).forEach(f=>f());offs=[];hostOffs=[];clearTimeout(timer);clearTimeout(graceTimer);clearInterval(tick);
-    N.on=N.started=N.host=N.closes=N.watching=N.open=N.one=saves=claiming=adHook=false;adKey='';beatAt=goneAt=0;N.seat=-1;N.code=null;T=null;meta=null;lastView=null;seats={};here={};acks={};gone={};sent=0;
+    N.on=N.started=N.host=N.closes=N.watching=N.open=N.one=saves=claiming=adHook=false;adKey='';beatAt=goneAt=0;N.seat=-1;N.code=null;N.set=tidySet();T=null;meta=null;lastView=null;seats={};here={};acks={};gone={};sent=0;
     history.replaceState(null,'',location.pathname+location.search);ui.banner('');ui.left(msg);
   }
   async function leave(msg='',keep=false){

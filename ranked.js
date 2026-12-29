@@ -37,7 +37,7 @@ function makeRanked(ui){
       if(R.on&&!R.ended){stopAll();ls.set('arba-ranked',null);return ui.left(R.cup?'انتهت المباراة وأنت غايب. شف جدول البطولة.':'انتهت الصكة وأنت غايب. نقاطك الحين '+m.pts+'.')}
       ls.set('arba-ranked',null);
       if(R.finding)push({k:'find'});
-      push({k:'friends'});push({k:'diw',do:R.goal==='diw'?'see':'who'});push({k:'tour',do:'see'});if(R.goal==='tour')push({k:'tour',do:'list'});
+      push({k:'friends'});push({k:'diw',do:R.goal==='diw'?'see':'who'});push({k:'tour',do:'see'});if(R.goal==='tour')push({k:'tour',do:'list'});if(R.goal==='hall')push({k:'hall',do:'see'});
       if(R.goal==='top')push({k:'top'});else ui.screen(R.finding?'find':R.goal||'home')}
     else if(m.k==='friends'){R.pals=m;ui.pals()}
     else if(m.k==='pal')ui.pal(m);
@@ -45,14 +45,15 @@ function makeRanked(ui){
     else if(m.k==='boss'||m.k==='reports')ui.boss(m);
     else if(m.k==='invite')ui.invite(m);
     else if(['diw','diwno','dtalk'].includes(m.k))ui.diw(m);
+    else if(['hall','htalk','hallno'].includes(m.k))ui.hall(m);
     else if(['tour','tours','tourno'].includes(m.k)){if(m.k==='tourno')R.finding=false;ui.tour(m)}
     else if(m.k==='bought'||m.k==='gifted'){R.coins=+m.coins||0;ui.coins(m)}
     else if(m.k==='top'){R.board=m;if(R.goal==='top')ui.screen('top')}
     else if(m.k==='erased'){want=false;gone=true;drop();if(erased)erased()}
     else if(m.k==='wait'){R.waiting=m;if(R.finding)ui.screen('find')}
     else if(m.k==='end'){leaving=false;R.gain=m.gain;Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,cups:+m.cups||0});save();ls.set('arba-ranked',null);
-      if(m.out&&R.on&&m.tour){stopAll();return ui.left('خرجت من البطولة لأن الكمبيوتر لعب بدالك 3 مرات ورا بعض.')}
-      if(m.out&&R.on){stopAll();return ui.left(`خرجت من الصكة لأن الكمبيوتر لعب بدالك 3 مرات ورا بعض، وانحسبت عليك خسارة. نقاطك الحين ${m.pts}.`)}
+      if(m.out&&R.on&&m.tour){stopAll();return ui.left('خرجت من البطولة لأن وقتك خلص 3 مرات وما رجعت خلال دقيقة.')}
+      if(m.out&&R.on){stopAll();return ui.left(`خرجت من الصكة لأن وقتك خلص 3 مرات وما رجعت خلال دقيقة، وانحسبت عليك خسارة. نقاطك الحين ${m.pts}.`)}
       if(R.on)R.ended=m}
     else if(m.k==='view'){
       if(leaving)return;                                       // sent before he walked out

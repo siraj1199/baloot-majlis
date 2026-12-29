@@ -72,7 +72,7 @@ export default {
   },
   tourPlay(t,r,i){
     const m=t.rounds[r][i],at=[2*m.a,2*m.b,2*m.a+1,2*m.b+1],uids=at.map(s=>{const u=t.seats[s];return u&&!t.out.includes(u)&&!this.where.has(u)?u:null}),bot=uids.map(u=>!u);let k=0;
-    const g={id:crypto.randomUUID(),tour:t.code,r,i,T:Table.newTable(bot.map(b=>!b),-1,false),uids,bot,half:false,names:uids.map((u,j)=>u?t.names[at[j]]:'كمبيوتر'+(k++?' '+k:'')),
+    const g={id:crypto.randomUUID(),tour:t.code,r,i,T:Object.assign(Table.newTable(bot.map(b=>!b),-1,false),{intro:3000}),uids,bot,half:false,names:uids.map((u,j)=>u?t.names[at[j]]:'كمبيوتر'+(k++?' '+k:'')),
       acks:[0,0,0,0],gone:uids.map(u=>u&&this.socks.has(u)?0:u?Date.now():1),left:bot.slice()};
     this.people(g);m.g=g.id;this.sql.exec('INSERT INTO games(id,data) VALUES(?,?)',g.id,'');this.games.set(g.id,g);uids.forEach(u=>u&&this.where.set(u,g.id));this.tourTell(t);this.changed(g);
   },

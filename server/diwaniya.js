@@ -1,7 +1,7 @@
 // Diwaniyas: a named group with an owner who lets people in, a member list and a chat. One per player.
 import Ranks from '../ranks.js';
 const {cleanName,decent}=Ranks,MAX=50,TALK=60;
-const cleanTalk=t=>typeof t==='string'?decent(t.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2060-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,100)):'';
+export const cleanTalk=t=>typeof t==='string'?decent(t.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2060-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,100)):'';
 
 export default {
   diwInit(){
@@ -25,6 +25,7 @@ export default {
       top:this.diwTop()});
   },
   line1:(t,uid,boss)=>({id:t.id,name:t.name,text:t.text,at:t.at,me:t.uid===uid,del:boss||t.uid===uid}),
+  isMuted(uid){return !!this.sql.exec('SELECT 1 FROM players WHERE uid=? AND mute>?',uid,Date.now()).toArray().length},
   diwAll(code,full=false){for(const p of this.diwIn(code))this.diwSee(p.uid,full)},
   diwTop(){                                                    // the strongest, by the points of all members; counted at most every 30 s
     if(Date.now()-this.topAt>30000){this.topAt=Date.now();
@@ -49,7 +50,7 @@ export default {
     if(a.do==='leave')return this.diwLeave(uid);
     if(d.st!==1)return;
     if(a.do==='say'){
-      const text=cleanTalk(a.text),t=Date.now();if(!text)return;if(this.sql.exec('SELECT 1 FROM players WHERE uid=? AND mute>?',uid,t).toArray().length)return no('mute');if(t-(this.spoke.get(uid)||0)<1000)return no('fast');this.spoke.set(uid,t);
+      const text=cleanTalk(a.text),t=Date.now();if(!text)return;if(this.isMuted(uid))return no('mute');if(t-(this.spoke.get(uid)||0)<1000)return no('fast');this.spoke.set(uid,t);
       const id=this.sql.exec('INSERT INTO talk(diw,uid,text,at) VALUES(?,?,?,?) RETURNING id',d.code,uid,text,t).one().id;
       this.sql.exec('DELETE FROM talk WHERE diw=? AND id<=(SELECT id FROM talk WHERE diw=? ORDER BY id DESC LIMIT 1 OFFSET ?)',d.code,d.code,TALK);
       const m={id,uid,text,at:t,name:this.me(uid).name};for(const p of this.diwIn(d.code))if(!this.blocks(p.uid,uid))this.send(p.uid,{k:'dtalk',m:this.line1(m,p.uid,d.owner===p.uid)});return}
