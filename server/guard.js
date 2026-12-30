@@ -1,6 +1,7 @@
 // Blocking, reports, and what the game's owner does about them.
 // Reports come over plain HTTPS (POST /report), so people in friends' rooms, who have no account, can report too.
 import Ranks from '../ranks.js';
+const OWNER_MAIL='arbaharareef.sa@gmail.com';                  // public address; it counts only together with the secret code
 const {cleanName}=Ranks,DAY=864e5,KEEP=90*DAY,MUTE=7*DAY,HOUR=36e5,WHY=['abuse','spam','name','cheat','other'];
 const tidy=(t,n)=>typeof t==='string'?t.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2060-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,n):'';
 
@@ -52,8 +53,10 @@ export default {
   waiting(){return this.sql.exec('SELECT COUNT(*) n FROM reports').one().n},
   ruled(uid,a){                                                // the owner's own messages
     if(a.k==='boss'){                                          // the secret code makes one account the owner, once
-      const code=this.env.BOSS;if(!code||this.boss||typeof a.code!=='string'||a.code!==code)return this.send(uid,{k:'boss',no:true});
-      this.sql.exec("INSERT INTO meta(k,v) VALUES('boss',?)",uid);this.boss=uid;this.ownerCoins(uid);return this.send(uid,{k:'boss',n:this.waiting(),now:true,coins:this.me(uid).coins})}
+      const code=this.env.BOSS,mine=(this.socks.get(uid)||{}).mail===OWNER_MAIL;
+      if(!code||(this.boss&&this.boss!==uid&&!mine)||typeof a.code!=='string'||a.code!==code)return this.send(uid,{k:'boss',no:true});
+      if(this.boss&&this.boss!==uid){this.sql.exec("DELETE FROM meta WHERE k='boss'");this.send(this.boss,{k:'boss'})}   // the game's own address takes it over from an older account
+      this.sql.exec("INSERT OR REPLACE INTO meta(k,v) VALUES('boss',?)",uid);this.boss=uid;this.ownerCoins(uid);return this.send(uid,{k:'boss',n:this.waiting(),now:true,coins:this.me(uid).coins})}
     if(uid!==this.boss)return;
     if(a.k==='judge'){
       const r=Number.isInteger(a.id)?this.sql.exec('SELECT * FROM reports WHERE id=?',a.id).toArray()[0]:null;

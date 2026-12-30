@@ -36,6 +36,8 @@ async function whoIs(token,env,guests=false){
   return await crypto.subtle.verify(alg,key,bytes(s),new TextEncoder().encode(h+'.'+p))?d.sub:null;
 }
 
+const mailOf=t=>{try{return String(JSON.parse(new TextDecoder().decode(bytes(t.split('.')[1]))).email||'').toLowerCase()}catch{return ''}};   // only after whoIs accepted the token
+
 export default {
   async fetch(req,env){
     const path=new URL(req.url).pathname,hall=()=>env.MAJLIS.get(env.MAJLIS.idFromName('main')),open={'Access-Control-Allow-Origin':env.ORIGIN};
@@ -120,7 +122,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     if(a.bg&&this.where.has(uid))return c.ws.close(4006,'playing');   // a page open in the background must not take over a running game
     if(this.sql.exec('SELECT 1 FROM players WHERE uid=? AND ban>0',uid).toArray().length)return c.ws.close(4007,'banned');
     const old=this.socks.get(uid);if(old)this.drop(old,4001,'other device');
-    c.uid=uid;this.socks.set(uid,c);
+    c.uid=uid;c.mail=mailOf(a.token);this.socks.set(uid,c);
     const name=cleanName(a.name)||'لاعب',p=this.me(uid);
     if(!p)this.sql.exec('INSERT INTO players(uid,name) VALUES(?,?)',uid,name);
     else if(p.name!==name&&!this.where.has(uid))this.sql.exec('UPDATE players SET name=? WHERE uid=?',name,uid);
