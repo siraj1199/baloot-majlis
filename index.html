@@ -443,9 +443,10 @@ function settings(top=0){
 }
 const lawPage=k=>open(`<h2>${LEGAL[k][0]}</h2>${LEGAL[k][1]}<button data-x="set">الإعدادات</button>`);
 const cardOf=()=>open(`<h2>بطاقتك</h2><p>${RANKS[myRank()][0]}، ${points()||0} نقطة. فزت ${SERVER?RG.wins||0:opt.w} وخسرت ${SERVER?RG.losses||0:opt.l}.${RG.cups?`<br><b>كؤوس البطولات: ${RG.cups}</b>`:''}</p><label for="nm" style="min-height:0">اسمك، يشوفه أصحابك في الجلسات</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}"><div class="row"><button data-r="name">احفظ</button><button class="alt" data-x="close">رجوع</button></div>`);
-function wipe(){
-  for(const k of ['majlis-baloot-1','arba-name','arba-room','arba-in','arba-grade'])ls.set(k,null);grades={};
-  opt={...OPT};look();sndIcon();dlg.close();setHome(true);fresh();drawHome();
+async function wipe(){
+  if(signedIn())try{await RG.out()}catch{return $('msg')&&($('msg').textContent='ما قدرنا نطلعك من حسابك، تأكد من النت وجرّب مرة ثانية.')}
+  for(const k of ['majlis-baloot-1','name','room','in','grade','one','rank','ranked','blk','acct'].map(k=>k.includes('-')?k:'arba-'+k))ls.set(k,null);grades={};lg=null;found=null;hallL=[];
+  opt={...OPT};look();sndIcon();setHome(true);fresh();drawHome();open('<h2>انمسحت</h2><p>هذا الجوال صار كأنك أول مرة تفتح اللعبة.</p><button data-x="close">تمام</button>');
 }
 function rules(){open(`<h2>كيف تلعب</h2>
 <p>أنت و${NAME[2]} ضد ${NAME[1]} و${NAME[3]}. أول فريق يوصل ${TARGET} يفوز.</p>
@@ -497,7 +498,7 @@ dlg.addEventListener('click',e=>{const qb=e.target.closest('[data-q],[data-k]');
   if(st){const [k,v]=st.dataset.set.split(':');opt[k]=v;if(k==='table')opt.scene='';look();store();if(!home)draw();settings(dlg.scrollTop);dlg.querySelector(`[data-set="${k}:${v}"]`).focus({preventScroll:true});if(k==='tone'&&opt.snd&&opt.voice)speak('حكم',0);return}
   const x=e.target.dataset.x;if(!x)return;
   if(x==='set')return settings();if(x==='shop')return shop(shopTab,shopTop);if(x==='rules')return rules();if(x==='privacy'||x==='terms')return lawPage(x);if(x==='letter')return letter();if(x==='blocked')return blockScreen();if(x==='cases')return openOnline('boss');if(x==='name')return cardOf();
-  if(x==='wipe')return open('<h2>تمسح بياناتك؟</h2><p>بيروح اسمك ونقاطك وإعداداتك وصكتك من هذا الجوال، وما ترجع.</p><div class="row"><button data-x="wipe2">امسح</button><button class="alt" data-x="set">رجوع</button></div>');
+  if(x==='wipe')return open(`<h2>وش تبي تمسح؟</h2><h3>بيانات هذا الجوال</h3><p>يروح اسمك وإعداداتك وصكتك من هذا الجوال${signedIn()?'، وتطلع من حسابك. <b>الحساب نفسه يبقى محفوظ</b>، ونقاطك ترجع إذا دخلت فيه':''}.</p><button class="alt wide" data-x="wipe2">امسح من هذا الجوال بس</button>${signedIn()?'<h3 style="margin-top:18px">الحساب كامل</h3><p>ينحذف إيميلك واسمك ونقاطك وعملاتك وأصحابك نهائياً، وما نقدر نرجّعها.</p><button class="wide" data-r="k-gone">احذف حسابي نهائياً</button>':''}<p class="err" id="msg" role="status"></p><button class="quiet" data-x="set">رجوع</button>`,'rank');
   if(x==='wipe2')return wipe();
   if(x==='sawa'){dlg.close();return sawaNow()}
   if(x==='qaid')dk='';
@@ -757,6 +758,7 @@ async function rankClick(k){
   if(k==='find'){const n=cleanName($('nm').value);if(!n)return $('nm').focus();const same=n===ls.get('arba-name')&&n===RG.name;ls.set('arba-name',n);RG.finding=true;if(same)return RG.find();rankScreen('find');return RG.connect()}
   if(k==='home'){RG.goal='';return rankScreen('home')}
   if(k==='del')return rankScreen('del');
+  if(k==='gone')return RG.linked()&&RG.user?rankScreen('del'):$('msg').textContent='لحظة، ما اتصلنا بالسيرفر للحين. جرّب بعد شوي.';
   if(k==='top'){rankScreen('load');try{await RG.auth()}catch{return rankScreen('sign','ما قدرنا نحمّل، تأكد من النت وجرّب مرة ثانية.')}return RG.top()}
   if(k==='erase'){
     const b=dlg.querySelector('[data-r=k-erase]');b.disabled=true;$('msg').textContent='لحظة…';
@@ -968,7 +970,7 @@ function newsClick(k,b){
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
 // A phone may keep an old copy of the page, most of all when it is opened from its icon. If a newer one is out, load it, but only from
 // the quiet home screen. The scripts are fetched again first, so that the new page never runs with old ones.
-const VER='20261230000243';                                                // written by release.sh, together with version.txt
+const VER='20261230000614';                                                // written by release.sh, together with version.txt
 let freshing=false;
 async function freshen(){
   const idle=()=>home&&!dlg.open&&!N.on&&!RG.finding&&!document.hidden;if(freshing||!idle()||!/^https?:/.test(location.protocol))return;freshing=true;
