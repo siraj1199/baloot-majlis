@@ -427,6 +427,7 @@ function look(){                                              // table, cards an
   if(!freeBack(opt.back))opt.back='sadu';FR.back=opt.back;
   if(!freeScene(opt.scene))opt.scene='';FR.scene=opt.scene;
 }
+const signedIn=()=>!!ls.get('arba-acct');
 function settings(top=0){
   const sw=(k,t,d='')=>`<label class="sw"><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><input type="checkbox" role="switch" id="${k}" data-o="${k}" ${opt[k]?'checked':''}></label>`;
   const pick=(k,L,pre=()=>'')=>`<div class="pick">${L.map(([v,t])=>`<button data-set="${k}:${v}" aria-pressed="${opt[k]===v}">${pre(v)}${t}</button>`).join('')}</div>`;
@@ -437,7 +438,7 @@ function settings(top=0){
 <section><h3>اللعب</h3>${sw('shade','تظليل الأوراق','تغمّق الورقة اللي ما تقدر تلعبها')}${sw('steps','رفع الأوراق حسب النوع','كل نوع بارتفاع عشان تفرّق بينهم')}${sw('mark','توضيح دورك','ترتفع أوراقك إذا وصلك الدور')}${sw('pre','تحديد الشراء مسبقًا','تختار بس أو صن أو حكم قبل ما يوصلك الدور')}${sw('sure','تأكيد السوا','يسألك قبل ما ينحسب السوا')}${sw('coach','المدرّب','ينبّهك إذا لعبت ورقة ضعيفة ضد الكمبيوتر')}${N.on?'':sw('cut','جلسة القطع','قطع وقيد وسوا، من التوزيعة الجاية')}</section>
 <section><h3>الدردشة</h3>${sw('chat','رسائل الجلسة','تكتب لأصحابك وتشوف رسايلهم وأنتم تلعبون')}</section>
 <section><h3>الصوت</h3>${sw('snd','كل الأصوات')}${sw('fx','المؤثرات','صوت الورق والتنبيهات')}${sw('voice','نطق الكلام','صن، حكم هاص، بلوت…')}${sw('each','صوت مختلف لكل لاعب')}<h4>نبرة الصوت</h4>${pick('tone',TONES)}</section>
-<section><h3>حسابك</h3><div class="col"><button data-x="name">اسمك وبطاقتك</button><button data-x="rules">القوانين</button><button data-x="letter">راسلنا</button><button data-x="blocked">المحظورين</button><button data-x="terms">شروط الاستخدام</button><button data-x="privacy">الخصوصية</button>${RG.boss!==undefined&&!N.on?`<button data-x="cases">البلاغات (${RG.boss})</button>`:''}${N.on?'':'<button class="del" data-x="wipe">امسح بياناتي</button>'}</div></section>`,'set');
+<section><h3>حسابك</h3>${signedIn()&&RG.user&&RG.user.email?`<p>أنت داخل بـ <b dir="ltr" style="overflow-wrap:anywhere">${esc(RG.user.email)}</b><br><small>ما يشوفه غيرك.</small></p>`:''}<div class="col"><button data-x="name">اسمك وبطاقتك</button><button data-x="rules">القوانين</button><button data-x="letter">راسلنا</button><button data-x="blocked">المحظورين</button><button data-x="terms">شروط الاستخدام</button><button data-x="privacy">الخصوصية</button>${RG.boss!==undefined&&!N.on?`<button data-x="cases">البلاغات (${RG.boss})</button>`:''}${N.on||!SERVER?'':signedIn()?'<button data-r="k-bye">تسجيل خروج من الحساب</button>':'<button data-r="k-open">ادخل بحسابك</button>'}${N.on?'':'<button class="del" data-x="wipe">امسح بياناتي</button>'}</div></section>`,'set');
   dlg.scrollTop=top;
 }
 const lawPage=k=>open(`<h2>${LEGAL[k][0]}</h2>${LEGAL[k][1]}<button data-x="set">الإعدادات</button>`);
@@ -741,7 +742,7 @@ ${B.at||!B.list.length?'':'<p>فز بصكة تصنيف ويطلع مركزك ه�
   open(`<h2>لعب التصنيف</h2>${m}<p><b>${RANKS[i][0]}</b>، ${RG.pts} نقطة.${n?` باقي ${n[1]-RG.pts} على ${n[0]}.`:''}<br>فزت ${RG.wins||0} وخسرت ${RG.losses||0}.</p>
 <label for="nm" style="min-height:0">اسمك في اللعب</label><input id="nm" maxlength="12" autocomplete="nickname" value="${cleanName(ls.get('arba-name'))}">
 <div class="row"><button data-r="k-find">دوّر لي صكة</button></div><div class="row" style="margin-top:8px"><button class="alt" data-r="k-top">لوحة الصدارة</button></div>
-<div class="row" style="margin-top:8px"><button class="alt" data-r="k-out">تسجيل خروج</button>${back}</div><button class="quiet" data-r="k-del">حذف حسابي</button>`,'rank');
+<div class="row" style="margin-top:8px"><button class="alt" data-r="k-bye">تسجيل خروج</button>${back}</div><button class="quiet" data-r="k-del">حذف حسابي</button>`,'rank');
 }
 const cleanMail=s=>s.replace(/[<>&"'`\s]/g,'');
 const AUTH={'auth/popup-blocked':'المتصفح منع نافذة الدخول، اضغط الزر مرة ثانية.','auth/popup-closed-by-user':'انقفلت النافذة قبل ما يكتمل الدخول.','auth/cancelled-popup-request':'','auth/invalid-email':'الإيميل مو صحيح.','auth/missing-password':'اكتب كلمة السر.','auth/weak-password':'كلمة السر قصيرة، خلها 6 خانات أو أكثر.','auth/email-already-in-use':'الإيميل هذا له حساب، اضغط "دخول".','auth/invalid-credential':'الإيميل أو كلمة السر غلط.','auth/invalid-login-credentials':'الإيميل أو كلمة السر غلط.','auth/wrong-password':'الإيميل أو كلمة السر غلط.','auth/user-not-found':'ما فيه حساب بهذا الإيميل.','auth/too-many-requests':'محاولات كثيرة، انتظر شوي وجرّب.','auth/network-request-failed':'تأكد من النت وجرّب مرة ثانية.','auth/operation-not-allowed':'طريقة الدخول هذي مو مفعّلة للحين.','auth/unauthorized-domain':'الدخول بقوقل مو مفعّل على هذا الرابط للحين.'};
@@ -762,7 +763,9 @@ async function rankClick(k){
     try{await RG.erase($('pw')?.value||'')}catch(e){console.warn(e.code||e.message);b.disabled=false;const t=/password|credential/.test(e.code)?'كلمة السر غلط.':'ما قدرنا نحذف الحساب، جرّب مرة ثانية.';if($('msg'))$('msg').textContent=t;return}
     return open('<h2>انحذف حسابك</h2><p>راح إيميلك واسمك ونقاطك من التصنيف. وتقدر تسوي حساب جديد أي وقت.</p><button data-x="close">تمام</button>')}
   if(k==='stop'){RG.stop();return rankScreen('home')}
-  if(k==='out'){await RG.out().catch(()=>{});return rankScreen('sign')}
+  if(k==='bye')return open(`<h2>تطلع من حسابك؟</h2><p>نقاطك وأصحابك وعملاتك تبقى محفوظة، وترجع لك إذا دخلت بنفس الحساب.</p>${RG.user&&RG.user.email?`<p>احفظ إيميلك عشان ترجع: <b dir="ltr" style="overflow-wrap:anywhere">${esc(RG.user.email)}</b></p>`:''}<p class="err" id="msg" role="status"></p><div class="row"><button data-r="k-out">اطلع</button><button class="alt" data-x="set">رجوع</button></div>`,'rank');
+  if(k==='out'){try{await RG.out()}catch{return $('msg')&&($('msg').textContent='ما قدرنا نطلعك، تأكد من النت وجرّب مرة ثانية.')}
+    lg=null;found=null;hallL=[];if(home)drawHome();return open('<h2>طلعت من حسابك</h2><p>تقدر تلعب ضد الكمبيوتر وتدخل الجلسات بدون حساب.</p><div class="row"><button data-r="k-open">ادخل بحساب</button><button class="alt" data-x="close">تمام</button></div>','rank')}
   const say=t=>{if($('msg'))$('msg').textContent=t;else{const p=dlg.querySelector('.err');if(p)p.textContent=t}};
   const mail=($('em')?.value||'').trim();signing=mail;
   if(k==='google'&&!window.firebase)return rankOpen();
@@ -965,7 +968,7 @@ function newsClick(k,b){
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
 // A phone may keep an old copy of the page, most of all when it is opened from its icon. If a newer one is out, load it, but only from
 // the quiet home screen. The scripts are fetched again first, so that the new page never runs with old ones.
-const VER='20261229021651';                                                // written by release.sh, together with version.txt
+const VER='20261230000243';                                                // written by release.sh, together with version.txt
 let freshing=false;
 async function freshen(){
   const idle=()=>home&&!dlg.open&&!N.on&&!RG.finding&&!document.hidden;if(freshing||!idle()||!/^https?:/.test(location.protocol))return;freshing=true;
