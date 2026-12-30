@@ -57,6 +57,7 @@ export default {
 };
 
 const now=()=>Date.now();
+const OWNER=1000000;
 const INTRO=3000;                                              // the players' cards are shown before the first turn
 const FILL=60000;                                              // waited this long: the computer takes the empty seats
 const MAXPALS=100,CODE='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // friends: most per player, letters of a player's code
@@ -125,7 +126,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     else if(p.name!==name&&!this.where.has(uid))this.sql.exec('UPDATE players SET name=? WHERE uid=?',name,uid);
     if(!this.me(uid).code){let code;do code=this.newCode();while(this.byCode(code));
       this.sql.exec('UPDATE players SET code=? WHERE uid=?',code,uid)}
-    if(uid===this.boss)this.coins(uid,100000,'owner','owner:1');   // the owner's own coins, once: the ref is counted a single time
+    this.ownerCoins(uid);
     const m=this.games.get(this.where.get(uid));
     this.send(uid,{k:'me',...this.me(uid),playing:!!m,shop:this.env.SHOP==='on',boss:uid===this.boss?this.waiting():undefined});if(!m)this.presents(uid);
     if(m){m.gone[m.uids.indexOf(uid)]=0;this.people(m);this.changed(m)}
@@ -170,6 +171,11 @@ export class Majlis extends DurableObject{                     // coins are adde
     return {list,at:mine.pts?above(mine.pts)+1:0,pts:mine.pts};
   }
   // ---- gold coins: the balance lives only here ----
+  ownerCoins(uid){                                             // the owner's own coins: topped up to OWNER in all, counted per account, never again after spending
+    if(uid!==this.boss)return;
+    const had=this.sql.exec("SELECT COALESCE(SUM(n),0) s FROM coins WHERE uid=? AND why='owner'",uid).toArray()[0].s;
+    if(had<OWNER)this.coins(uid,OWNER-had,'owner',`owner:${uid}:${had}`);
+  }
   coins(uid,n,why,ref){                                        // 'ok', 'again' (this ref was already counted) or 'poor'
     return this.ctx.storage.transactionSync(()=>{
       if(this.sql.exec('SELECT 1 FROM coins WHERE ref=?',ref).toArray().length)return 'again';

@@ -53,7 +53,7 @@ export default {
   ruled(uid,a){                                                // the owner's own messages
     if(a.k==='boss'){                                          // the secret code makes one account the owner, once
       const code=this.env.BOSS;if(!code||this.boss||typeof a.code!=='string'||a.code!==code)return this.send(uid,{k:'boss',no:true});
-      this.sql.exec("INSERT INTO meta(k,v) VALUES('boss',?)",uid);this.boss=uid;return this.send(uid,{k:'boss',n:this.waiting(),now:true})}
+      this.sql.exec("INSERT INTO meta(k,v) VALUES('boss',?)",uid);this.boss=uid;this.ownerCoins(uid);return this.send(uid,{k:'boss',n:this.waiting(),now:true,coins:this.me(uid).coins})}
     if(uid!==this.boss)return;
     if(a.k==='judge'){
       const r=Number.isInteger(a.id)?this.sql.exec('SELECT * FROM reports WHERE id=?',a.id).toArray()[0]:null;
