@@ -260,10 +260,10 @@ function draw(){
   $('score').innerHTML=`<div><b>${G.score[0]}</b><span>${N.watching?'الأول':'لنا'}</span></div><div><b>${G.score[1]}</b><span>${N.watching?'الثاني':'لهم'}</span></div>`;
   const playing=!asking()&&G.phase!=='redeal';
   const w=G.phase==='trick'?best(G.trick,G.t).p:-1;
-  $('table').innerHTML='<div class="brand" aria-hidden="true">أربع حراريف</div>'+[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}${p&&G.phase!=='sawa'&&G.hands[p].length?`<div class="held" role="img" aria-label="باقي ${G.hands[p].length} أوراق">${G.hands[p].map((_,i,a)=>`<span class="bk b-${backOf(p)}" style="--r:${(i-(a.length-1)/2)*2.5}deg"></span>`).join('')}</div>`:''}${N.on&&due&&G.turn===p?'<i class="clock"></i>':''}<b>${NAME[p]}${p===2&&!N.watching?' (خويك)':''}</b><small>${[N.watching?(p&1?'الفريق الثاني':'الفريق الأول'):'',p===0&&!N.watching&&(!SERVER||N.ranked)?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?'المشتري':''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}${talk[p]&&talk[p].till>Date.now()?`<div class="msg" dir="auto">${esc(talk[p].t)}</div>`:''}</div>`).join('')
+  $('table').innerHTML='<div class="brand" aria-hidden="true">أربع حراريف</div>'+[0,1,2,3].map(p=>`<div class="seat s${p} ${G.turn===p&&G.phase!=='trick'?'on':''}">${FACE[p]}${p&&G.phase!=='sawa'&&G.hands[p].length?`<div class="held" role="img" aria-label="باقي ${G.hands[p].length} أوراق">${G.hands[p].map((_,i,a)=>`<span class="bk b-${backOf(p)}" style="--r:${(i-(a.length-1)/2)*2.5}deg"></span>`).join('')}</div>`:''}${N.on&&due&&G.turn===p?'<i class="clock"></i>':''}<b>${NAME[p]}</b><small>${[N.watching?(p&1?'الفريق الثاني':'الفريق الأول'):'',p===0&&!N.watching&&(!SERVER||N.ranked)?RANKS[myRank()][0]:'',p===G.dealer?'الموزّع':'',G.buyer===p?`<span class="buy">المشتري: ${G.t<0?'صن':SN[G.t]}</span>`:''].filter(Boolean).join('<br>')}</small>${G.say[p]?`<div class="say">${G.say[p]}</div>`:''}${talk[p]&&talk[p].till>Date.now()?`<div class="msg" dir="auto">${esc(talk[p].t)}</div>`:''}</div>`).join('')
    +(playing?'':`<div class="up">${card(G.up)}<b>${G.bid?`${NAME[G.bid.p]}: ${G.bid.t<0?'صن':'حكم '+SN[G.bid.t]}${G.mult>1?'، '+UPS[G.mult]:''}`:G.round===1?'الدورة الأولى':'الدورة الثانية'}</b></div>`)
    +G.trick.map((x,i)=>`<div class="tr p${x.p} ${x.p===w?'win':''}"><div class="${i===G.trick.length-1&&G.played.length!==seen?'new':''}">${card(x.c)}</div></div>`).join('')
-   +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sv(G.t,G.t&1?'var(--tred)':'currentColor')+' '+SN[G.t]}${G.mult>1?`<br>${UPS[G.mult]}${G.lock?' مقفول':''}`:''}</b><br>اللمات ${G.won[0]} / ${G.won[1]}</div>`:'')
+   +(playing?`<div class="info"><b>${G.t<0?'صن':'حكم '+sv(G.t,G.t&1?'var(--tred)':'currentColor')+' '+SN[G.t]}${G.mult>1?`<br>${UPS[G.mult]}${G.lock?' مقفول':''}`:''}</b></div>`:'')
    +(G.open||openProj(G)).map((a,p)=>a.length?`<div class="fan f${p}"><b>${p?NAME[p]+': ':''}${a.map(x=>x.name).join(' و')}</b>${a.map(x=>`<div>${x.cards.slice().reverse().map(card).join('')}</div>`).join('')}</div>`:'').join('')
    +(G.phase==='sawa'?[1,2,3].map(p=>`<div class="open o${p} ${G.sawa.p===p?'who':''}">${G.hands[p].slice().sort((a,b)=>(a>>3)-(b>>3)||ord(b,G.t)-ord(a,G.t)).map(card).join('')}</div>`).join(''):'')
    +(playing&&!N.watching?`<div class="tools">${G.turn===0&&canSawa(G)?'<button id="sawab">سوا</button>':''}${G.cut&&live()&&allTricks(G).some(T=>T.some(x=>x.p&1))?'<button class="q" id="qaidb">قيد</button>':''}</div>`:'');
@@ -419,7 +419,7 @@ function showResult(){
   open(`<h2>${head}</h2>${final}${final===last?rk:''}${N.ranked&&over&&RG.cup?`<p><b>${won?'فريقك كمّل في البطولة!':'طلعتم من البطولة، حظ أوفر.'}</b></p><div class="row"><button data-r="t-back">جدول البطولة</button></div>`:N.ranked&&over?'<div class="row"><button data-r="again">صكة تصنيف ثانية</button><button class="alt" data-r="leave">خروج</button></div>':N.on&&over&&!N.host?'<p><b>ننتظر صاحب الغرفة يبدأ صكة جديدة…</b></p>':`<div class="row"><button data-x="${over?'new':'deal'}">${over?'صكة جديدة':'التوزيعة الجاية'}</button></div>`}`,'result');
 }
 const qTrick=(T,fn)=>`<div class="qt">${T.map(fn).join('')}</div>`;
-const SIDE=['','يمينك','قدامك (خويك)','يسارك'],WHERE=p=>p?`${NAME[p]}<br>${SIDE[p]}`:'أنت';
+const SIDE=['','يمينك','قدامك','يسارك'],WHERE=p=>p?`${NAME[p]}<br>${SIDE[p]}`:'أنت';
 function showQaid(){                                            // every card is open now: tap the offending one, then name the exact kind
   const y=dlg.scrollTop,led=allTricks(G).map((T,i)=>`<b>اللمة ${i+1}</b>`+qTrick(T,x=>`<div>${x.p&1?`<button class="${cls(x.c)} ${pick.i===i&&pick.p===x.p?'sel':''}" data-q="${i},${x.p}" aria-label="${RK[x.c&7]} ${SN[x.c>>3]}، ${NAME[x.p]}">${inner(x.c)}</button>`:`<div class="mine">${card(x.c)}</div>`}${WHERE(x.p)}</div>`)).reverse().join('');
   const left=[1,2,3,0].filter(p=>G.hands[p].length).map(p=>`<div class="left"><div class="fan2">${G.hands[p].slice().sort((a,b)=>(a>>3)-(b>>3)||ord(b,G.t)-ord(a,G.t)).map(card).join('')}</div>${p?`${NAME[p]}، ${SIDE[p]}`:'أنت'}</div>`).join('');
@@ -576,7 +576,7 @@ let vsOf='',vsT=0;
 function versus(id,then){
   if(vsOf===id)return then&&then();vsOf=id;
   if(G.phase!=='bid'||G.round!==1||G.score[0]||G.score[1]||G.cnt>1)return then&&then();   // came back in the middle
-  const one=p=>`<div>${p?FACE[p]:ME}<span class="bk b-${backOf(p)}"></span><strong>${NAME[p]}</strong><small>${[p===2?'خويك':'',(p===0&&(!SERVER||N.ranked||!N.on))||(N.ranked&&!RG.cup&&!RG.half)?RANKS[myRank()][0]:''].filter(Boolean).join('، ')}</small></div>`;
+  const one=p=>`<div>${p?FACE[p]:ME}<span class="bk b-${backOf(p)}"></span><strong>${NAME[p]}</strong><small>${[(p===0&&(!SERVER||N.ranked||!N.on))||(N.ranked&&!RG.cup&&!RG.half)?RANKS[myRank()][0]:''].filter(Boolean).join('، ')}</small></div>`;
   const e=$('vs');e.innerHTML=`<div class="side">${one(0)}${one(2)}</div><b>ضد</b><div class="side">${one(3)}${one(1)}</div>`;e.hidden=false;
   const end=()=>{clearTimeout(vsT);if(e.hidden)return;e.hidden=true;e.onclick=null;if(then)then()};
   clearTimeout(vsT);vsT=setTimeout(end,2600);e.onclick=end;
@@ -987,7 +987,7 @@ function newsClick(k,b){
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
 // A phone may keep an old copy of the page, most of all when it is opened from its icon. If a newer one is out, load it, but only from
 // the quiet home screen. The scripts are fetched again first, so that the new page never runs with old ones.
-const VER='20261231001412';                                                // written by release.sh, together with version.txt
+const VER='20261231001548';                                                // written by release.sh, together with version.txt
 let freshing=false;
 async function freshen(){
   const idle=()=>home&&!dlg.open&&!N.on&&!RG.finding&&!document.hidden;if(freshing||!idle()||!/^https?:/.test(location.protocol))return;freshing=true;
