@@ -67,7 +67,7 @@ dialog.full{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;bo
 .tr .card{margin:calc(var(--w)*-.71) 0 0 calc(var(--w)*-.5)}
 .p0{transform:translate(0,calc(var(--w)*.62))}.p2{transform:translate(0,calc(var(--w)*-.42))}
 .p1{transform:translate(calc(var(--w)*.8),calc(var(--w)*.1)) rotate(5deg)}.p3{transform:translate(calc(var(--w)*-.8),calc(var(--w)*.1)) rotate(-5deg)}
-.new{animation:in .22s ease-out}.win .card{box-shadow:0 0 0 4px var(--gold),0 0 0 5px var(--red)}
+.fly{position:fixed;left:0;top:0;margin:0;z-index:20;pointer-events:none}.new{animation:in .22s ease-out}.win .card{box-shadow:0 0 0 4px var(--gold),0 0 0 5px var(--red)}
 @keyframes in{from{opacity:0;scale:.7}}
 .up{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}.up .card{margin:0 auto 6px}
 .info{position:absolute;right:10px;bottom:28px;font-size:14px;line-height:1.35;z-index:2}.info svg{width:15px;vertical-align:-2px}
@@ -238,7 +238,24 @@ const live=()=>['play','trick','sawa'].includes(G.phase),lastTrick=()=>G.cut&&G.
 const allowed=()=>legal(G.hands[0],G.trick,G.t,0,G.lock);
 
 const backOf=p=>{const b=G.backs?G.backs[p]:p?['','palm','sea','palm'][p]:opt.back;return BACKS.some(x=>x.id===b)?b:'sadu'};
+// The finished trick gathers in the middle, then slides to whoever took it. The cards fly above the table, so a redraw does not cut them.
+const SWEEP=620;let full=null,sweepTill=0;
+const swept=()=>Math.max(0,sweepTill-Date.now());
+function sweep(){
+  const f=full;full=G.trick.length===4?{t:G.trick.map(x=>x.c).join(),n:G.played.length,w:best(G.trick,G.t).p}:null;
+  if(!f||(full&&full.t===f.t)||home||document.hidden||G.played.length<f.n||!Element.prototype.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const L=[...document.querySelectorAll('#table .tr')],to=document.querySelector('#table .s'+f.w+' svg')||document.querySelector('#table .s'+f.w);if(L.length!==4||!to)return;
+  const mid=r=>[r.left+r.width/2,r.top+r.height/2],[X,Y]=mid(to.getBoundingClientRect()),B=$('table').getBoundingClientRect(),cx=B.left+B.width/2,cy=B.top+B.height/2;
+  if(!B.width)return;
+  sweepTill=Date.now()+SWEEP;
+  L.forEach((e,i)=>{
+    const c=e.querySelector('.card'),[x,y]=mid(c.getBoundingClientRect()),w=c.offsetWidth,h=c.offsetHeight,k=c.cloneNode(true),r=e.classList.contains('p1')?5:e.classList.contains('p3')?-5:0,at=(a,b,q,s)=>`translate(${a-w/2}px,${b-h/2}px) rotate(${q}deg) scale(${s})`;
+    k.className+=' fly';k.setAttribute('aria-hidden','true');document.body.append(k);
+    k.animate([{transform:at(x,y,r,1),opacity:1,easing:'ease-out'},{transform:at(cx+(i-1.5)*5,cy,(i-1.5)*5,1),opacity:1,offset:.38,easing:'ease-in'},{transform:at(X,Y,(i-1.5)*5,.5),opacity:1,offset:.9},{transform:at(X,Y,0,.35),opacity:0}],{duration:SWEEP,fill:'forwards'});
+    setTimeout(()=>k.remove(),SWEEP)});
+}
 function draw(){
+  sweep();
   const sc=N.on&&G.scene||opt.scene,ok=SCENES.some(s=>s.id===sc);$('table').className=ok?'on-sc sc-'+sc:'';   // the room owner's background, else my own
   $('score').innerHTML=`<div><b>${G.score[0]}</b><span>${N.watching?'الأول':'لنا'}</span></div><div><b>${G.score[1]}</b><span>${N.watching?'الثاني':'لهم'}</span></div>`;
   const playing=!asking()&&G.phase!=='redeal';
@@ -330,7 +347,7 @@ function next(){                                              // draw, save, the
   }
   if(G.phase==='redeal')later(()=>{again();next()},1500);
   else if(G.phase==='trick')later(()=>{endTrick(G);settle()},(openProj(G).some(a=>a.length)?4000:1300)+hold);
-  else if(G.phase==='done'||G.phase==='over')later(showResult,250);
+  else if(G.phase==='done'||G.phase==='over')later(showResult,250+swept());
   else if(G.turn===0){const i=takeEarly();if(i>=0){gradeMove('bid',opts()[i]);later(()=>{answer(opts()[i]);next()},350)}}
   else later(()=>{
     if(asking())answer(G.phase==='bid'?rateBids(G)[0]:rateDouble(G)[0]);else if(canSawa(G)&&(sawaOk(G)?Math.random()<.7:G.turn!==2&&Math.random()<.05))claim(G);
@@ -584,7 +601,7 @@ function show(v,names,away){                                   // a fresh view o
   if(v.hold===0){if(dk!=='qaid'||!dlg.open){pick={i:-1,p:-1,type:''};showQaid()}return}
   if(dlg.open&&dk==='qaid'){dk='';dlg.close()}
   if(end&&v.ok.includes(0)){if(dk!=='wait'||!dlg.open)open('<h2>ننتظر الباقين…</h2><p>التوزيعة الجاية تبدأ لما الكل يجهز.</p>','wait')}
-  else if(end){if(dk!=='result'||!dlg.open)showResult()}
+  else if(end){if(dk!=='result'||!dlg.open){const g=v;if(swept())setTimeout(()=>{if(N.on&&G===g&&!(dlg.open&&dk==='result'))showResult()},swept());else showResult()}}
   else if(dlg.open&&['result','wait','lobby','join','rank','hold'].includes(dk))dlg.close();
 }
 function lobby(r){
@@ -970,7 +987,7 @@ function newsClick(k,b){
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
 // A phone may keep an old copy of the page, most of all when it is opened from its icon. If a newer one is out, load it, but only from
 // the quiet home screen. The scripts are fetched again first, so that the new page never runs with old ones.
-const VER='20261230000944';                                                // written by release.sh, together with version.txt
+const VER='20261231001412';                                                // written by release.sh, together with version.txt
 let freshing=false;
 async function freshen(){
   const idle=()=>home&&!dlg.open&&!N.on&&!RG.finding&&!document.hidden;if(freshing||!idle()||!/^https?:/.test(location.protocol))return;freshing=true;
