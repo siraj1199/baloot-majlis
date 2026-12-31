@@ -34,8 +34,8 @@ function soundsFor(a,b){
 const SPOKEN={'بس':'بَسّ','ولا':'وَلا','صن':'صَنّ','حكم':'حُكُم','أشكل':'أَشْكَل','دبل':'دَبَلْ','ثري':'ثْري','فور':'فور','قهوة':'قَهْوَة','سرا':'سِرا','خمسين':'خَمْسين','مية':'مِيَّة','أربعمية':'أَرْبَعْ مِيَّة','بلوت':'بَلوت','إكه':'إِكَّه','سوا':'سَوا','قيد':'قَيْد','سبيت':'سْبيت','هاص':'هاصْ','شريا':'شِرِيَّا','ديمن':'دَيْمَنْ'};
 const spokenText=s=>s.replace(/!/g,'').split(' و').map(p=>p.split(' ').map(w=>SPOKEN[w]||w).join(' ')).join(' وْ ');
 const arabicVoice=()=>{const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));return v.find(x=>/^ar[-_](SA|001)/i.test(x.lang))||v[0]||null};
-const VOICE={base:1,each:true};                                // pitch, and whether every seat sounds different
-// Calls recorded by the game's owner. They win over the phone's voice; a call without a recording is still read by the phone.
+const VOICE={base:1,each:true,who:'faisal'};                                // pitch, and whether every seat sounds different
+// "صوت أبو فيصل": calls recorded by the game's owner. They win over the phone's voice; a call without a recording is still read by the phone.
 const CLIPS={'صن':'sun','حكم':'hokum','أشكل':'ashkal','بس':'bas','ولا':'wala','سبيت':'spade','هاص':'heart','شريا':'club','ديمن':'diamond','دبل':'dbl','ثري':'thri','فور':'four','قهوة':'coffee',
   'سرا':'sira','خمسين':'fifty','مية':'mia','أربعمية':'fourh','بلوت':'baloot','إكه':'ikka','سوا':'sawa','قيد':'qaid'},clips={};
 let clipAc=null,clipEnd=0,clipOn=[];
@@ -54,7 +54,7 @@ function playClip(text,seat){                                  // every word of 
   clipEnd=at;return true;
 }
 function speak(text,seat){                                     // false when this device has no Arabic voice
-  if(playClip(text,seat))return true;
+  if(VOICE.who==='faisal'&&playClip(text,seat))return true;
   if(!('speechSynthesis' in window))return false;
   const v=arabicVoice();if(!v)return false;
   if(speechSynthesis.pending)speechSynthesis.cancel();         // never fall behind the game
