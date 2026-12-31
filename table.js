@@ -13,7 +13,7 @@ const isLast=g=>g.cut&&g.phase==='trick'&&!g.hands[0].length;
 function view(g,s){
   const r=p=>p===null||p===undefined||p<0?p:(p-s+4)%4;
   const seats=a=>[0,1,2,3].map(i=>a[(i+s)%4]),teams=a=>s&1?[a[1],a[0]]:[a[0],a[1]];
-  const cards=T=>T.map(x=>({p:r(x.p),c:x.c}));
+  const cards=T=>T.map(x=>x.ik?{p:r(x.p),c:x.c,ik:1}:{p:r(x.p),c:x.c});
   const v={phase:g.phase,round:g.round,cnt:g.cnt,turn:r(g.turn),dealer:r(g.dealer),t:g.t,buyer:r(g.buyer),taker:r(g.taker),dbl:r(g.dbl),
     bid:g.bid&&{p:r(g.bid.p),t:g.bid.t,to:r(g.bid.to)},mult:g.mult,lock:g.lock,up:g.up,cut:g.cut,
     trick:cards(g.trick),tricks:g.tricks.map(cards),played:g.played,voids:seats(g.voids),say:seats(g.say),

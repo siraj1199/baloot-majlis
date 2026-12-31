@@ -79,3 +79,18 @@ for(let i=0;i<N;i++){const g=E.newGame();let guard=0;g.smart=i<N;
 console.log(st,'AI vs random wins',sc,'max bid ms',slow);
 const g=E.newGame();while(g.phase!=='play'){if(g.phase==='redeal')E.deal(g);else if(g.phase==='dbl')E.doDouble(g,{k:'pass'});else E.doBid(g,E.rateBids(g)[0])}
 let t=Date.now();E.rate(g);console.log('move ms',Date.now()-t);
+
+// ---- ikka: the partner must trump unless it was said or the card is an ace; said wrongly it is a foul (cutting games) ----
+{
+// trump 0. led suit 1. partner 2 leads K of hearts(14), seat 3 plays 8(9), me 0: trump 3 + club 16
+const L=(c,ik)=>E.legal([3,16],[{p:2,c,...(ik&&{ik:1})},{p:3,c:9}],0,0);
+A.deepEqual(L(14),[3]);A.deepEqual(L(14,1),[3,16]);A.deepEqual(L(15),[3,16]);A.deepEqual(E.legal([16,17],[{p:2,c:14},{p:3,c:9}],0,0),[16,17]);A.deepEqual(E.legal([3,16],[{p:2,c:14},{p:3,c:9}],-1,0),[3,16]);
+A.deepEqual(E.legal([3,16],[{p:1,c:9},{p:2,c:14},{p:3,c:8}],0,0),[3,16]);          // he did not lead it: free as before
+A.equal(E.foul([3,16],[{p:2,c:14},{p:3,c:9}],0,0,false,16),'cut');A.equal(E.foul([3,16],[{p:2,c:14,ik:1},{p:3,c:9}],0,0,false,16),null);
+const mk=(cut,played)=>{const g=E.newGame();Object.assign(g,{cut,phase:'play',t:0,buyer:0,taker:0,turn:0,trick:[],tricks:[],played,hands:[[15,14,13,11],[9,1,17],[3,16,18],[10,2,19]],proj:[[],[],[],[]],projTeam:-1,baloot:-1,manual:true});return g};
+let g=mk(true,[]);E.play(g,15,true);A.equal(g.trick[0].bad,'ikka');A.equal(g.say[0],'إكه!');A.equal(E.findFoul(g,1).type,'ikka');
+g=mk(true,[]);E.play(g,14,true);A.equal(g.trick[0].bad,'ikka');A.equal(E.findFoul(g,1),null);g.played.push(15);A.equal(E.findFoul(g,1).type,'ikka');
+g=mk(true,[15]);E.play(g,11,true);A.equal(g.trick[0].bad,null);g=mk(true,[15]);E.play(g,14,true);A.equal(g.trick[0].bad,'ikka');g=mk(true,[15,11]);E.play(g,14,true);A.equal(g.trick[0].bad,null);A.equal(g.trick[0].ik,1);
+g=mk(false,[]);E.play(g,15,true);A.equal(g.trick[0].bad,null);A(!g.trick[0].ik);A.equal(g.say[0],'');
+g=mk(true,[15,11]);E.play(g,14,false);A(!g.trick[0].ik);E.play(g,9);E.play(g,16);A.equal(g.trick[2].bad,'cut');A.equal(E.findFoul(g,1),null);g=mk(true,[15,11]);E.play(g,14,false);E.play(g,9);A.equal(E.rate(g,15)[0].c,3);
+}

@@ -318,7 +318,7 @@ function choose(c){
   note='';
   if(opt.coach&&allowed().includes(c)){const r=rate(G,160),m=r.find(x=>x.c===c);
     if(r[0].v-m.v>8)note=`المدرّب: كان الأفضل ${RK[r[0].c&7]} ${SN[r[0].c>>3]}. ${why(G,r[0].c)}`}
-  if(saidIkka&&!isIkka(G,c))note='ما انقالت إكه، لأن هذي مو أكبر ورقة باقية.';
+  if(saidIkka&&!G.cut&&!isIkka(G,c))note='ما انقالت إكه، لأن هذي مو أكبر ورقة باقية.';
   gradeMove('play',c);const i=saidIkka?1:0;saidIkka=false;play(G,c,!!i);if(N.on){due=0;draw();N.send({k:'play',c,i});return}
   next();
 }
@@ -411,7 +411,7 @@ function showResult(){
 const qTrick=(T,fn)=>`<div class="qt">${T.map(fn).join('')}</div>`;
 const SIDE=['','يمينك','قدامك','يسارك'],WHERE=p=>p?`${NAME[p]}<br>${SIDE[p]}`:'أنت';
 function showQaid(){                                            // every card is open now: tap the offending one, then name the exact kind
-  const y=dlg.scrollTop,led=allTricks(G).map((T,i)=>`<b>اللمة ${i+1}</b>`+qTrick(T,x=>`<div>${x.p&1?`<button class="${cls(x.c)} ${pick.i===i&&pick.p===x.p?'sel':''}" data-q="${i},${x.p}" aria-label="${RK[x.c&7]} ${SN[x.c>>3]}، ${NAME[x.p]}">${inner(x.c)}</button>`:`<div class="mine">${card(x.c)}</div>`}${WHERE(x.p)}</div>`)).reverse().join('');
+  const y=dlg.scrollTop,led=allTricks(G).map((T,i)=>`<b>اللمة ${i+1}</b>`+qTrick(T,x=>`<div>${x.p&1?`<button class="${cls(x.c)} ${pick.i===i&&pick.p===x.p?'sel':''}" data-q="${i},${x.p}" aria-label="${RK[x.c&7]} ${SN[x.c>>3]}، ${NAME[x.p]}">${inner(x.c)}</button>`:`<div class="mine">${card(x.c)}</div>`}${WHERE(x.p)}${x.ik?'<br><b>قال إكه</b>':''}</div>`)).reverse().join('');
   const left=[1,2,3,0].filter(p=>G.hands[p].length).map(p=>`<div class="left"><div class="fan2">${G.hands[p].slice().sort((a,b)=>(a>>3)-(b>>3)||ord(b,G.t)-ord(a,G.t)).map(card).join('')}</div>${p?`${NAME[p]}، ${SIDE[p]}`:'أنت'}</div>`).join('');
   open(`<h2>قيد</h2><p>${G.t<0?'صن':mode()}. اضغط الورقة المخالفة من اللمات، ثم اختر القيد بالضبط.${N.on?' معك دقيقة.':''}</p>
 <div class="kinds">${Object.keys(FOULS).filter(k=>G.t>=0||k==='suit').map(k=>`<button data-k="${k}" class="${pick.type===k?'sel':''}">${FOULS[k]}</button>`).join('')}</div>
@@ -465,7 +465,7 @@ function rules(){open(`<h2>كيف تلعب</h2>
 <h3>الدبل</h3><p>في الحكم: الخصم يدبّل (32)، والمشتري يرد ثري (40)، ثم فور (44)، ثم قهوة، واللي يكسبها ياخذ الصكة كاملة. المقفول يمنع فتح اللمة بالحكم إلا إذا ما عندك غيره.<br>في الصن: دبل فقط (52)، إذا المشتري فوق 100 والخصم 100 أو أقل.<br>الكسبان ياخذ كل النقاط. السرا والخمسين تنضرب ×2 مرة وحدة في الدبل والثري والفور. المية والأربعمية والبلوت ما تنضرب.<br>الكبوت ثابت حتى مع الدبل، واللي كبّت ياخذ معه مشاريع فريقه بس بدون ضرب. وعند التعادل يخسر آخر من ضاعف.<br>البلوت: إذا تكبّت فريقك يروح عليكم، وفي القيد ياخذه اللي كسب القيد.</p>
 <h3>ترتيب الأوراق</h3><p>في الصن: A ثم 10، K، Q، J، 9، 8، 7.<br>في الحكم: J ثم 9، A، 10، K، Q، 8، 7.</p>
 <h3>اللعب</h3><p>لازم تلعب من نفس النوع. إذا ما عندك في الحكم واللمة مع الخصم، لازم تقطع بحكم أكبر إن وُجد. وإذا انلعب الحكم لازم تكبّر إذا تقدر.</p>
-<h3>المشاريع</h3><p>لازم تختار مشروعك قبل ما تلعب أول ورقة، وإذا نسيته راح عليك. والبلوت تضغط زره قبل ما تلعب الثانية من K و Q الحكم.<br>المشروع ينذكر في اللمة الأولى، وفي اللمة الثانية تنفرد أوراق الفريق صاحب المشروع الأقوى قدام الكل.<br>في الحكم، اللي يفتح بأكبر ورقة باقية من نوع غير الحكم (وما هي A) يضغط زر "إكه" قبل ما يلعبها، عشان خويه ما يقطعها.<br>سرا 3 متتالية، خمسين 4، مية 5 أو أربع متشابهة من 10 وفوق، وأربعمية أربع A في الصن. البلوت: K و Q الحكم في يد وحدة.</p>
+<h3>المشاريع</h3><p>لازم تختار مشروعك قبل ما تلعب أول ورقة، وإذا نسيته راح عليك. والبلوت تضغط زره قبل ما تلعب الثانية من K و Q الحكم.<br>المشروع ينذكر في اللمة الأولى، وفي اللمة الثانية تنفرد أوراق الفريق صاحب المشروع الأقوى قدام الكل.<br>في الحكم، اللي يفتح بأكبر ورقة باقية من نوع غير الحكم (وما هي A) يضغط زر "إكه" قبل ما يلعبها، عشان خويه ما يدق عليها. إذا ما قالها وخويه ما عنده النوع، لازم يدق بالحكم لو عنده، حتى لو كانت الورقة هي الأكبر. الـ A ما تحتاج إكه. وفي جلسة القطع، اللي يقول إكه على الـ A أو على ورقة مو الأكبر ينقيد، واللي ما يدق وهو لازم يدق ينقيد.<br>سرا 3 متتالية، خمسين 4، مية 5 أو أربع متشابهة من 10 وفوق، وأربعمية أربع A في الصن. البلوت: K و Q الحكم في يد وحدة.</p>
 <h3>القطع والقيد والسوا</h3><p>في جلسة القطع تقدر تلعب أي ورقة، والخصم يقدر يقطع عليك. اضغط "قيد" وتنكشف لك أوراق الكل بدون تراجع، ثم حدد الورقة والمخالفة بالضبط: ${Object.values(FOULS).join('، ')}. القيد الصحيح ياخذ التوزيعة كاملة، والغلط يخسّرها.<br>السوا: إذا الدور لك تفتح وباقي ${SAWA_MAX} أوراق أو أقل، تقول كل الباقي لنا. لازم كل ورقة في يدك تكون الأكبر في نوعها، وتاكل بنفسها. فلو مع أي لاعب ورقة أكبر من وحدة منها، حتى خويك، فالسوا غلط ولو كانت بتطيح. وفي الحكم، إذا باقي مع الخصم أي ورقة حكم، حتى لو صغيرة، فالسوا غلط، إلا إذا كانت يدك كلها حكم وأكبر من اللي عند كل اللاعبين. إذا كان غلط وقيّدك الخصم تخسر، وإذا سكت يمشي.</p>
 <h3>الحساب</h3><p>الصن 26 نقطة والحكم 16. إذا جاب المشتري أقل من خصمه راحت كلها للخصم. الكبوت 44 في الصن و25 في الحكم.</p>
 <button data-x="close">تمام</button>`)}
@@ -518,13 +518,13 @@ $('rulesb').onclick=rules;
 $('newb').onclick=()=>N.watching?N.leave():N.on?open(`<h2>${N.ranked?'تطلع من الصكة؟':'تطلع من الغرفة؟'}</h2><p>${N.ranked&&RG.cup?'تنسحب من البطولة كلها، والكمبيوتر يكمّل مكانك.':N.ranked?`تنحسب عليك خسارة (−${RG.half?HALF[1]:LOSS} نقطة)، والكمبيوتر يكمّل مكانك.`:N.closes?'أنت صاحب الغرفة، إذا طلعت تنقفل على الكل.':'الكمبيوتر بيكمّل مكانك.'}</p><div class="row"><button data-r="leave">اطلع</button><button class="alt" data-x="close">كمّل اللعب</button></div>`):open('<h2>صكة جديدة؟</h2><p>بتروح نتيجة الصكة الحالية.</p><div class="row"><button data-x="new">ابدأ من جديد</button><button class="alt" data-x="close">كمّل الحالية</button></div>');
 $('hand').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;if(!b.hasAttribute('aria-disabled'))return choose(+b.dataset.c);
   const p=$('act').querySelector('p')||$('act').insertAdjacentElement('afterbegin',document.createElement('p'));
-  p.textContent=!mine()?'لحظة، مو دورك للحين.':asking()?'قبل اللعب لازم تختار من الأزرار هنا.':!G.trick.length?'الدبل مقفول، ما تفتح اللمة بالحكم وعندك غيره.':allowed().every(c=>(c>>3)===G.trick[0].c>>3)?`لازم تلعب ${SN[G.trick[0].c>>3]}${G.trick[0].c>>3===G.t?'، وتكبّر إذا تقدر':''}.`:'لازم تقطع بحكم أكبر.'};
+  p.textContent=!mine()?'لحظة، مو دورك للحين.':asking()?'قبل اللعب لازم تختار من الأزرار هنا.':!G.trick.length?'الدبل مقفول، ما تفتح اللمة بالحكم وعندك غيره.':allowed().every(c=>(c>>3)===G.trick[0].c>>3)?`لازم تلعب ${SN[G.trick[0].c>>3]}${G.trick[0].c>>3===G.t?'، وتكبّر إذا تقدر':''}.`:best(G.trick,G.t).p===2?'خويك ما قال إكه، لازم تدق بالحكم.':'لازم تقطع بحكم أكبر.'};
 $('act').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   const s=b.dataset.s;if(s&&N.on){note='';return N.send({k:s==='no'?'no':'ok'})}
   if(s){if(s==='count')endTrick(G);else answerSawa(G,s==='no'?0:null);note='';return settle()}
   if(b.dataset.e){const o=earlyOpts()[+b.dataset.e];early=early&&early.k===o.k&&early.s===o.s?null:{...o,up:G.up,round:G.round};drawAct();return}
   if(!mine())return;
-  if(b.dataset.p==='إكه'){saidIkka=G.hands[0].some(c=>isIkka(G,c));note=saidIkka?'بتقول إكه، العب ورقتها.':'ما عندك إكه.';draw();return}
+  if(b.dataset.p==='إكه'){saidIkka=!!G.cut||G.hands[0].some(c=>isIkka(G,c));note=saidIkka?'بتقول إكه، العب ورقتها.':'ما عندك إكه.';draw();return}
   if(b.dataset.p){const n=b.dataset.p;note=(n==='بلوت'?sayBaloot(G):declare(G,n))?`اخترت ${n}.`:G.proj[0].some(x=>x.name===n)?`اخترت ${n} من قبل.`:`ما عندك ${n}.`;if(N.on&&note===`اخترت ${n}.`)N.send(n==='بلوت'?{k:'bal'}:{k:'decl',n});draw();store();return}
   if(b.dataset.b){const o=opts()[+b.dataset.b];gradeMove('bid',o);note='';if(N.on){const i=+b.dataset.b;G.turn=-1;note=WAIT;draw();return N.send({k:'bid',i})}answer(o);next()}};
 // ---- table talk (friends' rooms) ----
@@ -977,7 +977,7 @@ function newsClick(k,b){
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
 // A phone may keep an old copy of the page, most of all when it is opened from its icon. If a newer one is out, load it, but only from
 // the quiet home screen. The scripts are fetched again first, so that the new page never runs with old ones.
-const VER='20261231022857';                                                // written by release.sh, together with version.txt
+const VER='20261231024538';                                                // written by release.sh, together with version.txt
 let freshing=false;
 async function freshen(){
   const idle=()=>home&&!dlg.open&&!N.on&&!RG.finding&&!document.hidden;if(freshing||!idle()||!/^https?:/.test(location.protocol))return;freshing=true;

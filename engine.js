@@ -20,7 +20,9 @@ function legal(hand,trick,t,p,lock){
     if(led!==t)return same;
     const up=same.filter(c=>beats(c,w.c,t));return up.length?up:same;
   }
-  if(t<0||led===t||((w.p^p)&1)===0)return hand.slice();      // partner is winning: free choice
+  if(t<0||led===t)return hand.slice();
+  if(((w.p^p)&1)===0){                                         // partner is winning: free choice, unless he led it without "ikka" and it is not an ace
+    const cut=w===trick[0]&&!w.ik&&(w.c&7)!==7?hand.filter(c=>(c>>3)===t):[];return cut.length?cut:hand.slice()}
   const cut=hand.filter(c=>(c>>3)===t&&beats(c,w.c,t));
   return cut.length?cut:hand.slice();
 }
@@ -131,13 +133,14 @@ function isIkka(g,c){
   for(let r=0;r<8;r++){const x=(c&24)+r;if(ord(x,g.t)>ord(c,g.t)&&!g.played.includes(x))return false}
   return true;
 }
-// call: people must press the ikka button before the card; computer players always say it
-function play(g,c,call=true){
-  const p=g.turn,h=g.hands[p],ikka=call&&isIkka(g,c);
-  const bad=foul(h,g.trick,g.t,p,g.lock,c);                   // only possible in a "cutting" game (g.cut)
+// call: people press the ikka button before the card (true or false); computer players leave it out and always say it when it is right.
+// In a cutting game people may say it wrongly, on an ace or a card that is not the highest: that is a foul.
+function play(g,c,call){
+  const p=g.turn,h=g.hands[p],real=isIkka(g,c),ikka=call===undefined?real:!!call&&(real||(!!g.cut&&g.t>=0&&!g.trick.length));
+  const bad=foul(h,g.trick,g.t,p,g.lock,c)||(ikka&&!real?'ikka':null);                   // only possible in a "cutting" game (g.cut)
   if(bad)tally(g)[p].ill++;
   g.voids[p][c>>3]=0;if(g.trick.length&&(c>>3)!==(g.trick[0].c>>3))g.voids[p][g.trick[0].c>>3]=1;
-  h.splice(h.indexOf(c),1);g.trick.push({p,c,bad});g.played.push(c);
+  h.splice(h.indexOf(c),1);g.trick.push(ikka?{p,c,bad,ik:1}:{p,c,bad});g.played.push(c);
   g.say[p]=ikka?'إكه!':'';
   if(h.length===7&&g.proj[p].length)g.say[p]=g.proj[p].map(x=>x.name).join(' و');
   if(g.baloot===p&&balCounts(g)&&(c>>3)===g.t&&((c&7)===5||(c&7)===6)&&!h.includes(g.t*8+5)&&!h.includes(g.t*8+6))g.say[p]='بلوت!';
@@ -184,7 +187,7 @@ function score(g,forced){                                    // forced = team th
 }
 
 // ---- cutting games: illegal cards are allowed, and the other side may challenge them ----
-const FOULS={suit:'قاطع',cut:'ما دق بالحكم',up:'ما كبّر بالحكم',lock:'ربّع والدبل مقفول'};
+const FOULS={suit:'قاطع',cut:'ما دق بالحكم',up:'ما كبّر بالحكم',lock:'ربّع والدبل مقفول',ikka:'إكه غلط'};
 function foul(hand,trick,t,p,lock,c){                         // exact kind of violation, or null
   if(legal(hand,trick,t,p,lock).includes(c))return null;
   if(!trick.length)return 'lock';
@@ -208,8 +211,9 @@ function findFoul(g,by){
   const A=allTricks(g);
   for(let i=0;i<A.length;i++)for(let n=0;n<A[i].length;n++){const x=A[i][n];
     if(((x.p^by)&1)===0)continue;
-    const type=foul([x.c,...cardsAfter(g,i,x.p)],A[i].slice(0,n),g.t,x.p,g.lock,x.c);
-    if(type)return {by,i,p:x.p,type}}
+    let type=foul([x.c,...cardsAfter(g,i,x.p)],A[i].slice(0,n),g.t,x.p,g.lock,x.c);
+    if(!type&&x.bad==='ikka'&&((x.c&7)===7||(x.c>>3)===g.t||g.played.slice(g.played.indexOf(x.c)+1).some(c=>(c>>3)===(x.c>>3)&&ord(c,g.t)>ord(x.c,g.t))))type='ikka';
+    if(type&&type===x.bad)return {by,i,p:x.p,type}}
   return null;
 }
 // "Sawa": the leader claims every remaining trick. House rule: every card he holds must already be
@@ -225,7 +229,7 @@ function sawaOk(g,p=g.turn){
     if(trick.length===4){const w=best(trick,t).p;return w===p&&(!H[w].length||go(w,[]))}
     const L=legal(H[turn],trick,t,turn,g.lock),ours=(turn&1)===m;
     for(const c of L){const k=H[turn].indexOf(c);H[turn].splice(k,1);
-      const r=go((turn+1)%4,[...trick,{p:turn,c}]);H[turn].splice(k,0,c);if(r===ours)return ours}
+      const r=go((turn+1)%4,[...trick,{p:turn,c,ik:1}]);H[turn].splice(k,0,c);if(r===ours)return ours}
     return !ours;
   };
   return go(p,[]);
@@ -269,6 +273,8 @@ function legalM(h,led,w,wp,t,p,lock){
   if(t<0||led===t||((wp^p)&1)===0)return h;
   return h&tm(t)&((w>>3)===t?B_UP[t+1][w]:-1)||h;
 }
+// The leader's partner must trump a card he led that is not the highest left: he could not have said "ikka" for it.
+const mustCut=(L,h,n,led,w,wp,t,turn)=>n===2&&t>=0&&led!==t&&((wp^turn)&1)===0&&!(h&SUITM[led])&&h&tm(t)&&(SH[0]|SH[1]|SH[2]|SH[3])&B_UP[t+1][w]?h&tm(t):L;
 const over=(c,w,t)=>w<0||(B_UP[t+1][w]>>>c&1)===1||((c>>3)===t&&(w>>3)!==t);
 
 // Exact play of an ending with all cards known. Worth = 16 x card points + tricks, for team 0, of what is still to be played.
@@ -281,7 +287,7 @@ function solve(turn,n,led,w,wp,sum,a,b){                       // n = cards on t
     tag=ttGen*4+turn;slot=(Math.imul(all^turn*0x51ed27,0x9e3779b1)>>>16)&(TT-1);
     if(ttKey[slot]===all&&ttTag[slot]===tag){const lo=ttLo[slot],hi=ttHi[slot];if(lo>=b||lo===hi)return lo;if(hi<=a)return hi;if(lo>a)a=lo;if(hi<b)b=hi}
     a0=a;b0=b}
-  const h=SH[turn],max=(turn&1)===0;let L=legalM(h,led,w,wp,sT,turn,sL),bestV=max?-1:32767;
+  const h=SH[turn],max=(turn&1)===0;let L=mustCut(legalM(h,led,w,wp,sT,turn,sL),h,n,led,w,wp,sT,turn),bestV=max?-1:32767;
   const C=B_COST[sT+1],mate=n>0&&((wp^turn)&1)===0;
   while(L){
     let c=-1,top=-1e9;                                         // most promising first
@@ -293,7 +299,7 @@ function solve(turn,n,led,w,wp,sum,a,b){                       // n = cards on t
     // a neighbour of the same value in the same hand gives the same result
     for(let m=L&SUITM[c>>3];m;m&=m-1){const x=lowBit(m);if(P[x]!==P[c])continue;
       const hi=B_UP[sT+1][c]&~B_UP[sT+1][x]&~(1<<x),lo=B_UP[sT+1][x]&~B_UP[sT+1][c]&~(1<<c),mid=(hi|lo),others=(SH[0]|SH[1]|SH[2]|SH[3]|(n?1<<w:0))&~h;
-      if(!(mid&others))L&=~(1<<x)}
+      if(!(mid&others)&&(n||sT<0||(c>>3)===sT||others&B_UP[sT+1][x]))L&=~(1<<x)}   // leading: the top one may be an ikka, the one below it not
     SH[turn]=h&~(1<<c);const win=over(c,w,sT),nw=win?c:w,np=win?turn:wp,s=sum+P[c];let v;
     if(n===3){const end=!(SH[0]|SH[1]|SH[2]|SH[3]),g=(np&1)===0?16*(s+(end?10:0))+1:0;v=g+solve(np,0,-1,-1,-1,0,a-g,b-g)}
     else v=solve((turn+1)&3,n+1,n?led:c>>3,nw,np,s,a,b);
@@ -307,7 +313,7 @@ function solve(turn,n,led,w,wp,sum,a,b){                       // n = cards on t
 }
 // A sensible card with all cards known, without searching: used for the early tricks of a trial deal.
 function swift(turn,n,led,w,wp){
-  const t=sT,h=SH[turn],L=legalM(h,led,w,wp,t,turn,sL);if(!(L&(L-1)))return lowBit(L);
+  const t=sT,h=SH[turn],L=mustCut(legalM(h,led,w,wp,t,turn,sL),h,n,led,w,wp,t,turn);if(!(L&(L-1)))return lowBit(L);
   const P=B_PT[t+1],C=B_COST[t+1],U=B_UP[t+1],T=tm(t),a=(turn+1)&3,b=(turn+3)&3,mt=(turn+2)&3;
   const boss=c=>{for(let q=0;q<4;q++)if(q!==turn&&SH[q]&U[c])return false;return true};
   const pick=(m,f)=>{let r=-1,v=-1e9;for(;m;m&=m-1){const c=lowBit(m),x=f(c);if(x>v){v=x;r=c}}return r};
@@ -374,7 +380,8 @@ function clues(g,me){
         const foe=((wp^p)&1)===1,win=over(c,w,t);
         if(!g.cut||!byFoe(p,me)){                              // the rules themselves: did not go over, or did not ruff
           if(led===t&&s===t&&!win)no[p]|=B_UP[t+1][w];
-          if(t>=0&&led!==t&&s!==led&&foe&&!win)no[p]|=tm(t)&((w>>3)===t?B_UP[t+1][w]:-1)}
+          if(t>=0&&led!==t&&s!==led&&foe&&!win)no[p]|=tm(t)&((w>>3)===t?B_UP[t+1][w]:-1);
+          if(t>=0&&led!==t&&s!==led&&s!==t&&i===2&&wp===T[0].p&&!T[0].ik&&(w&7)!==7)no[p]|=tm(t)}
         if(s===led&&!win){let less=0,more=0;for(let x=s*8;x<s*8+8;x++){if(P[x]<P[c])less|=1<<x;if(P[x]>P[c])more|=1<<x}
           if(foe&&P[c]>=3)hint.push([p,less,P[c]>=10?.12:.45]);  // nobody gives points to the other side for nothing
           if(!foe&&i===3&&P[c]<4)hint.push([p,more&~aceOf(s,t),.55])}
