@@ -36,18 +36,25 @@ const spokenText=s=>s.replace(/!/g,'').split(' و').map(p=>p.split(' ').map(w=>S
 const arabicVoice=()=>{const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));return v.find(x=>/^ar[-_](SA|001)/i.test(x.lang))||v[0]||null};
 const VOICE={base:1,each:true};                                // pitch, and whether every seat sounds different
 // Calls recorded by the game's owner. They win over the phone's voice; a call without a recording is still read by the phone.
-const CLIPS={'صن':'voice/sun.mp3'},clips={};let clipAc=null;
+const CLIPS={'صن':'sun','حكم':'hokum','أشكل':'ashkal','بس':'bas','ولا':'wala','سبيت':'spade','هاص':'heart','شريا':'club','ديمن':'diamond','دبل':'dbl','ثري':'thri','فور':'four','قهوة':'coffee',
+  'سرا':'sira','خمسين':'fifty','مية':'mia','أربعمية':'fourh','بلوت':'baloot','إكه':'ikka','سوا':'sawa','قيد':'qaid'},clips={};
+let clipAc=null,clipEnd=0,clipOn=[];
 function loadClips(ac){
   if(clipAc)return;clipAc=ac;
-  for(const [k,f] of Object.entries(CLIPS))fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{clips[k]=b}).catch(()=>{});
+  for(const [k,f] of Object.entries(CLIPS))fetch('voice/'+f+'.mp3?2').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{clips[k]=b}).catch(()=>{});
 }
-function playClip(text){
-  const b=clips[text.replace(/!/g,'')];if(!b||clipAc.state!=='running')return false;
+function playClip(text,seat){                                  // every word of the call must have a recording
+  const L=text.replace(/!/g,'').split(' و').join(' ').split(' ').filter(Boolean).map(w=>clips[w]);
+  if(!L.length||L.some(b=>!b)||clipAc.state!=='running')return false;
   if('speechSynthesis' in window)speechSynthesis.cancel();     // one voice at a time
-  const s=clipAc.createBufferSource();s.buffer=b;s.connect(clipAc.destination);s.start();return true;
+  const now=clipAc.currentTime,rate=1+(VOICE.base*(VOICE.each?[1,1.2,.75,.9][seat]:1)-1)*.35;   // the settings only shade his voice
+  let at=clipEnd;if(at<now||at>now+1.2){if(at>now)clipOn.forEach(s=>{try{s.stop()}catch{}});at=now}   // wait for the last call, but never fall behind the game
+  clipOn=clipOn.filter(s=>s.end>now);
+  for(const b of L){const s=clipAc.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(clipAc.destination);s.start(at);at+=b.duration/rate-.06;s.end=at;clipOn.push(s)}
+  clipEnd=at;return true;
 }
 function speak(text,seat){                                     // false when this device has no Arabic voice
-  if(playClip(text))return true;
+  if(playClip(text,seat))return true;
   if(!('speechSynthesis' in window))return false;
   const v=arabicVoice();if(!v)return false;
   if(speechSynthesis.pending)speechSynthesis.cancel();         // never fall behind the game
