@@ -35,7 +35,19 @@ const SPOKEN={'بس':'بَسّ','ولا':'وَلا','صن':'صَنّ','حكم':'
 const spokenText=s=>s.replace(/!/g,'').split(' و').map(p=>p.split(' ').map(w=>SPOKEN[w]||w).join(' ')).join(' وْ ');
 const arabicVoice=()=>{const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));return v.find(x=>/^ar[-_](SA|001)/i.test(x.lang))||v[0]||null};
 const VOICE={base:1,each:true};                                // pitch, and whether every seat sounds different
+// Calls recorded by the game's owner. They win over the phone's voice; a call without a recording is still read by the phone.
+const CLIPS={'صن':'voice/sun.mp3'},clips={};let clipAc=null;
+function loadClips(ac){
+  if(clipAc)return;clipAc=ac;
+  for(const [k,f] of Object.entries(CLIPS))fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{clips[k]=b}).catch(()=>{});
+}
+function playClip(text){
+  const b=clips[text.replace(/!/g,'')];if(!b||clipAc.state!=='running')return false;
+  if('speechSynthesis' in window)speechSynthesis.cancel();     // one voice at a time
+  const s=clipAc.createBufferSource();s.buffer=b;s.connect(clipAc.destination);s.start();return true;
+}
 function speak(text,seat){                                     // false when this device has no Arabic voice
+  if(playClip(text))return true;
   if(!('speechSynthesis' in window))return false;
   const v=arabicVoice();if(!v)return false;
   if(speechSynthesis.pending)speechSynthesis.cancel();         // never fall behind the game
