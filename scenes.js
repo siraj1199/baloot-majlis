@@ -59,5 +59,5 @@ const SCENES=(()=>{
   ];
 })();
 const freeScene=id=>SCENES.some(s=>s.id===id&&s.free);
-const sceneCss=()=>SCENES.map(s=>s.img?`.sc-${s.id}{background:${s.label} url(scene/${s.id}-s.webp) center/cover}#table.sc-${s.id}{background:none}body[data-sc=${s.id}]{background:${s.label} url(scene/${s.id}.webp) center/cover}`:`.sc-${s.id},#table.sc-${s.id}{background:${s.label} url("data:image/svg+xml,${encodeURIComponent(s.svg)}") center/cover}`).join('');
+const sceneCss=()=>SCENES.map(s=>s.img?`.sc-${s.id}{background:${s.label} url(scene/${s.id}-s.webp?2) center/cover}#table.sc-${s.id}{background:none}body[data-sc=${s.id}]{background:${s.label} url(scene/${s.id}.webp?2) center/cover}`:`.sc-${s.id},#table.sc-${s.id}{background:${s.label} url("data:image/svg+xml,${encodeURIComponent(s.svg)}") center/cover}`).join('');
 if(typeof module!=='undefined')module.exports={SCENES,freeScene};
