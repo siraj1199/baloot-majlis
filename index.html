@@ -122,7 +122,8 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;
 .coin{width:22px;height:22px;flex:none;vertical-align:-5px}.hm{position:relative}.gold{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));display:flex;gap:6px;align-items:center;background:#0005;color:#ffd98a;border-radius:22px;padding:0 12px;min-height:44px;font-size:18px;font-weight:800;z-index:3}
 .bal{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--gold);border-radius:16px;padding:12px 16px;margin:10px 0}.bal .coin{width:38px;height:38px}.bal b{font:400 36px/1.1 Lalezar,sans-serif;padding-top:5px}.bal span{color:var(--cream);margin-inline-start:auto}
 .kind{border:0;padding:0;margin:14px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}.kind legend{font-weight:700;padding:0 0 6px}.kind label{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#1d11130f;border-radius:14px;padding:12px;min-height:0;margin:0;cursor:pointer}.kind label:has(:checked){box-shadow:0 0 0 3px var(--red);background:#fffdf8}.kind label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:4px}.kind input{position:absolute;opacity:0;width:1px;height:1px}.kind b{font:400 24px/1.2 Lalezar,sans-serif}.kind small{font-size:14px;line-height:1.4}.kind i{font-style:normal;font-weight:800;margin-top:auto;padding-top:4px}
-.on-sc{--tink:#fff6e6;--tred:#ffcf7a}.on-sc .brand{display:none}.on-sc .seat b{background:#1d1113d9;border-radius:9px;padding:3px 7px 1px;width:max-content;margin:auto}.on-sc .seat small{background:#1d1113d9;border-radius:9px;padding:1px 7px;width:max-content;margin:2px auto 0}.on-sc .seat small:empty{display:none}.on-sc .s1 b,.on-sc .s1 small{margin-right:0}.on-sc .s3 b,.on-sc .s3 small{margin-left:0}.on-sc .up>b{background:#1d1113d9;border-radius:9px;padding:3px 9px 1px}.on-sc .seat svg{box-shadow:0 2px 8px #0008}
+.on-sc{--tink:#fff6e6;--tred:#ffcf7a}.on-sc .brand{display:none}.on-sc .seat b{background:#1d1113d9;border-radius:9px;padding:3px 7px 1px;width:max-content;margin:auto}.on-sc .seat small{background:#1d1113d9;border-radius:9px;padding:1px 7px;width:max-content;margin:2px auto 0}.on-sc .seat small:empty{display:none}.on-sc .s1 b,.on-sc .s1 small{margin-right:0}.on-sc .s3 b,.on-sc .s3 small{margin-left:0}.on-sc .up>b{background:#1d1113d9;border-radius:9px;padding:3px 9px 1px}.on-sc .seat>svg{box-shadow:0 2px 8px #0008}
+body:not([data-sc=""])[data-sc]{background-repeat:no-repeat}body:not([data-sc=""])[data-sc] header{background:linear-gradient(#1d0a0cf2,#1d0a0cb8)}body:not([data-sc=""])[data-sc] #act{background:#1d0a0cc4}body:not([data-sc=""])[data-sc] #hand{background:linear-gradient(#1d0a0cc4,#1d0a0c40)}
 .have{display:flex;gap:6px;align-items:center;margin-inline-start:auto;margin-inline-end:10px;font-weight:800;font-size:18px}.tabs{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin-bottom:12px}.tabs button{background:var(--cream);color:var(--ink);padding:8px 4px;font-size:15px;white-space:nowrap}.tabs [aria-pressed=true]{background:var(--ink);color:var(--gold)}
 .goods{display:grid;grid-template-columns:1fr 1fr;gap:12px}.it{background:var(--cream);border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 0 #1d111322;min-width:0}.it>b{font:400 23px/1.2 Lalezar,sans-serif;margin:7px 0 5px}.it small{font-size:14px;margin:-6px 0 6px}.it button{width:100%;padding:8px 6px}.it button *{pointer-events:none}.it [aria-pressed=true]{background:#1d111318;color:var(--ink)}.it :disabled,#dlgc section>:disabled{color:var(--ink);opacity:1;background:#1d111318}.goods+h3{margin-top:18px}.foot button{gap:6px}.foot svg{flex:none}.it :disabled{background:#1d111318;color:var(--ink);opacity:1}
 .scn{width:100%;aspect-ratio:1/1.1;border-radius:12px}.plain{display:grid;place-items:center;background:#1d11130f;--w:84px;aspect-ratio:1/.95}.pile{height:62px;display:flex;align-items:center;justify-content:center}.pile .coin{width:40px;height:40px}.pile .coin+.coin{margin-inline-start:-22px}.pack{position:relative}.pack strong{font-size:19px;line-height:1.5}.pack em{position:absolute;top:-9px;right:-3px;background:var(--red);color:var(--cream);font:700 14px/1 Tajawal,sans-serif;padding:6px 9px 4px;border-radius:10px}
@@ -197,7 +198,7 @@ const points=()=>SERVER?RG.pts:opt.pts;            // with the server running, o
 const myRank=()=>rankOf_(points());
 let paused=false,pick=null,home=false,talk=[];
 const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const OPT={coach:true,snd:true,fx:true,voice:true,each:true,tone:'1',who:'faisal',cut:false,shade:true,steps:false,mark:true,chat:true,pre:false,sure:false,table:'beige',deck:'plain',back:'sadu',scene:'',pts:0,gain:0,w:0,l:0};
+const OPT={coach:true,snd:true,fx:true,voice:true,each:true,tone:'1',who:'faisal',cut:false,shade:true,steps:false,mark:true,chat:true,pre:false,sure:false,table:'beige',deck:'plain',back:'sadu',scene:'fakhr',sv:1,pts:0,gain:0,w:0,l:0};
 let G,saidIkka=false,early=null,opt={...OPT},note='',due=0,timer=0,seen=-1;
 const store=()=>{try{localStorage.setItem('majlis-baloot-1',JSON.stringify({G:N.on?localG:G,opt}))}catch{}};
 const state=()=>({G:N.on?localG:G,opt,note});
@@ -258,7 +259,7 @@ function sweep(){
 const bought=()=>`<span class="buy" aria-label="المشتري، ${mode()}${G.mult>1?'، '+UPS[G.mult]:''}">${G.t<0?'صن':'حكم'+sv(G.t,G.t&1?'#c9141c':'#1b1517')}${G.mult>1?`<em>${UPS[G.mult]}${G.lock?' مقفول':''}</em>`:''}</span>`;
 function draw(){
   sweep();
-  const sc=N.on&&G.scene||opt.scene,ok=SCENES.some(s=>s.id===sc);$('table').className=ok?'on-sc sc-'+sc:'';   // the room owner's background, else my own
+  const sc=N.on&&G.scene||opt.scene,ok=SCENES.find(s=>s.id===sc);$('table').className=ok?'on-sc sc-'+sc:'';document.body.dataset.sc=ok&&ok.img?sc:'';   // the room owner's background, else my own
   $('score').innerHTML=`<div><b>${G.score[0]}</b><span>${N.watching?'الأول':'لنا'}</span></div><div><b>${G.score[1]}</b><span>${N.watching?'الثاني':'لهم'}</span></div>`;
   const playing=!asking()&&G.phase!=='redeal';
   const w=G.phase==='trick'?best(G.trick,G.t).p:-1;
@@ -977,7 +978,7 @@ function newsClick(k,b){
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
 // A phone may keep an old copy of the page, most of all when it is opened from its icon. If a newer one is out, load it, but only from
 // the quiet home screen. The scripts are fetched again first, so that the new page never runs with old ones.
-const VER='20261231024538';                                                // written by release.sh, together with version.txt
+const VER='20270101221707';                                                // written by release.sh, together with version.txt
 let freshing=false;
 async function freshen(){
   const idle=()=>home&&!dlg.open&&!N.on&&!RG.finding&&!document.hidden;if(freshing||!idle()||!/^https?:/.test(location.protocol))return;freshing=true;
@@ -1208,7 +1209,7 @@ function start(d){
   home=true;
   let s=d&&d.G?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('majlis-baloot-1'))}catch{}
   if(s&&s.G){G=s.G;if(!G.mult)Object.assign(G,{mult:1,lock:false,ask:[],dbl:null,taker:G.buyer}); if(!G.tricks)Object.assign(G,{tricks:[],sawa:null,cut:false}); // saves made before these rules existed
-    opt={...opt,...s.opt};look();sndIcon();note=s.note||'';next()}else fresh();
+    opt={...opt,...s.opt};if(!s.opt.sv){opt.sv=1;if(!opt.scene&&opt.table==='beige')opt.scene=OPT.scene}look();sndIcon();note=s.note||'';next()}else fresh();
   if(!N.on)setHome(true);invited();
   if(SERVER&&!hashCode_()&&ls.get('arba-ranked')){rankScreen('load');RG.connect()}   // reloaded in the middle of a ranked game
   else setTimeout(()=>RG.stay(),1500);                         // signed in before: friends see him online

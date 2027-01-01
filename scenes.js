@@ -25,6 +25,8 @@ const SCENES=(()=>{
     +shade(88,108,224,264,8)+box(88,108,224,264,a,8)+[96,284].map(x=>box(x,108,20,264,b,0)+box(x+7,108,6,264,a,0)).join('')+dot(200,240,62,b)+dot(200,240,54,d)+at(200,240,0,1.300,ball)
     +at(30,240,-90,.95,seat(a,d,b))+at(370,240,90,.95,seat(a,d,b))+at(200,58,0,.8,seat(a,d,b))+at(200,424,180,.8,seat(a,d,b))+at(66,122,-24,.8,scarf(a,b))+at(336,368,-24,.8,scarf(a,b))+at(338,122,0,.95,dallah())+at(62,366,0,.7,ball));
   return [
+    // a picture that fills the whole screen, behind the cards in hand too: scene/<id>.webp, and a small <id>-s.webp for the shop
+    {id:'fakhr',name:'المجلس الفخم',free:true,label:'#8a5a3c',img:true},
     S('majlis','المجلس',true,'#8e1b20',box(0,0,400,480,'#d9bd8d',0)+rep(12,i=>line(`M0 ${20+i*40}H400`,'#c9a974',1.500))+rug('#efe0be','#8e1b20','#a3262c')+medal('#e0c48d','#efe0be')+round('#8e1b20','#5e0f14','#ffcf7a')+at(66,76,0,1.150,dallah())+at(338,404,0,1,dallah())),
     S('farm','المزرعة',true,'#2f7134',box(0,0,400,480,'#6fa045',0)+rep(60,i=>line(`M${(i*83)%400} ${(i*137)%480}l3-8 3 8`,i%2?'#5a8a36':'#86b657',2.500))+fill('M400 60C350 40 330 80 340 130S400 170 400 170z','#4fa3b8')+fill('M400 74C362 58 344 88 352 128S400 156 400 156z','#7cc6d4')+shade(86,104,228,272,4)+box(86,104,228,272,'#d8bf86',4)+rep(17,i=>line(`M90 ${112+i*16}H310`,i%4===1?'#2f7134':'#c2a467',i%4===1?5:1.500))+at(44,64,10,1.300,palm)+at(40,420,40,1.350,palm)+at(366,430,0,1.250,palm)+at(200,46,0,.9,seat('#c46a2b','#8f4517','#ffe3b0'))+at(200,446,180,.9,seat('#c46a2b','#8f4517','#ffe3b0'))+at(24,240,-90,.9,seat('#c46a2b','#8f4517','#ffe3b0'))+at(376,240,90,.9,seat('#c46a2b','#8f4517','#ffe3b0'))+at(112,82,0,.9,dallah('#c9ced4'))),
     S('tent','الخيمة',false,'#2a1a14',box(0,0,400,480,'#c79a62',0)+rep(10,i=>box(i*40,0,20,70,i%2?'#1f1512':'#efe3cc',0))+zig(0,70,400,20,-12,'#8e1b20')+rep(10,i=>box(i*40,424,20,56,i%2?'#1f1512':'#efe3cc',0))+zig(0,424,400,20,12,'#8e1b20')+rug('#7d181e','#ffcf7a','#ffcf7a')+medal('#1f1512','#a3262c')+round('#2a1a14','#120b09','#e04a3a')+at(66,112,0,1,lamp)+at(334,112,0,1,lamp)+at(66,372,0,1,lamp)+at(336,370,0,1.100,dallah())),
@@ -57,5 +59,5 @@ const SCENES=(()=>{
   ];
 })();
 const freeScene=id=>SCENES.some(s=>s.id===id&&s.free);
-const sceneCss=()=>SCENES.map(s=>`.sc-${s.id},#table.sc-${s.id}{background:${s.label} url("data:image/svg+xml,${encodeURIComponent(s.svg)}") center/cover}`).join('');
+const sceneCss=()=>SCENES.map(s=>s.img?`.sc-${s.id}{background:${s.label} url(scene/${s.id}-s.webp) center/cover}#table.sc-${s.id}{background:none}body[data-sc=${s.id}]{background:${s.label} url(scene/${s.id}.webp) center/cover}`:`.sc-${s.id},#table.sc-${s.id}{background:${s.label} url("data:image/svg+xml,${encodeURIComponent(s.svg)}") center/cover}`).join('');
 if(typeof module!=='undefined')module.exports={SCENES,freeScene};
