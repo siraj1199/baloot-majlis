@@ -14,7 +14,7 @@ import League from './league.js';
 import Guard from './guard.js';
 import News from './news.js';
 import Earn from './earn.js';
-const {newTable,act,pending,view,turnLeft,kicked,restLeft}=Table,{WIN,LOSS,HALF,rankOf_,cleanName}=Ranks;
+const {newTable,act,pending,view,turnLeft,kicked,restLeft}=Table,{WIN,LOSS,HALF,lineOf,cleanName}=Ranks;
 
 // Deal with cryptographic randomness, so the cards cannot be predicted.
 let pool=null,at=0;
@@ -145,8 +145,8 @@ export class Majlis extends DurableObject{                     // coins are adde
     const uid=c.uid,m=this.games.get(this.where.get(uid));
     if(a.k==='find'&&this.inTour.has(uid))this.send(uid,{k:'tourno',r:'in'});
     else if(a.k==='find'&&!m){if(!this.line.includes(uid)){
-        this.line.push(uid);this.since.set(uid,now());setTimeout(()=>{if(this.line.includes(uid))this.match(rankOf_(this.me(uid).pts))},this.fill()+50)}
-      this.match(rankOf_(this.me(uid).pts))}
+        this.line.push(uid);this.since.set(uid,now());setTimeout(()=>{if(this.line.includes(uid))this.match(lineOf(this.me(uid).pts))},this.fill()+50)}
+      this.match(lineOf(this.me(uid).pts))}
     else if(a.k==='stop')this.unline(uid);
     else if(a.k==='top')this.send(uid,{k:'top',...this.top(uid)});
     else if(a.k==='erase')this.erase(c);
@@ -279,9 +279,9 @@ export class Majlis extends DurableObject{                     // coins are adde
 
   fill(){return +this.env.FILL||FILL}
   // ---- waiting lines: only people of the same rank play together ----
-  inRank(r){return this.line.filter(u=>rankOf_(this.me(u).pts)===r)}
+  inRank(r){return this.line.filter(u=>lineOf(this.me(u).pts)===r)}
   tell(r){const L=this.inRank(r);for(const u of L)this.send(u,{k:'wait',n:L.length,online:this.socks.size,left:Math.max(0,this.fill()-(now()-this.since.get(L[0])))})}
-  unline(uid){const i=this.line.indexOf(uid);if(i<0)return;this.line.splice(i,1);this.tell(rankOf_(this.me(uid).pts))}
+  unline(uid){const i=this.line.indexOf(uid);if(i<0)return;this.line.splice(i,1);this.tell(lineOf(this.me(uid).pts))}
   match(r){
     const L=this.inRank(r).slice(0,4);if(!L.length||(L.length<4&&now()-this.since.get(L[0])<this.fill()))return this.tell(r);
     this.line=this.line.filter(u=>!L.includes(u));
