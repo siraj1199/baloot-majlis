@@ -3,7 +3,7 @@ const SERVER='wss://baloot-majlis.arba-harareef.workers.dev/';  // the Cloudflar
 const GOOGLE=false;                                            // show Google sign-in: turn on after enabling it in Firebase
 
 function makeRanked(ui){
-  const R={on:false,ranked:true,started:true,host:false,finding:false,ended:null,pts:0,coins:0,user:null};
+  const R={on:false,ranked:true,started:true,host:false,finding:false,ended:null,pts:0,coins:0,daily:null,earn:null,user:null};
   try{R.pts=+ls.get('arba-rank')||0}catch{}
   let ws=null,want=false,tries=0,retry=0,beat=0,heard=0,sent=0,sentAt=0,view=null,gone=false,erased=null,quiet=false,leaving=false;   // leaving: walked out, the server has not confirmed yet
   // quiet: connected in the background, only to be seen by friends and to get their invitations
@@ -31,7 +31,7 @@ function makeRanked(ui){
   function again(){if(R.on&&!R.ended)ui.banner('انقطع اتصالك، نحاول نرجّعك…');else ui.screen(R.finding?'find':'home','انقطع الاتصال بالسيرفر، نحاول مرة ثانية…');
     retry=setTimeout(()=>connect(quiet),Math.min(1500*++tries,8000))}
   function got(m){
-    if(m.k==='me'){tries=0;ui.banner('');Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,name:m.name,code:m.code,coins:+m.coins||0,cups:+m.cups||0,shop:!!m.shop,boss:m.boss});ui.boss({k:'boss',n:m.boss});save();ls.set('arba-acct','1');ui.coins();
+    if(m.k==='me'){tries=0;ui.banner('');Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,name:m.name,code:m.code,coins:+m.coins||0,daily:m.daily||null,cups:+m.cups||0,shop:!!m.shop,boss:m.boss});ui.boss({k:'boss',n:m.boss});save();ls.set('arba-acct','1');ui.coins();
       if(leaving&&m.playing)return push({k:'leave'});leaving=false;
       if(m.playing)return;                                     // the table follows
       if(R.on&&!R.ended){stopAll();ls.set('arba-ranked',null);return ui.left(R.cup?'انتهت المباراة وأنت غايب. شف جدول البطولة.':'انتهت الصكة وأنت غايب. نقاطك الحين '+m.pts+'.')}
@@ -49,10 +49,11 @@ function makeRanked(ui){
     else if(m.k==='league')ui.league(m);
     else if(['tour','tours','tourno'].includes(m.k)){if(m.k==='tourno')R.finding=false;ui.tour(m)}
     else if(m.k==='bought'||m.k==='gifted'){R.coins=+m.coins||0;ui.coins(m)}
+    else if(m.k==='daily'){R.coins=+m.coins||0;R.daily=m.daily;ui.coins(m)}
     else if(m.k==='top'){R.board=m;if(R.goal==='top')ui.screen('top')}
     else if(m.k==='erased'){want=false;gone=true;drop();if(erased)erased()}
     else if(m.k==='wait'){R.waiting=m;if(R.finding)ui.screen('find')}
-    else if(m.k==='end'){leaving=false;R.gain=m.gain;Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,cups:+m.cups||0});save();ls.set('arba-ranked',null);
+    else if(m.k==='end'){leaving=false;R.gain=m.gain;R.earn=m.earn||null;Object.assign(R,{pts:m.pts,wins:m.wins,losses:m.losses,coins:+m.coins||0,cups:+m.cups||0});save();ls.set('arba-ranked',null);ui.coins();
       if(m.out&&R.on&&m.tour){stopAll();return ui.left('خرجت من البطولة لأن وقتك خلص 3 مرات وما رجعت خلال دقيقة.')}
       if(m.out&&R.on){stopAll();return ui.left(`خرجت من الصكة لأن وقتك خلص 3 مرات وما رجعت خلال دقيقة، وانحسبت عليك خسارة. نقاطك الحين ${m.pts}.`)}
       if(R.on)R.ended=m}
@@ -69,11 +70,12 @@ function makeRanked(ui){
   }
   function send(a){sent=Math.max(Date.now(),sent+1);sentAt=Date.now();push({k:'act',n:sent,a});setTimeout(render,6100)}
   function stopAll(){R.on=R.finding=false;R.ended=null;view=null;sent=0;ui.banner('')}
-  const blank=()=>{R.user=null;Object.assign(R,{pts:0,wins:0,losses:0,name:'',board:null,code:'',coins:0,cups:0,pals:null,boss:undefined});ui.boss({k:'boss'});save();ui.diw({k:'diw',d:null});ui.tour({k:'tour',t:null,why:''});ls.set('arba-acct',null);ui.pals();ui.coins()};
+  const blank=()=>{R.user=null;Object.assign(R,{pts:0,wins:0,losses:0,name:'',board:null,code:'',coins:0,daily:null,cups:0,pals:null,boss:undefined});ui.boss({k:'boss'});save();ui.diw({k:'diw',d:null});ui.tour({k:'tour',t:null,why:''});ls.set('arba-acct',null);ui.pals();ui.coins()};
   Object.assign(R,{auth,connect,send,
     stay(){if(!ws&&!want&&ls.get('arba-acct'))connect(true)},
     linked:()=>!!ws&&ws.readyState===1&&!!R.code,
     pal(k,code,more){push({k,code,...more})},
+    gift(){push({k:'daily'})},
     top(){quiet=false;R.goal='top';if(ws&&ws.readyState===1)push({k:'top'});else connect()},
     async erase(pass){                                         // first the points on our server, then the sign-in itself
       const u=R.user,A=firebase.auth;
