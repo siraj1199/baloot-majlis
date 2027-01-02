@@ -205,7 +205,8 @@ const state=()=>({G:N.on?localG:G,opt,note});
 // Sound: browsers only allow it after a touch, and iOS may suspend it again, so every touch wakes it.
 let ac=null,was=null,primed=false;
 const wake=e=>{if(!opt.snd)return;
-  if(!primed&&e&&e.type!=='pointerup'&&'speechSynthesis' in window){primed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}   // iOS: the first speech must come from a touch
+  if(e&&e.type!=='pointerup')unlockTape();
+  if(!primed&&opt.who==='phone'&&e&&e.type!=='pointerup'&&'speechSynthesis' in window){primed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}   // iOS: the first speech must come from a touch
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'){const a=ac;a.resume().catch(()=>{});setTimeout(()=>{if(ac===a&&a.state!=='running'&&!document.hidden){ac=null;a.close().catch(()=>{})}},800)}   // iOS sometimes cannot wake it after a phone call: the next touch makes a new one
     loadClips(ac)}catch{}};
 fetchClips();addEventListener('online',()=>fetchClips());
@@ -453,7 +454,7 @@ function settings(top=0){
 <section><h3>ظهر ورقك</h3><p>يشوفه اللي يلعبون معك واللي يتفرجون.</p><div class="backs">${BACKS.filter(b=>!b.of).map(b=>`<button ${b.free?`data-set="back:${b.id}" aria-pressed="${opt.back===b.id}"`:`data-soon="${b.id}"`}>${backCard(b.id)}<b>${b.name}</b><small>${b.free?'مجاني':has('back',b)||`${COIN} ${num(b.price||RENT)}`}</small></button>`).join('')}</div></section>
 <section><h3>اللعب</h3>${sw('shade','تظليل الأوراق','تغمّق الورقة اللي ما تقدر تلعبها')}${sw('steps','رفع الأوراق حسب النوع','كل نوع بارتفاع عشان تفرّق بينهم')}${sw('mark','توضيح دورك','ترتفع أوراقك إذا وصلك الدور')}${sw('pre','تحديد الشراء مسبقًا','تختار بس أو صن أو حكم قبل ما يوصلك الدور')}${sw('sure','تأكيد السوا','يسألك قبل ما ينحسب السوا')}${sw('coach','المدرّب','ينبّهك إذا لعبت ورقة ضعيفة ضد الكمبيوتر')}${N.on?'':sw('cut','جلسة القطع','قطع وقيد وسوا، من التوزيعة الجاية')}</section>
 <section><h3>الدردشة</h3>${sw('chat','رسائل الجلسة','تكتب لأصحابك وتشوف رسايلهم وأنتم تلعبون')}</section>
-<section><h3>الصوت</h3>${sw('snd','كل الأصوات')}${sw('fx','المؤثرات','صوت الورق والتنبيهات')}${sw('voice','نطق الكلام','صن، حكم هاص، بلوت…')}${sw('each','صوت مختلف لكل لاعب')}<h4>صوت اللاعبين</h4>${pick('who',WHO)}<h4>نبرة الصوت</h4>${pick('tone',TONES)}</section>
+<section><h3>الصوت</h3>${sw('snd','كل الأصوات')}${sw('fx','المؤثرات','صوت الورق والتنبيهات')}${sw('voice','نطق الكلام','صن، حكم هاص، بلوت…')}${sw('each','صوت مختلف لكل لاعب')}<h4>صوت اللاعبين</h4>${pick('who',WHO)}<p><small>كلمات أبو فيصل الجاهزة: <span id="vst" dir="ltr">${voiceState()}</span></small></p><h4>نبرة الصوت</h4>${pick('tone',TONES)}</section>
 <section><h3>حسابك</h3>${signedIn()&&RG.user&&RG.user.email?`<p>أنت داخل بـ <b dir="ltr" style="overflow-wrap:anywhere">${esc(RG.user.email)}</b><br><small>ما يشوفه غيرك.</small></p>`:''}<div class="col"><button data-x="name">اسمك وبطاقتك</button><button data-x="rules">القوانين</button><button data-x="letter">راسلنا</button><button data-x="blocked">المحظورين</button><button data-x="terms">شروط الاستخدام</button><button data-x="privacy">الخصوصية</button>${RG.boss!==undefined&&!N.on?`<button data-x="cases">البلاغات (${RG.boss})</button>`:''}${N.on||!SERVER?'':signedIn()?'<button data-r="k-bye">تسجيل خروج من الحساب</button>':'<button data-r="k-open">ادخل بحسابك</button>'}${N.on?'':'<button class="del" data-x="wipe">امسح بياناتي</button>'}</div></section>`,'set');
   dlg.scrollTop=top;
 }
@@ -513,7 +514,7 @@ dlg.addEventListener('click',e=>{const qb=e.target.closest('[data-q],[data-k]');
   const rn=e.target.closest('[data-rent]');if(rn)return rentClick(rn.dataset.rent);
   const we=e.target.closest('[data-wear]');if(we){const [k,v]=we.dataset.wear.split(':');opt[k]=v;look();store();if(!home)draw();return redeal((k==='scene'?SCENES:BACKS).find(x=>x.id===v),'')}
   const us=e.target.closest('[data-use]');if(us){const [k,v]=us.dataset.use.split(':');opt[k]=v;look();store();if(!home)draw();return shop(shopTab,dlg.scrollTop)}
-  if(st){const [k,v]=st.dataset.set.split(':');opt[k]=v;if(k==='table')opt.scene='';look();store();if(!home)draw();settings(dlg.scrollTop);dlg.querySelector(`[data-set="${k}:${v}"]`).focus({preventScroll:true});if((k==='tone'||k==='who')&&opt.snd&&opt.voice)speak('حكم',0);return}
+  if(st){const [k,v]=st.dataset.set.split(':');opt[k]=v;if(k==='table')opt.scene='';look();store();if(!home)draw();settings(dlg.scrollTop);dlg.querySelector(`[data-set="${k}:${v}"]`).focus({preventScroll:true});if((k==='tone'||k==='who')&&opt.snd&&opt.voice)speak('حكم',0);if(k==='who')setTimeout(()=>{if($('vst'))$('vst').textContent=voiceState()},900);return}
   const x=e.target.dataset.x;if(!x)return;
   if(x==='set')return settings();if(x==='shop')return shop(shopTab,shopTop);if(x==='rules')return rules();if(x==='privacy'||x==='terms')return lawPage(x);if(x==='letter')return letter();if(x==='blocked')return blockScreen();if(x==='cases')return openOnline('boss');if(x==='name')return cardOf();
   if(x==='wipe')return open(`<h2>وش تبي تمسح؟</h2><h3>بيانات هذا الجوال</h3><p>يروح اسمك وإعداداتك وصكتك من هذا الجوال${signedIn()?'، وتطلع من حسابك. <b>الحساب نفسه يبقى محفوظ</b>، ونقاطك ترجع إذا دخلت فيه':''}.</p><button class="alt wide" data-x="wipe2">امسح من هذا الجوال بس</button>${signedIn()?'<h3 style="margin-top:18px">الحساب كامل</h3><p>ينحذف إيميلك واسمك ونقاطك وعملاتك وأصحابك نهائياً، وما نقدر نرجّعها.</p><button class="wide" data-r="k-gone">احذف حسابي نهائياً</button>':''}<p class="err" id="msg" role="status"></p><button class="quiet" data-x="set">رجوع</button>`,'rank');
@@ -1022,7 +1023,7 @@ function newsClick(k,b){
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
 // A phone may keep an old copy of the page, most of all when it is opened from its icon. If a newer one is out, load it, but only from
 // the quiet home screen. The scripts are fetched again first, so that the new page never runs with old ones.
-const VER='20270102111832';                                                // written by release.sh, together with version.txt
+const VER='20270102112213';                                                // written by release.sh, together with version.txt
 let freshing=false;
 async function freshen(){
   const idle=()=>home&&!dlg.open&&!N.on&&!RG.finding&&!document.hidden;if(freshing||!idle()||!/^https?:/.test(location.protocol))return;freshing=true;

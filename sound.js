@@ -35,34 +35,43 @@ const SPOKEN={'بس':'بَسّ','ولا':'وَلا','صن':'صَنّ','حكم':'
 const spokenText=s=>s.replace(/!/g,'').split(' و').map(p=>p.split(' ').map(w=>SPOKEN[w]||w).join(' ')).join(' وْ ');
 const arabicVoice=()=>{const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));return v.find(x=>/^ar[-_](SA|001)/i.test(x.lang))||v[0]||null};
 const VOICE={base:1,each:true,who:'faisal'};                                // pitch, and whether every seat sounds different
-// "صوت أبو فيصل": calls recorded by the game's owner. They win over the phone's voice; a call without a recording is still read by the phone.
+// "صوت أبو فيصل": calls recorded by the game's owner. The phone's own voice is used only when it is chosen in the settings.
 const CLIPS={'صن':'sun','حكم':'hokum','أشكل':'ashkal','بس':'bas','ولا':'wala','سبيت':'spade','هاص':'heart','شريا':'club','ديمن':'diamond','دبل':'dbl','ثري':'thri','فور':'four','قهوة':'coffee',
   'سرا':'sira','خمسين':'fifty','مية':'mia','أربعمية':'fourh','بلوت':'baloot','إكه':'ikka','سوا':'sawa','قيد':'qaid'},clips={};
-let clipAc=null,clipEnd=0,clipOn=[];const raw={};
+let clipAc=null,clipEnd=0,clipOn=[];const raw={},src={};
 const decodeClips=()=>{if(clipAc)for(const [k,b] of Object.entries(raw)){delete raw[k];new Promise((ok,no)=>clipAc.decodeAudioData(b.slice(0),ok,no)).then(x=>{clips[k]=x},()=>{if(!clips[k])raw[k]=b})}};
 function fetchClips(n=0){                                       // as soon as the page opens; what failed is asked for again
-  const miss=Object.entries(CLIPS).filter(([k])=>!clips[k]&&!raw[k]);
-  Promise.all(miss.map(([k,f])=>fetch('voice/'+f+'.mp3?2').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{raw[k]=b;decodeClips()}).catch(()=>1))).then(r=>{if(r.some(Boolean))setTimeout(()=>fetchClips(n+1),Math.min(2000*2**n,30000))});
+  const miss=Object.entries(CLIPS).filter(([k])=>!src[k]);
+  Promise.all(miss.map(([k,f])=>fetch('voice/'+f+'.mp3?2').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{src[k]='data:audio/mpeg;base64,'+btoa(String.fromCharCode(...new Uint8Array(b)));raw[k]=b;decodeClips()}).catch(()=>1))).then(r=>{if(r.some(Boolean))setTimeout(()=>fetchClips(n+1),Math.min(2000*2**n,30000))});
 }
 function loadClips(ac){clipAc=ac;decodeClips()}                // on every touch: the phone may have given us a new audio context
-function playClip(text,seat){                                  // every word of the call must have a recording
-  const L=text.replace(/!/g,'').split(' و').join(' ').split(' ').filter(Boolean).map(w=>clips[w]);
-  if(!L.length||L.some(b=>!b)||!clipAc||clipAc.state!=='running')return false;
-  if('speechSynthesis' in window)speechSynthesis.cancel();     // one voice at a time
-  const now=clipAc.currentTime,rate=1+(VOICE.base*(VOICE.each?[1,1.2,.75,.9][seat]:1)-1)*.35;   // the settings only shade his voice
+// iOS stops the audio context when something else speaks, or after a phone call; an <audio> element goes on. It has to be started by a touch once.
+let tape=null,tapeOk=false,tapeOn=false,tapeQ=[];
+const SILENT='data:audio/wav;base64,UklGRkQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+function unlockTape(){if(tapeOk)return;tape=tape||new Audio();tape.src=SILENT;const p=tape.play();if(p)p.then(()=>{tapeOk=true},()=>{})}
+function tapeNext(){
+  const x=tapeQ.shift();if(!x){tapeOn=false;return}tapeOn=true;let over=false;const next=()=>{if(!over){over=true;clearTimeout(t);tapeNext()}},t=setTimeout(next,2500);
+  tape.onended=tape.onerror=next;tape.preservesPitch=tape.webkitPreservesPitch=false;tape.src=src[x.w];tape.defaultPlaybackRate=tape.playbackRate=x.rate;const p=tape.play();if(p)p.catch(next);
+}
+function playTape(L,rate){if(tapeQ.length>3)tapeQ=[];tapeQ.push(...L.map(w=>({w,rate})));if(!tapeOn)tapeNext();return true}
+let beatAt=-1,stuck=false;if(typeof window!=="undefined")setInterval(()=>{if(clipAc){stuck=clipAc.state==='running'&&clipAc.currentTime===beatAt;beatAt=clipAc.currentTime}},1000);   // says it runs, but its clock stands still
+const voiceState=()=>`${Object.keys(src).length} / ${Object.keys(CLIPS).length} ${clipAc?stuck?'stuck':clipAc.state:'none'} ${tapeOk?1:0}`;
+const wordsOf=text=>text.replace(/!/g,'').split(' و').join(' ').split(' ').filter(Boolean);
+function playClip(text,seat){                                  // false: not loaded yet
+  const W=wordsOf(text),L=W.map(w=>clips[w]),rate=1+(VOICE.base*(VOICE.each?[1,1.2,.75,.9][seat]:1)-1)*.35;   // the settings only shade his voice
+  if('speechSynthesis' in window&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel();   // one voice at a time
+  if(!clipAc||clipAc.state!=='running'||stuck||tapeOn||L.some(b=>!b))return tapeOk&&W.every(w=>src[w])?playTape(W,rate):false;
+  const now=clipAc.currentTime;
   let at=clipEnd;if(at<now||at>now+1.2){if(at>now)clipOn.forEach(s=>{try{s.stop()}catch{}});at=now}   // wait for the last call, but never fall behind the game
   clipOn=clipOn.filter(s=>s.end>now);
   for(const b of L){const s=clipAc.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(clipAc.destination);s.start(at);at+=b.duration/rate-.06;s.end=at;clipOn.push(s)}
   clipEnd=at;return true;
 }
-const recorded=text=>text.replace(/!/g,'').split(' و').join(' ').split(' ').filter(Boolean).every(w=>CLIPS[w]);
-function speak(text,seat,tries=15){                            // false when this device has no Arabic voice
-  if(VOICE.who==='faisal'){
+function speak(text,seat,tries=15){                            // false when this device cannot say it
+  if(VOICE.who==='faisal'){                                    // never the phone's voice: on iOS it also stops the recordings
+    if(!wordsOf(text).every(w=>CLIPS[w]))return false;
     if(playClip(text,seat))return true;
-    if(tries>0&&clipAc&&recorded(text)){                       // still loading, or the phone stopped the sound (a call, another app): a moment of patience before the phone's voice
-      if(clipAc.state!=='running')clipAc.resume().catch(()=>{});
-      setTimeout(()=>{if(!document.hidden)speak(text,seat,tries-1)},100);return true}
-  }
+    if(tries>0)setTimeout(()=>{if(!document.hidden)speak(text,seat,tries-1)},100);return tries>0}
   if(!('speechSynthesis' in window))return false;
   const v=arabicVoice();if(!v)return false;
   if(speechSynthesis.pending)speechSynthesis.cancel();         // never fall behind the game
