@@ -42,7 +42,8 @@ function makeRanked(ui){
     else if(m.k==='friends'){R.pals=m;ui.pals()}
     else if(m.k==='pal')ui.pal(m);
     else if(m.k==='news')ui.news(m);
-    else if(m.k==='boss'||m.k==='reports'){if(m.coins>=0){R.coins=m.coins;ui.coins()}ui.boss(m)}
+    else if(m.k==='boss'&&m.quiet){R.coins=+m.coins||0;ui.coins()}
+    else if(['boss','reports','panel'].includes(m.k)){if(m.coins>=0){R.coins=m.coins;ui.coins()}ui.boss(m)}
     else if(m.k==='invite')ui.invite(m);
     else if(['diw','diwno','dtalk','dfind'].includes(m.k))ui.diw(m);
     else if(['hall','htalk','hallno'].includes(m.k))ui.hall(m);
