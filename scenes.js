@@ -1,5 +1,5 @@
 // Session backgrounds, seen from above and drawn in code: seats round the edges, an empty middle for the cards.
-// free: false = for rent later; until accounts and coins work nobody can use it, and the room owner's phone refuses it.
+// free: false = rented with gold coins for some days (server/worker.js keeps who has what).
 const SCENES=(()=>{
   const n2=x=>Math.round(x*10)/10,rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
   const box=(x,y,w,h,f,r=8,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`,dot=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;

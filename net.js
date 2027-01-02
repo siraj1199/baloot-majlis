@@ -155,7 +155,7 @@ function makeNet(ui){
     N.host=true;N.closes=!saves;beats=0;if(T){T.host=N.seat;T.out[N.seat]=false}else save();
     const ref=room.child('act'),f=s=>{let a;try{a=JSON.parse(s.val())}catch{return}
         if(!a||!(a.n>(acks[s.key]||0)))return;acks[s.key]=a.n;const seat=seatOf(s.key);if(T&&seat>=0){if(a.k==='chat')return say(seat,s.key,a.t);               // must not restart anybody's clock
-          if(a.k==='skin'){if(freeBack(a.d)){(T.skins=T.skins||{})[s.key]=a.d}return push()}
+          if(a.k==='skin'){if(BACKS.some(b=>b.id===a.d)){(T.skins=T.skins||{})[s.key]=a.d}return push()}
           if(a.k==='back'){T.out[seat]=false;act(T,seat,{k:'here'});people()}else act(T,seat,a)}changed()};
     for(const ev of ['child_added','child_changed']){ref.on(ev,f,()=>{});hostOffs.push(()=>ref.off(ev,f))}
     if(T){people();changed()}
@@ -236,7 +236,7 @@ function makeNet(ui){
   }
   async function begin(){
     if(T)return;
-    T=newTable([0,1,2,3].map(s=>!!seats[s]),N.seat,meta.cut,N.set.s);T.intro=3000;T.one=N.one;T.scene=freeScene(N.scene)?N.scene:'';people();
+    T=newTable([0,1,2,3].map(s=>!!seats[s]),N.seat,meta.cut,N.set.s);T.intro=3000;T.one=N.one;T.scene=ui.have('scene',N.scene)?N.scene:'';people();
     await room.child('meta/on').set(true);changed();
   }
 

@@ -83,6 +83,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     this.sql.exec('CREATE TABLE IF NOT EXISTS owned(uid TEXT,item TEXT,until INTEGER,PRIMARY KEY(uid,item))');
     this.sql.exec('CREATE INDEX IF NOT EXISTS best ON players(pts DESC,wins DESC)');
     this.diwInit();this.tourInit();this.guardInit();this.newsInit();this.hallInit();this.leagueInit();this.earnInit();
+    if(!this.sql.exec('PRAGMA table_info(players)').toArray().some(c=>c.name==='back'))this.sql.exec('ALTER TABLE players ADD COLUMN back TEXT');
     this.sql.exec('CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,data TEXT)');
     for(const r of this.sql.exec('SELECT data FROM games').toArray()){   // after a restart
       const m=JSON.parse(r.data);m.T.key=null;m.T.holdAt=Date.now();m.gone=[0,1,2,3].map(()=>Date.now());this.games.set(m.id,m);
@@ -131,7 +132,7 @@ export class Majlis extends DurableObject{                     // coins are adde
       this.sql.exec('UPDATE players SET code=? WHERE uid=?',code,uid)}
     this.ownerCoins(uid);
     const m=this.games.get(this.where.get(uid));
-    this.send(uid,{k:'me',...this.me(uid),daily:this.dailyOf(uid),playing:!!m,shop:this.env.SHOP==='on',boss:uid===this.boss?this.waiting():undefined});if(!m)this.presents(uid);
+    this.send(uid,{k:'me',...this.me(uid),daily:this.dailyOf(uid),owned:this.owned(uid),playing:!!m,shop:this.env.SHOP==='on',boss:uid===this.boss?this.waiting():undefined});if(!m)this.presents(uid);
     if(m){m.gone[m.uids.indexOf(uid)]=0;this.people(m);this.changed(m)}
     if(await this.ctx.storage.getAlarm()===null)await this.ctx.storage.setAlarm(Date.now()+30000);
   }
@@ -160,6 +161,7 @@ export class Majlis extends DurableObject{                     // coins are adde
     else if(a.k==='block'||a.k==='unblock')this.block(uid,a);
     else if(['boss','reports','judge'].includes(a.k))this.ruled(uid,a);
     else if(['rent','open','gift'].includes(a.k))this.buy(uid,a);
+    else if(a.k==='skin'&&Backs.BACKS.some(b=>b.id===a.d))this.sql.exec('UPDATE players SET back=? WHERE uid=?',a.d,uid);   // checked when it is shown
     else if(a.k==='daily')this.daily(uid);
     else if(a.k==='leave'&&m)this.quit(m,m.uids.indexOf(uid));
     else if(a.k==='act'&&m){
@@ -188,9 +190,12 @@ export class Majlis extends DurableObject{                     // coins are adde
       this.sql.exec('UPDATE players SET coins=coins+? WHERE uid=?',n,uid);return 'ok'});
   }
   owned(uid){return this.sql.exec('SELECT item,until FROM owned WHERE uid=? AND until>?',uid,Date.now()).toArray()}
+  backFor(uid){                                                // the card back he chose, if it is free or his days are not over
+    const r=uid&&this.sql.exec('SELECT back FROM players WHERE uid=?',uid).toArray()[0],b=r&&Backs.BACKS.find(b=>b.id===r.back);
+    return b&&(b.free||this.owned(uid).some(o=>o.item==='back:'+b.id))?b.id:'sadu'}
   buy(uid,a){                                                  // rent an item, or open a session. The prices are ours, never the phone's
     const re=r=>this.send(uid,{k:'bought',r,id:a.id,coins:this.me(uid).coins,owned:this.owned(uid)});
-    if(this.env.SHOP!=='on')return re('closed');               // until coins can be bought, nothing is charged
+    if(a.k!=='rent'&&this.env.SHOP!=='on')return re('closed'); // until coins can be bought, sessions are free and nothing is given away
     if(typeof a.id!=='string'||!/^[\w-]{8,40}$/.test(a.id))return;   // the phone's own number for this purchase: asked twice, charged once
     const ref=uid+':'+a.id;
     if(a.k==='open')return re(this.coins(uid,-(a.pub?Prices.OPEN_PRICE:Prices.ROOM_PRICE),a.pub?'public':'private',ref));
@@ -297,7 +302,8 @@ export class Majlis extends DurableObject{                     // coins are adde
   changed(m){
     clearTimeout(m.timer);const g=m.T.g;
     if(g.phase==='over'&&!m.done)this.finish(m);
-    m.uids.forEach((u,s)=>{if(m.left[s]||m.gone[s])return;const v=view(g,s);v.ack=m.acks[s];v.left=turnLeft(m.T);v.miss=m.T.miss[s];v.rest=restLeft(m.T,s);
+    m.backs=m.backs||m.uids.map((u,s)=>m.bot[s]?['sea','palm'][s&1]:this.backFor(u));
+    m.uids.forEach((u,s)=>{if(m.left[s]||m.gone[s])return;const v=view(g,s);v.backs=[0,1,2,3].map(i=>m.backs[(i+s)%4]);v.ack=m.acks[s];v.left=turnLeft(m.T);v.miss=m.T.miss[s];v.rest=restLeft(m.T,s);
       this.send(u,{k:'view',v,names:[0,1,2,3].map(i=>m.names[(i+s)%4]),away:[0,1,2,3].map(i=>i>0&&!m.bot[(i+s)%4]&&!!(m.gone[(i+s)%4]||m.left[(i+s)%4])),half:m.half,g:m.id,tour:!!m.tour})});
     if(m.done)return this.close(m);
     const {timer,...data}=m;this.sql.exec('UPDATE games SET data=? WHERE id=?',JSON.stringify(data),m.id);

@@ -1,5 +1,5 @@
 // Card backs: everyone picks one and the others see it on his cards. Drawn in code, so there is nothing to download.
-// free: false = for sale later; until there are accounts and payment nobody can use it, and the room owner's phone refuses it.
+// free: false = rented with gold coins for some days (server/worker.js keeps who has what).
 let EMBLEMS;                                                   // round badges for the diwaniyas, from the same drawings: name, size, drawing(colour, dark)
 const BACKS=(()=>{
   const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),star=(x,y,r,c)=>`<path d="M${x} ${y-r}l${r*.3} ${r*.7} ${r*.7} ${r*.3}-${r*.7} ${r*.3}-${r*.3} ${r*.7}-${r*.3}-${r*.7}-${r*.7}-${r*.3} ${r*.7}-${r*.3}z" fill="${c}"/>`;
