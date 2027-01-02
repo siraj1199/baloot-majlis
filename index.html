@@ -206,7 +206,10 @@ const state=()=>({G:N.on?localG:G,opt,note});
 let ac=null,was=null,primed=false;
 const wake=e=>{if(!opt.snd)return;
   if(!primed&&e&&e.type!=='pointerup'&&'speechSynthesis' in window){primed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}   // iOS: the first speech must come from a touch
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});loadClips(ac)}catch{}};
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'){const a=ac;a.resume().catch(()=>{});setTimeout(()=>{if(ac===a&&a.state!=='running'&&!document.hidden){ac=null;a.close().catch(()=>{})}},800)}   // iOS sometimes cannot wake it after a phone call: the next touch makes a new one
+    loadClips(ac)}catch{}};
+fetchClips();addEventListener('online',()=>fetchClips());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running')ac.resume().catch(()=>{})});
 const ring=n=>{if(opt.snd&&opt.fx&&ac&&ac.state==='running'&&!document.hidden)try{playSound(ac,ac.destination,n)}catch{}};
 for(const e of ['pointerup','touchend','click','keydown'])addEventListener(e,wake,true);
 function sounds(){
@@ -1019,7 +1022,7 @@ function newsClick(k,b){
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='news'){newsGet();if(!N.on&&home&&!dlg.open)newsScreen()}});
 // A phone may keep an old copy of the page, most of all when it is opened from its icon. If a newer one is out, load it, but only from
 // the quiet home screen. The scripts are fetched again first, so that the new page never runs with old ones.
-const VER='20270102110809';                                                // written by release.sh, together with version.txt
+const VER='20270102111832';                                                // written by release.sh, together with version.txt
 let freshing=false;
 async function freshen(){
   const idle=()=>home&&!dlg.open&&!N.on&&!RG.finding&&!document.hidden;if(freshing||!idle()||!/^https?:/.test(location.protocol))return;freshing=true;
